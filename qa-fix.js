@@ -11,6 +11,22 @@
     var p=document.querySelector(".hero p"),t=p&&p.firstChild;
     if(t&&t.nodeType===3) t.nodeValue=t.nodeValue.replace(/^(\d+) услуг(?= )/,function(m,n){var a=n%10,b=n%100;return n+" услуг"+(a===1&&b!==11?"а":a>=2&&a<=4&&(b<12||b>14)?"и":"")});
   }
+  /* один термин (29.11): в меню, заголовках и кнопках «Исполнители» → «Мастера»; текст политики не меняем */
+  (function(){
+    var RE=/([Ии])сполнител(ями|ях|ям|ей|ем|ь|я|ю|е|и)(?![а-яё])/g;
+    var END={"ь":"","я":"а","ю":"у","ем":"ом","е":"е","и":"а","ей":"ов","ям":"ам","ями":"ами","ях":"ах"};
+    var swap=function(s){return s.replace(RE,function(m,i,e){return (i==="И"?"М":"м")+"астер"+END[e]})};
+    var SEL=location.pathname.indexOf("/politika")===0?"header a,footer a":"header a,footer a,nav a,h1,h2,h3,a.btn,button,p>a";
+    function run(){
+      document.querySelectorAll(SEL).forEach(function(el){
+        var w=document.createTreeWalker(el,4),n;
+        while((n=w.nextNode())){var t=swap(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}
+      });
+      var title=swap(document.title);if(title!==document.title)document.title=title;
+    }
+    run();
+    new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+  })();
   /* поиск: «починить кран» → ищем по слову «кран», если по всей фразе ничего нет */
   if(typeof window.dsSearch!=="function") return;
   var SKIP=/^(починить|почините|починка|отремонтировать|ремонт|исправить|сделать|нужен|нужна|нужно|надо|мне|помогите|заказать|вызвать)$/;
