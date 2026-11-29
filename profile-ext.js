@@ -11,11 +11,15 @@
     if(!full) r=await sb.from("masters").select(base).eq("id",id).limit(1);
     return r.error||!r.data||!r.data[0]?null:Object.assign({_full:full},r.data[0]);
   }
-  /* цена без разброса: «40–40» → «40» */
+  /* цена без разброса: «40–40» → «40»; без цены — «договорная» */
   function exactPrices(){
-    V.querySelectorAll(".item>b").forEach(function(b){
-      var t=b.textContent.replace(/^(\d+(?:\.\d+)?)–\1(?= ƃ)/,"$1");
+    V.querySelectorAll(".item>b,.item .top>b").forEach(function(b){
+      var t=b.textContent.replace(/^(\d+(?:\.\d+)?)–\1(?=\sƃ)/,"$1").replace(/^по договорённости$/,"договорная").replace(/^цена по договорённости$/,"цена договорная");
       if(t!==b.textContent)b.textContent=t;
+    });
+    V.querySelectorAll(".card>p.small").forEach(function(p){
+      var t=p.textContent.replace("«по договорённости»","«договорная»");
+      if(t!==p.textContent)p.textContent=t;
     });
   }
   function review(r,src){
@@ -81,10 +85,10 @@
   function run(){
     var h=V.querySelector("h1:not([data-x])");
     if(h&&location.hash.indexOf("#m-")===0){
-      h.setAttribute("data-x","1");exactPrices();
+      h.setAttribute("data-x","1");
       load(location.hash.slice(3).split(/[/?]/)[0]).then(function(m){if(m&&h.isConnected)publicProfile(m)});
     }
-    editorUnits();
+    exactPrices();editorUnits();
     var d=V.querySelector("#pdist:not([data-x])");
     if(d){d.setAttribute("data-x","1");editorPlaces(d)}
   }
