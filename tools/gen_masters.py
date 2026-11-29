@@ -40,12 +40,14 @@ def price_rows(m):
         if not isinstance(p, dict) or not p.get("s"):
             continue
         f, t, u = p.get("f"), p.get("t"), p.get("u") or "услугу"
-        if f is not None and t is not None:
+        if f is not None and f == t:
+            v = "%s BYN за %s" % (f, u)
+        elif f is not None and t is not None:
             v = "%s–%s BYN за %s" % (f, t, u)
         elif f is not None:
             v = "от %s BYN за %s" % (f, u)
         else:
-            v = "по договорённости"
+            v = "договорная"
         rows.append((p["s"], v))
     return rows
 
@@ -86,6 +88,8 @@ def page(m):
     if rt: facts.append(("Рейтинг", rt))
     if (m.get("done_count") or 0) > 0: facts.append(("Выполнено заказов", str(m["done_count"])))
     pr = price_rows(m)
+    priced = {s for s, _ in pr}
+    pr += [(s, "договорная") for s in svcs if s not in priced]
     svc_links = "".join('<li><a href="/uslugi/">%s</a></li>' % E(s) for s in svcs) if False else "".join("<li>%s</li>" % E(s) for s in svcs)
     ld = {"@context": "https://schema.org", "@type": "ProfilePage", "url": url, "name": title,
           "mainEntity": {"@type": "Person", "name": m.get("name") or "Мастер", "jobTitle": ", ".join(svcs[:3]) or None,
