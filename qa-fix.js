@@ -16,13 +16,22 @@
     var RE=/([Ии])сполнител(ями|ях|ям|ей|ем|ь|я|ю|е|и)(?![а-яё])/g;
     var END={"ь":"","я":"а","ю":"у","ем":"ом","е":"е","и":"а","ей":"ов","ям":"ам","ями":"ами","ях":"ах"};
     var swap=function(s){return s.replace(RE,function(m,i,e){return (i==="И"?"М":"м")+"астер"+END[e]})};
-    var SEL=location.pathname.indexOf("/politika")===0?"header a,footer a":"header a,footer a,nav a,h1,h2,h3,a.btn,button,p>a";
+    /* на главной и в кабинете есть тексты пользователей, поэтому там меняем только перечисленные надписи сайта */
+    var path=location.pathname, dyn=path==="/"||/^\/(index|app)(\.html)?$/.test(path);
+    var UI=/^(Исполнители|Все исполнители|Стать исполнителем|Станьте исполнителем|Я исполнитель|Регистрация исполнителя|Исполнители скоро появятся\..*)$/;
+    var SEL=path.indexOf("/politika")===0?"header a,footer a":dyn?"header a,footer a,nav a,h1,h2,button,a.btn,footer li a,.empty":"header a,footer a,nav a,h1,h2,h3,a.btn,button,p>a";
+    function fix(el){
+      var w=document.createTreeWalker(el,4),n;
+      while((n=w.nextNode())){var t=swap(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}
+    }
     function run(){
       document.querySelectorAll(SEL).forEach(function(el){
-        var w=document.createTreeWalker(el,4),n;
-        while((n=w.nextNode())){var t=swap(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}
+        if(dyn&&!el.matches("header a,footer a,nav a")&&!UI.test(el.textContent.trim()))return;
+        fix(el);
       });
-      var title=swap(document.title);if(title!==document.title)document.title=title;
+      document.querySelectorAll("a.meta").forEach(function(a){var n=a.firstChild;if(n&&n.nodeType===3&&n.nodeValue.indexOf("Исполнитель: ")===0)n.nodeValue="Мастер: "+n.nodeValue.slice(13)});
+      var title=dyn&&!/^(Исполнители|Регистрация исполнителя|Анкета исполнителя) —/.test(document.title)?document.title:swap(document.title);
+      if(title!==document.title)document.title=title;
     }
     run();
     new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
