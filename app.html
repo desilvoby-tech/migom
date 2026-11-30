@@ -192,6 +192,29 @@ h1,h2,h3{font-weight:900}
 .ml-new{display:inline-block;padding:1px 9px;border-radius:10px;background:#E8F5E1;color:#2E7D1E;font-weight:700;font-size:.85rem}
 .ml-svc{color:#8A91A0}
 @media(max-width:560px){.ml{border-radius:0;border-left:0;border-right:0;margin:0 -16px}.ml-it{padding:18px 16px}.ml-av{width:60px;height:60px}}
+/* Вход как на onliner (30.11.2026) */
+.lg{max-width:440px;width:100%;margin:0 auto;background:#fff;padding:28px 24px;border-radius:16px;border:1px solid var(--line);display:grid;gap:16px}
+.lg-logo{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.lg h1{font-size:2rem;margin:8px 0 0}
+.lg-seg{display:grid;grid-template-columns:1fr 1fr;background:#F1F2F4;border-radius:8px;overflow:hidden}
+.lg-seg button{border:0;background:none;padding:14px 8px;font:600 1.05rem var(--body);color:var(--fg);cursor:pointer}
+.lg-seg button.on{background:var(--spark);color:#fff;border-radius:8px}
+.lg-f{display:grid;gap:12px}
+.lg-f input{background:#fff;border:1px solid #CBD0D8;border-radius:8px;padding:15px 16px;font-size:1.05rem}
+.lg-f input:focus{border-color:var(--spark)}
+.lg-go{border-radius:8px;padding:16px;font-size:1.15rem;width:100%}
+.lg-note{margin:0}
+.lg .link{justify-self:start}
+.lg-role{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.95rem;color:var(--muted)}
+.lg-role button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font:600 .9rem var(--body);color:var(--fg);cursor:pointer}
+.lg-role button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.lg-or{display:flex;align-items:center;gap:12px;color:#9AA1AE}.lg-or:before,.lg-or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.lg-soc{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.lg-c{width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
+.lg-c:hover{filter:brightness(.95)}
+.lg-agree{margin:0}
+.lg-foot{border-top:1px solid var(--line);padding-top:14px;color:#9AA1AE}
+@media(max-width:560px){.lg{border:0;border-radius:0;padding:20px 4px;background:transparent}.lg h1{font-size:1.75rem}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#4BAE2F">
@@ -582,15 +605,27 @@ async function tgLogin(){
   setTimeout(tick,2500);
 }
 function vLogin(){
-  V.innerHTML='<div class="card" style="max-width:460px"><h1>Вход и регистрация</h1><div class="tabs"><button type="button" data-role="c">Я клиент</button><button type="button" data-role="m">Я исполнитель</button></div><p class="muted small">Введите номер телефона — код для входа придёт в Telegram. Если вы впервые, аккаунт создастся сам.</p>'
-  +'<form id="pf1" style="display:grid;gap:12px"><label>Номер телефона<input id="lph" type="tel" required placeholder="+375 29 123-45-67" autocomplete="tel"></label><button class="btn" style="background:#2AABEE">Получить код в Telegram</button></form>'
-  +'<form id="pf2" style="display:grid;gap:12px" hidden><label>Код из Telegram<input id="lotp" inputmode="numeric" maxlength="6" required placeholder="6 цифр" autocomplete="one-time-code"></label><button class="btn">Войти</button><button type="button" class="btn s sm" id="lback">Изменить номер</button></form>'
-  +'<p id="pmsg" class="small" hidden></p><p class="small muted">Входя или регистрируясь, вы даёте согласие на обработку персональных данных в соответствии с <a href="/politika" target="_blank">Политикой</a>.</p>'
-  +'<details><summary class="small muted" style="cursor:pointer">Войти по почте</summary><form id="lf" style="display:grid;gap:12px;margin-top:12px"><label>Email<input id="lemail" type="email" required autocomplete="email" placeholder="you@mail.by"></label><button class="btn s">Получить ссылку на почту</button><p id="lmsg" hidden></p></form></details></div>';
-  {const d=V.querySelector("details");const add=(p,t,c)=>{const b=document.createElement("button");b.type="button";b.className="btn s";b.style.cssText="width:100%;background:"+c+";color:#fff";b.textContent=t;b.onclick=()=>oauthGo(p);if(d)d.before(b)};if(MIGOM.yandex)add("yandex","Войти через Яндекс","#FC3F1D");if(MIGOM.mailru)add("mailru","Войти через Mail.ru","#005FF9");
+  const GI='<svg viewBox="0 0 48 48" width="30" height="30"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  V.innerHTML='<div class="lg">'
+  +'<h1>Вход и регистрация</h1>'
+  +'<div class="lg-seg" role="tablist"><button type="button" data-lm="ph" class="on">По телефону</button><button type="button" data-lm="em">По e-mail</button></div>'
+  +'<div id="lmPh"><form id="pf1" class="lg-f"><input id="lph" type="tel" required placeholder="Номер телефона, +375 29 123-45-67" autocomplete="tel" aria-label="Номер телефона"><button class="btn lg-go">Получить код</button><p class="small muted lg-note">Код для входа придёт в Telegram от бота @desilvo_bot.</p></form>'
+  +'<form id="pf2" class="lg-f" hidden><input id="lotp" inputmode="numeric" maxlength="6" required placeholder="Код из Telegram, 6 цифр" autocomplete="one-time-code" aria-label="Код из Telegram"><button class="btn lg-go">Войти</button><button type="button" class="link" id="lback">Изменить номер</button></form></div>'
+  +'<div id="lmEm" hidden><form id="lf" class="lg-f"><input id="lemail" type="email" required autocomplete="email" placeholder="E-mail" aria-label="E-mail"><button class="btn lg-go">Получить ссылку для входа</button><p id="lmsg" hidden></p></form></div>'
+  +'<p id="pmsg" class="small" hidden></p>'
+  +'<div class="lg-role"><span>Вхожу как</span><button type="button" data-role="c">клиент</button><button type="button" data-role="m">исполнитель</button></div>'
+  +'<div class="lg-or"><span>или</span></div>'
+  +'<div class="lg-soc" id="lgSoc"><button type="button" id="tgl" class="lg-c" title="Войти через Telegram" aria-label="Войти через Telegram" style="background:#2AABEE"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M21.5 4.2 2.9 11.4c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15.2c.3-1.3-.5-1.9-1.4-1.5zM8.7 14.1l9.6-6.1c.5-.3.9-.1.5.2l-8.1 7.3-.3 3.4z"/></svg></button></div>'
+  +'<p id="tgmsg" class="small" hidden></p>'
+  +'<p class="small muted lg-agree">Входя или регистрируясь, вы даёте согласие на обработку персональных данных в соответствии с <a href="/politika" target="_blank">Политикой</a>.</p>'
+  +'<div class="lg-foot">© 2026 desilvo</div></div>';
+  {const soc=$("#lgSoc");const add=(p,t,bg,inner)=>{const b=document.createElement("button");b.type="button";b.className="lg-c";b.title=t;b.setAttribute("aria-label",t);b.style.background=bg;b.innerHTML=inner;b.onclick=()=>oauthGo(p);soc.appendChild(b)};
+   if(MIGOM.yandex)add("yandex","Войти через Яндекс","#FC3F1D",'<b style="color:#fff;font:900 26px/1 Arial,sans-serif">Я</b>');
+   if(MIGOM.mailru)add("mailru","Войти через Mail.ru","#005FF9",'<b style="color:#FF9E00;font:900 28px/1 Arial,sans-serif">@</b>');
    if(alertErr){const p=document.createElement("p");p.className="err small";p.textContent=alertErr;alertErr="";V.querySelector("h1").after(p)}}
+  V.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>{V.querySelectorAll("[data-lm]").forEach(x=>x.classList.toggle("on",x===b));$("#lmPh").hidden=b.dataset.lm!=="ph";$("#lmEm").hidden=b.dataset.lm!=="em";$("#pmsg").hidden=true;});
   const fn=MIGOM.url+"/functions/v1/tg";let codeId=null;const pm=$("#pmsg");
-  fetch(MIGOM.url+"/auth/v1/settings",{headers:{apikey:MIGOM.key}}).then(r=>r.json()).then(s=>{if(!(s.external&&s.external.google))return;const b=document.createElement("button");b.type="button";b.className="btn s";b.style.width="100%";b.textContent="Войти через Google";b.onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});const d=V.querySelector("details");if(d)d.before(b);}).catch(()=>{});
+  fetch(MIGOM.url+"/auth/v1/settings",{headers:{apikey:MIGOM.key}}).then(r=>r.json()).then(st=>{if(!(st.external&&st.external.google))return;const soc=$("#lgSoc");if(!soc)return;const b=document.createElement("button");b.type="button";b.className="lg-c";b.title="Войти через Google";b.setAttribute("aria-label","Войти через Google");b.style.background="#F1F2F4";b.innerHTML=GI;b.onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});soc.prepend(b);}).catch(()=>{});
   const getRole=()=>{try{return sessionStorage.getItem("role")||"c"}catch(e){return "c"}};
   const markRole=()=>document.querySelectorAll("[data-role]").forEach(b=>b.classList.toggle("on",b.dataset.role===getRole()));
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{try{sessionStorage.setItem("role",b.dataset.role)}catch(e){}markRole();});markRole();
@@ -602,7 +637,7 @@ function vLogin(){
     else if(r.status==="need_bot")say('Этот номер ещё не привязан к Telegram. <a href="'+esc(r.link)+'" target="_blank" rel="noopener"><b>Откройте бота @desilvo_bot</b></a>, нажмите «Старт» и «Поделиться номером», затем снова нажмите «Получить код».',true);
     else if(r.status==="wait")say("Код уже отправлен. Подождите минуту перед повторной отправкой.",true);
     else if(r.status==="bad_phone")say("Проверьте номер телефона.",true);
-    else say("Не удалось отправить код. Попробуйте позже или войдите по почте.",true);};
+    else say("Не удалось отправить код. Попробуйте позже или войдите по e-mail.",true);};
   $("#pf2").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;const r=await call({action:"phone_verify",code:codeId,otp:$("#lotp").value});b.disabled=false;
     if(r.status==="ok"){const {error}=await sb.auth.verifyOtp({token_hash:r.token_hash,type:"magiclink"});if(error)return say("Ошибка входа: "+esc(error.message),true);location.hash="#me";}
     else if(r.status==="wrong")say("Неверный код. Проверьте и введите ещё раз.",true);
