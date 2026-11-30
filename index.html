@@ -167,6 +167,15 @@ footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);fo
 <script src="/ym.js?v=20261130" defer></script>
 <style>#popular{padding:28px 0}#popular h2{margin:0 0 14px}.ps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.ps{border:1px solid #e3e8e1;border-radius:12px;padding:12px 14px;background:#fff}.ps-t{font-weight:700;display:block;margin-bottom:4px}.ps-c{font-size:13px;line-height:1.7;color:#5b6b5b}.ps-c a{color:inherit}.ps-all{margin-top:14px}/* компактный текст на телефоне (30.11.2026) */
 @media(max-width:600px){body{font-size:15.5px;line-height:1.5}h2{font-size:1.35rem}h3{font-size:1.05rem}.hero h1{font-size:1.55rem}.sec-head{margin-bottom:20px;gap:6px}.sec-head p{font-size:.95rem}}
+/* компактный подвал (30.11.2026) */
+footer{padding-block:24px 18px!important;font-size:.88rem!important}
+.foot{grid-template-columns:1.1fr 1.3fr 1fr!important;gap:18px 28px!important}
+.foot h3{font-size:.92rem!important;margin-bottom:6px!important}
+.foot ul{gap:3px!important}
+.foot .f-2col{display:block!important;columns:2;column-gap:20px}.foot .f-2col li{margin-bottom:3px}
+.f-brand p{margin:6px 0 8px}.f-brand ul{color:var(--muted)}
+.f-legal{margin:16px 0 0;font-size:.78rem;opacity:.85;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:760px){.foot{grid-template-columns:1fr 1fr!important}.f-brand{grid-column:1/-1}.foot .f-2col{columns:1}}
 </style>
 <script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Сколько стоит создать задание?", "acceptedAnswer": {"@type": "Answer", "text": "Для клиентов бесплатно. Сервис получает комиссию от мастера после выполненного заказа."}}, {"@type": "Question", "name": "Кто устанавливает цену?", "acceptedAnswer": {"@type": "Answer", "text": "Вы можете указать бюджет, а мастера предложат свою цену. Выбирайте предложение, которое подходит."}}, {"@type": "Question", "name": "Как платить?", "acceptedAnswer": {"@type": "Answer", "text": "Напрямую мастеру после работы — наличными или переводом, как договоритесь."}}, {"@type": "Question", "name": "Можно ли задать мастеру вопрос до выбора?", "acceptedAnswer": {"@type": "Answer", "text": "Да. После отклика у каждого мастера есть кнопка «Написать» — переписка идёт в кабинете на сайте."}}, {"@type": "Question", "name": "Мастера — ваши сотрудники?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Это частные специалисты, ИП и ремесленники. Мы проверяем их данные и следим за отзывами."}}, {"@type": "Question", "name": "Что делать, если возникла проблема?", "acceptedAnswer": {"@type": "Answer", "text": "Сначала обсудите её с мастером. Если не получилось договориться, позвоните нам — разберёмся вместе. Подробнее о проверке мастеров и честных отзывах — на странице «Безопасность»."}}]}</script></head>
 <body>
@@ -257,12 +266,11 @@ footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);fo
 </main>
 <footer><div class="wrap">
 <div class="foot">
-<div><a class="logo" href="#top"><img src="/logo.svg" alt="" width="32" height="32">desilvo</a><p style="margin-top:10px;max-width:30em">Сервис поиска мастеров по всей Беларуси.</p></div>
-<div><h3>Клиентам</h3><ul><li><a href="#order">Создать задание</a></li><li><a href="app.html#masters">Мастера</a></li><li><a href="/uslugi/">Услуги по городам</a></li><li><a href="/ceny">Цены на услуги</a></li><li><a href="app.html#reg">Стать исполнителем</a></li><li><a href="#how">Как это работает</a></li><li><a href="#faq">Вопросы</a></li><li><a href="/bezopasnost">Безопасность</a></li></ul></div>
+<div class="f-brand"><a class="logo" href="#top"><img src="/logo.svg" alt="" width="32" height="32">desilvo</a><p>Сервис поиска мастеров по всей Беларуси.</p><ul><li><a href="tel:+375256160136"><b>+375 (25) 616-01-36</b></a></li><li>Ежедневно 8:00–21:00 · вся Беларусь</li><li><a href="https://t.me/desilvo_bot" target="_blank" rel="noopener">Telegram @desilvo_bot</a></li></ul></div>
+<div><h3>Клиентам</h3><ul class="f-2col"><li><a href="#order">Создать задание</a></li><li><a href="app.html#masters">Мастера</a></li><li><a href="/uslugi/">Услуги по городам</a></li><li><a href="/ceny">Цены на услуги</a></li><li><a href="app.html#reg">Стать исполнителем</a></li><li><a href="#how">Как это работает</a></li><li><a href="#faq">Вопросы</a></li><li><a href="/bezopasnost">Безопасность</a></li></ul></div>
 <div><h3>Популярное</h3><ul><li><a href="/uslugi/remont-telefona-minsk">Ремонт телефона в Минске</a></li><li><a href="/uslugi/remont-telefona-gomel">Ремонт телефона в Гомеле</a></li><li><a href="/uslugi/elektrik-minsk">Электрик в Минске</a></li><li><a href="/uslugi/santehnik-gomel">Сантехник в Гомеле</a></li><li><a href="/uslugi/remont-kompyutera-gomel">Ремонт компьютера в Гомеле</a></li></ul></div>
-<div><h3>Контакты</h3><ul><li style="user-select:all">+375 (25) 616-01-36</li><li style="user-select:all">info@desilvo.by</li><li>Ежедневно 8:00–21:00</li><li>Вся Беларусь</li></ul></div>
 </div>
-<p style="margin-top:24px;font-size:.82rem">© 2026 desilvo · <a href="/rekvizity">Реквизиты</a> · <a href="/politika">Политика обработки персональных данных</a></p>
+<p class="f-legal">© 2026 desilvo · ИП Купцов Д. И., УНП 491544930, г. Гомель, ул. Рогачёвская, 13, офис 2 · <a href="/rekvizity">Реквизиты</a> · <a href="/politika">Политика обработки персональных данных</a></p>
 </div></footer>
 <script src="config.js?v=20261116"></script>
 <script src="/geo.js?v=20261116"></script>
@@ -409,7 +417,7 @@ $("#orderForm").addEventListener("submit",async e=>{
 /* Реквизиты и cookie-баннер (12.11.2026) */
 (function(){
 var REQ="ИП Купцов Д. И., УНП 491544930. 246003, г. Гомель, ул. Рогачёвская, 13, офис 2. ";
-function add(){var f=document.querySelector("footer");var r=document.createElement("div");r.className="site-req";r.style.cssText="font-size:12px;opacity:.75;margin-top:8px;padding:0 16px 8px;text-align:inherit";r.innerHTML=REQ+'<a href="/rekvizity">Реквизиты</a> · <a href="/politika">Политика обработки персональных данных</a>';if(f){(f.querySelector(".wrap")||f).appendChild(r)}else{r.style.cssText+=";text-align:center;padding:24px 16px";document.body.appendChild(r)}
+function add(){if(document.querySelector("footer .f-legal"))return;var f=document.querySelector("footer");var r=document.createElement("div");r.className="site-req";r.style.cssText="font-size:12px;opacity:.75;margin-top:8px;padding:0 16px 8px;text-align:inherit";r.innerHTML=REQ+'<a href="/rekvizity">Реквизиты</a> · <a href="/politika">Политика обработки персональных данных</a>';if(f){(f.querySelector(".wrap")||f).appendChild(r)}else{r.style.cssText+=";text-align:center;padding:24px 16px";document.body.appendChild(r)}
 return;
 var d=document.createElement("div");d.className="ckb";d.setAttribute("role","region");d.setAttribute("aria-label","Уведомление о cookie");
 d.innerHTML='<p>Мы используем cookie и локальное хранилище браузера для работы сайта (вход в аккаунт, черновики, настройки) и для обезличенной статистики посещений (Яндекс.Метрика). Рекламные cookie не используем. Подробнее — в <a href="/politika">Политике обработки персональных данных</a>.</p><button type="button">Понятно</button>';
