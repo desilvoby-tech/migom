@@ -609,7 +609,7 @@ function vLogin(){
   V.innerHTML='<div class="lg">'
   +'<h1>Вход и регистрация</h1>'
   +'<div class="lg-seg" role="tablist"><button type="button" data-lm="ph" class="on">По телефону</button><button type="button" data-lm="em">По e-mail</button></div>'
-  +'<div id="lmPh"><form id="pf1" class="lg-f"><input id="lph" type="tel" required placeholder="Номер телефона, +375 29 123-45-67" autocomplete="tel" aria-label="Номер телефона"><button class="btn lg-go">Получить код</button><p class="small muted lg-note">Код для входа придёт в Telegram от бота @desilvo_bot.</p></form>'
+  +'<div id="lmPh"><form id="pf1" class="lg-f"><input id="lph" type="tel" required placeholder="Номер телефона, +375 29 123-45-67" autocomplete="tel" aria-label="Номер телефона"><button class="btn lg-go">Получить код</button><p class="small muted lg-note">Код придёт в Telegram от бота @desilvo_bot. Нет Telegram — войдите по e-mail или через Яндекс, Mail.ru.</p></form>'
   +'<form id="pf2" class="lg-f" hidden><input id="lotp" inputmode="numeric" maxlength="6" required placeholder="Код из Telegram, 6 цифр" autocomplete="one-time-code" aria-label="Код из Telegram"><button class="btn lg-go">Войти</button><button type="button" class="link" id="lback">Изменить номер</button></form></div>'
   +'<div id="lmEm" hidden><form id="lf" class="lg-f"><input id="lemail" type="email" required autocomplete="email" placeholder="E-mail" aria-label="E-mail"><button class="btn lg-go">Получить ссылку для входа</button><p id="lmsg" hidden></p></form></div>'
   +'<p id="pmsg" class="small" hidden></p>'
@@ -634,7 +634,7 @@ function vLogin(){
   $("#pf1").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;
     const r=await call({action:"phone_start",phone:$("#lph").value});b.disabled=false;
     if(r.status==="sent"){codeId=r.code;$("#pf1").hidden=true;$("#pf2").hidden=false;say("Код отправлен в Telegram, в чат с ботом @desilvo_bot.");$("#lotp").focus();}
-    else if(r.status==="need_bot")say('Этот номер ещё не привязан к Telegram. <a href="'+esc(r.link)+'" target="_blank" rel="noopener"><b>Откройте бота @desilvo_bot</b></a>, нажмите «Старт» и «Поделиться номером», затем снова нажмите «Получить код».',true);
+    else if(r.status==="need_bot"){say('<b>Этот номер ещё не привязан к Telegram.</b><ol style="margin:8px 0;padding-left:20px"><li><a href="'+esc(r.link)+'" target="_blank" rel="noopener"><b>Откройте бота @desilvo_bot</b></a> и нажмите «Старт».</li><li>Нажмите «Поделиться номером».</li><li>Вернитесь сюда и снова нажмите «Получить код».</li></ol>Нет Telegram? <button type="button" class="link" id="toEm">Войдите по e-mail</button> или через Яндекс, Mail.ru ниже — это бесплатно и без SMS.',true);const t=$("#toEm");if(t)t.onclick=()=>{const b=V.querySelector('[data-lm="em"]');if(b)b.click();const i=$("#lemail");if(i)i.focus();};}
     else if(r.status==="wait")say("Код уже отправлен. Подождите минуту перед повторной отправкой.",true);
     else if(r.status==="bad_phone")say("Проверьте номер телефона.",true);
     else say("Не удалось отправить код. Попробуйте позже или войдите по e-mail.",true);};
