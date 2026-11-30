@@ -123,7 +123,7 @@ def page(m):
 {"<h2>Цены</h2><table>" + "".join("<tr><td>%s</td><td>%s</td></tr>" % (E(a), E(b)) for a, b in pr) + "</table>" if pr else ""}
 <p><a class="btn" href="/app.html#m-{E(m["id"])}">Открыть анкету и связаться</a></p>
 <p class="muted">Создайте задание бесплатно — мастера откликнутся с ценами: <a href="/app.html#new">разместить задание</a>.</p>
-</main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=3" defer></script></body></html>
+</main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=4" defer></script></body></html>
 """
 
 
@@ -139,7 +139,7 @@ def index_page(ms):
 <link rel="stylesheet" href="/uslugi/s.css"></head><body>
 <header><div class="w"><a class="logo" href="/">desilvo</a></div></header>
 <main class="w"><h1>Мастера desilvo</h1><p>Проверенные анкеты исполнителей. Чтобы получить предложения с ценами, <a href="/app.html#new">создайте задание</a>.</p>
-<ul>{rows}</ul></main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=3" defer></script></body></html>
+<ul>{rows}</ul></main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=4" defer></script></body></html>
 """
 
 
