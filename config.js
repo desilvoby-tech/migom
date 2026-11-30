@@ -14,3 +14,5 @@ document.addEventListener("DOMContentLoaded",function(){var s=document.createEle
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/bbar.js?v=4";document.head.appendChild(s)});
 /* mhead (30.11.2026): шапка на телефоне — значок профиля и ☰ меню. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/mhead.js?v=4";document.head.appendChild(s)});
+/* combo (30.11.2026): списки — подсказки при наборе и выбор из всего списка. Чтобы отключить — удалить этот блок. */
+document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/combo.js?v=1";document.head.appendChild(s)});
