@@ -12,6 +12,7 @@
    +'#bbar .b2{background:#EBECEE;color:#4A505C}#bbar .b2:active{background:#DCDEE2}'
    +'body.bb{padding-bottom:62px}'
    +'.pf-sticky{display:none!important}'
+   +'body.bb header a.btn[href$="#new"],body.bb .hero .become{display:none!important}'
    +'}';
   document.head.appendChild(css);
   var app=/\/app\.html$/.test(location.pathname);
