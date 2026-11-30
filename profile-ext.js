@@ -35,7 +35,12 @@
   }
   function publicProfile(m){
     var places=list(m.object_districts);
-    if(places.length){
+    var ob=document.getElementById("pfObj");
+    if(places.length&&ob){
+      ob.appendChild(el("div","Выезжаю на объект","small muted"));
+      var dd=el("div",null,"pf-dots");dd.style.paddingLeft="0";
+      places.forEach(function(p){dd.appendChild(el("span",p))});ob.appendChild(dd);
+    }else if(places.length){
       var lab=[].find.call(V.querySelectorAll("b"),function(b){return b.textContent==="Выезд:"});
       if(lab){var d=el("div");d.appendChild(el("b","Выезд на объект:"));d.appendChild(document.createTextNode(" "+places.join(", ")));lab.parentElement.after(d)}
     }

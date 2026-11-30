@@ -78,6 +78,100 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
 .fbar>label{flex:none;color:var(--fg);font-size:.85rem;margin:0!important}
 h1{margin:6px 0 10px}
 @media(max-width:640px){.fbar{top:56px}.fbar label{flex:1 1 45%}}
+/* Вид как у redsale (30.11.2026): кнопки, кабинет мастера, публичная анкета */
+.btn{border-radius:8px}
+.btn.s{border-color:#B9C7DA;color:#1F4E8C}
+.link{background:none;border:0;padding:0;color:#1F4E8C;font:600 .95rem var(--body);cursor:pointer;text-align:left}
+.link:hover{text-decoration:underline}
+.tabs.flat{gap:4px}.tabs.flat button{border:0;border-radius:6px;background:none;color:var(--fg);font-weight:500}
+.tabs.flat button.on{background:#E3ECF8;color:#1F4E8C}
+.tabs.role{margin-bottom:-4px}
+/* шапка кабинета */
+.cab-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.cab-st{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:1.05rem}
+.cab-due b{font-size:1.25rem;margin-left:4px}
+.cab-rate{color:#D7263D;font-weight:700}.cab-rate i{font-style:normal}
+.cab-rv{display:inline-flex;align-items:center;gap:4px;font-weight:600}.cab-rv svg{width:20px;height:20px}
+.cab-tools{display:flex;align-items:center;gap:12px}
+.cab-ic{background:none;border:0;color:var(--fg);cursor:pointer;padding:4px;border-radius:8px}.cab-ic.on,.cab-ic:hover{color:var(--spark)}
+.ava-w{position:relative}
+.ava{width:42px;height:42px;border-radius:50%;border:0;padding:0;overflow:hidden;cursor:pointer;background:color-mix(in srgb,var(--spark) 18%,#fff);color:var(--spark);font:800 1.1rem var(--display);display:grid;place-items:center}
+.ava img{width:100%;height:100%;object-fit:cover}
+.ava-m{position:absolute;right:0;top:50px;z-index:10;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,26,51,.14);min-width:290px;display:grid;padding:6px 0}
+.ava-m .ava-hd{padding:12px 18px 14px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.ava-m .ava-hd>b{font:800 1.15rem var(--display)}
+.ava-m a,.ava-m button{display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:10px 18px;color:#1F4E8C;font:600 .95rem var(--body);text-decoration:none;cursor:pointer}
+.ava-m a:hover,.ava-m button:hover{background:var(--bg)}
+.ava-m svg{width:20px;height:20px;flex:none}
+.ava-m .ava-out{border-top:1px solid var(--line);margin-top:4px}
+/* левое меню с иконками */
+.mlay{grid-template-columns:112px 1fr;gap:20px}
+.mnav{gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 4px;top:76px}
+.mnav button{display:grid;justify-items:center;gap:3px;text-align:center;padding:9px 4px;border-radius:10px;color:#5B6478;font:600 .8rem var(--body)}
+.mnav button svg{width:28px;height:28px}
+.mnav button:hover{background:var(--bg);color:var(--fg)}
+.mnav button.on{background:color-mix(in srgb,var(--spark) 12%,#fff);color:var(--spark)}
+@media(max-width:760px){.mlay{grid-template-columns:1fr}.mnav{display:flex;overflow-x:auto;position:static;padding:4px}.mnav button{min-width:84px;white-space:nowrap}.cab-st{gap:12px;font-size:.95rem}}
+/* анкета: статусы */
+.fst{justify-self:start;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:6px;background:#EEF0F4;color:#6B7385;margin-bottom:-6px}
+.fst.ok{background:#E3F4E5;color:#2E7D32}
+/* статистика */
+.st-big{display:flex;gap:40px;flex-wrap:wrap}
+.st-big>div{display:grid}.st-big b{font:800 2.4rem/1.1 var(--display)}.st-big span{font-weight:600}
+.st-big .g{color:#2E7D32}.st-big .r{color:#D7263D}
+.st-bar{height:8px;border-radius:8px;background:#E6E9EF;overflow:hidden}.st-bar i{display:block;height:100%;background:#2E7D32;border-radius:8px}
+.st-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.st-cols h3{margin-bottom:6px}
+.st-ln{display:flex;align-items:baseline;gap:8px;padding:5px 0}.st-ln i{flex:1;border-bottom:1px solid var(--line)}
+@media(max-width:560px){.st-cols{grid-template-columns:1fr}.st-big{gap:20px}.st-big b{font-size:1.8rem}}
+/* оплата */
+.inv{grid-template-columns:1fr auto;align-items:start}
+.inv-l{display:grid;gap:4px}.inv-r{display:grid;justify-items:end;gap:8px}.inv-r b{font:800 1.35rem var(--display);color:#6B7385}
+.subh{margin:6px 0 -6px;color:var(--muted);font-weight:600;font-family:var(--body)}
+/* лента заявок */
+.task .tt{color:#1F4E8C}
+.task .tno{color:#8A93A6}
+/* публичная анкета */
+.pf{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start}
+.pf-nav{position:sticky;top:80px;display:grid;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.pf-nav a{padding:10px 12px;border-radius:8px;text-decoration:none;color:#1F4E8C;font-weight:600}
+.pf-nav a:hover{background:var(--bg)}
+.pf-main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 28px;display:grid;gap:28px;min-width:0}
+.pf-head{display:grid;grid-template-columns:150px 1fr 260px;gap:20px;align-items:start}
+.pf-ava{width:150px;height:150px;border-radius:10px;object-fit:cover;display:block}
+.pf-ini{display:grid;place-items:center;background:color-mix(in srgb,var(--spark) 16%,#fff);color:var(--spark);font:800 3rem var(--display)}
+.pf-who{display:grid;gap:8px;align-content:start}.pf-who h1{margin:0}
+.pf-rt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pf-r{color:#D7263D;font-weight:800;font-size:1.15rem}
+.pf-n{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-weight:600}
+.pf-ok{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pf-ok li{position:relative;padding-left:24px}.pf-ok li:before{content:"✓";position:absolute;left:2px;color:#2E7D32;font-weight:800}
+.pf-ok li.no:before{content:"•";color:var(--muted)}
+.pf-cta{display:grid;gap:8px}
+.pf-btn{padding:14px 20px;font-size:1.05rem}
+.pf-sec{display:grid;gap:12px;scroll-margin-top:80px}
+.pf-sec>h2{font-size:1.35rem}
+.pf-clamp{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#pfAb{white-space:pre-line}
+.pf-list{display:grid;gap:0}
+.pf-row{display:flex;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
+.pf-row:first-child{background:var(--bg);border-radius:8px}
+.pf-row b{white-space:nowrap;font-weight:600}
+.pf-h3{display:flex;align-items:center;gap:8px;font-size:1.15rem;margin-top:4px}.pf-h3 svg{width:24px;height:24px}
+.pf-addr{padding-left:32px}
+.pf-dots{display:flex;flex-wrap:wrap;gap:6px 18px;padding-left:32px}
+.pf-dots span:before{content:"•";color:#D7263D;margin-right:6px}
+.pf-obj:empty{display:none}.pf-obj{padding-left:32px}
+.pf-since{color:#5B3FC4}
+.pf-note{display:flex;gap:14px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px}
+.pf-note svg{width:40px;height:40px;color:#2E7D32;flex:none}
+.pf-rev{display:grid;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+.pf-rev .pf-r{font-size:1rem}
+.pf-sticky{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;min-width:240px;box-shadow:0 8px 24px rgba(16,26,51,.25)}
+@media(max-width:860px){.pf{grid-template-columns:1fr}.pf-nav{display:none}.pf-head{grid-template-columns:110px 1fr}.pf-ava{width:110px;height:110px}.pf-cta{grid-column:1/-1}.pf-main{padding:18px}}
+@media(max-width:480px){.pf-head{grid-template-columns:1fr}.pf-cta .pf-btn{width:100%}}
+.cab-bar{flex-wrap:nowrap}.cab-st{flex:1;min-width:0}
+#view:has(.pf-sticky){padding-bottom:96px}
+@media(max-width:560px){.cab-bar{padding:8px 10px}.cab-st{gap:4px 10px}.cab-due{flex-basis:100%}.cab-tools{gap:6px}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#4BAE2F">
@@ -180,17 +274,96 @@ function vLoginOld(){
 let meTab="req";
 function claimBlock(){return '<form class="card" id="clf"><h2>Есть код от Десилво?</h2><p class="small muted">Если мы создали для вас анкету по объявлению с другого сайта и прислали 6-значный код — введите его, и анкета, фото и заказы станут вашими.</p><div class="acts"><input id="clc" inputmode="numeric" maxlength="6" placeholder="Код из 6 цифр" style="max-width:180px"><button class="btn sm">Забрать анкету</button><span id="clm" class="small"></span></div></form>';}
 function bindClaim(){const f=$("#clf");if(!f)return;f.onsubmit=async e=>{e.preventDefault();const c=$("#clc").value.replace(/\D/g,"");if(c.length!==6){$("#clm").textContent="Нужно 6 цифр";return;}f.querySelector("button").disabled=true;const {data,error}=await sb.rpc("claim_master",{p_code:c});f.querySelector("button").disabled=false;if(error)return fail(error);if(!data||!data.ok){$("#clm").textContent=(data&&data.error)||"Не получилось";return;}try{sessionStorage.removeItem("role")}catch(e){}await load();meTab="mst";location.hash="#me";vMe();};}
+const svgI=d=>'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const IC={
+  feed:svgI('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+  jobs:svgI('<path d="M3 5h12v8H8l-4 3V5z"/><path d="M15 9h6v9l-3-2h-7v-3"/>'),
+  offers:svgI('<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>'),
+  msgs:svgI('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
+  form:svgI('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
+  set:svgI('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  pay:svgI('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M6 6V4h11v2"/>'),
+  revs:svgI('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m12 7 1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4z"/>'),
+  stat:svgI('<path d="M4 20h16"/><path d="M6 16v-3M10 16V9M14 16v-5M18 16V5"/>'),
+  help:svgI('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/>'),
+  home:svgI('<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>'),
+  car:svgI('<path d="M3 13l2-5h14l2 5v4H3z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><path d="M3 13h18"/>'),
+  shield:svgI('<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>')
+};
+function pfFormHtml(p){return '<form class="card" id="pf"><h2>Ваши данные</h2><div class="row"><label>Имя<input id="pname" value="'+esc(p.name)+'"></label><label>Телефон<input id="pphone" type="tel" value="'+esc(p.phone)+'" placeholder="+375 (__) ___-__-__"></label></div><label>Город<select id="pcity"><option value="">—</option>'+opts(CITIES,p.city)+'</select></label>'+tgBlock(p)+'<div class="acts"><button class="btn sm">Сохранить</button><span id="pok" class="small muted"></span></div></form>';}
+function bindPf(){
+  const f=$("#pf");if(!f)return;
+  f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("profiles").update({name:$("#pname").value.trim(),phone:$("#pphone").value.trim(),city:$("#pcity").value||null}).eq("id",uid());if(error)return fail(error);await load();$("#pok").textContent="Сохранено";};
+  $("#tgoff")&&($("#tgoff").onclick=async()=>{await sb.from("profiles").update({tg_chat_id:null}).eq("id",uid());await load();vMe();});
+}
 async function vMe(){
   if(!master){let r="";try{r=sessionStorage.getItem("role")||""}catch(e){}if(r==="m"){location.hash="#reg";return;}}
-  const p=profile||{};
-  V.innerHTML='<div class="top"><h1>Кабинет</h1><span class="muted small">'+esc(session.user.email||"")+'</span></div>'
-  +'<form class="card" id="pf"><h2>Ваши данные</h2><div class="row"><label>Имя<input id="pname" value="'+esc(p.name)+'"></label><label>Телефон<input id="pphone" type="tel" value="'+esc(p.phone)+'" placeholder="+375 (__) ___-__-__"></label></div><label>Город<select id="pcity"><option value="">—</option>'+opts(CITIES,p.city)+'</select></label>'+tgBlock(p)+'<div class="acts"><button class="btn sm">Сохранить</button><span id="pok" class="small muted"></span></div></form>'
-  +(master?'':claimBlock())+'<div class="tabs"><button data-t="req" class="'+(meTab==="req"?"on":"")+'">Мои заявки</button><button data-t="mst" class="'+(meTab==="mst"?"on":"")+'">Я мастер</button></div><div id="tab"></div>';
-  $("#pf").onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("profiles").update({name:$("#pname").value.trim(),phone:$("#pphone").value.trim(),city:$("#pcity").value||null}).eq("id",uid());if(error)return fail(error);await load();$("#pok").textContent="Сохранено";};
-  $("#tgoff")&&($("#tgoff").onclick=async()=>{await sb.from("profiles").update({tg_chat_id:null}).eq("id",uid());await load();vMe();});
-  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{meTab=b.dataset.t;vMe();});
+  const p=profile||{}, mst=meTab==="mst"&&master;
+  V.innerHTML=(mst?'':'<div class="top"><h1>Кабинет</h1><span class="muted small">'+esc(session.user.email||"")+'</span></div>'+pfFormHtml(p))
+  +(master?'':claimBlock())+'<div class="tabs role"><button data-t="req" class="'+(meTab==="req"?"on":"")+'">Я клиент: мои заявки</button><button data-t="mst" class="'+(meTab==="mst"?"on":"")+'">Я мастер</button></div><div id="tab"></div>';
+  bindPf();
+  document.querySelectorAll(".tabs.role button").forEach(b=>b.onclick=()=>{meTab=b.dataset.t;vMe();});
   bindClaim();
   meTab==="req"?tReq():tMaster();
+}
+function tMaster(){
+  const T=$("#tab");
+  if(!master){T.innerHTML='<div class="card"><h2>Станьте исполнителем</h2><p class="muted">Заполните анкету за 5 шагов: данные, налоговый статус, услуги, где работаете, фото. После проверки вы начнёте получать заявки.</p><div><a class="btn" href="#reg">Начать регистрацию</a></div></div>';return;}
+  const ok=master.approved&&!master.blocked;
+  const rt=master.reviews_count>0?(+master.rating).toFixed(1):"—", nrv=master.reviews_count||0;
+  const ini=esc((master.name||"?").trim().charAt(0).toUpperCase());
+  const ava=master.photo_url?'<img src="'+esc(master.photo_url)+'" alt="">':'<span>'+ini+'</span>';
+  const st=master.blocked?'<span class="chip r">Заблокирован</span>':master.approved?'':'<span class="chip w">Анкета на проверке</span>';
+  let h='<div class="cab-bar"><div class="cab-st"><span class="cab-due">Комиссия к оплате <b id="mdue">…</b></span><span class="cab-rate">'+rt+' <i>★</i></span><span class="cab-rv" title="Отзывов">'+nrv+' '+IC.msgs+'</span>'+st+'</div>'
+   +'<div class="cab-tools">'+(ok?'<button type="button" class="cab-ic'+(mTab==="msgs"?" on":"")+'" data-mt="msgs" title="Сообщения">'+IC.msgs+'</button>':'')
+   +'<div class="ava-w"><button type="button" class="ava" id="avaBtn" aria-haspopup="true" title="Меню">'+ava+'</button><div class="ava-m" id="avaM" hidden><div class="ava-hd"><b>'+esc(master.name)+'</b><div><span class="cab-rate">'+rt+' <i>★</i></span> <span class="cab-rv">'+nrv+' '+IC.msgs+'</span></div><div class="small">Комиссия к оплате <b class="mdue2">…</b></div></div>'
+   +(master.approved?'<a href="#m-'+master.id+'" target="_blank">'+svgI('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')+'Как выглядит моя анкета для клиента</a><button type="button" id="avaCopy">'+svgI('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V4h12"/>')+'Скопировать ссылку на мою анкету</button>':'')
+   +'<button type="button" id="avaCli">Перейти в режим клиента</button><button type="button" id="avaOut" class="ava-out">Выйти из аккаунта</button></div></div></div></div>';
+  if(!master.approved&&!master.blocked)h+='<p class="muted small" style="margin:0">Пока анкета на проверке, новые заявки не видны. Мы позвоним по номеру из «Настроек».</p>';
+  if(!ok&&!["form","help","set"].includes(mTab))mTab="form";
+  h+='<div class="mlay"><nav class="mnav">'+MMENU.filter(([k])=>ok||["form","help","set"].includes(k)).map(([k,t])=>'<button type="button" data-mt="'+k+'" class="'+(mTab===k?"on":"")+'">'+(IC[k]||"")+'<span>'+t+'</span></button>').join("")+'</nav><div id="mt"></div></div><datalist id="mtpl"></datalist>';
+  T.innerHTML=h;
+  T.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{mTab=b.dataset.mt;tMaster();scrollTo(0,0);});
+  const am=$("#avaM");
+  $("#avaBtn").onclick=e=>{e.stopPropagation();am.hidden=!am.hidden;};
+  document.addEventListener("click",function cl(e){if(!am.isConnected)return document.removeEventListener("click",cl);if(!e.target.closest(".ava-w"))am.hidden=true;});
+  $("#avaCopy")&&($("#avaCopy").onclick=async()=>{const u=location.origin+"/app.html#m-"+master.id;try{await navigator.clipboard.writeText(u);$("#avaCopy").lastChild.textContent="Ссылка скопирована"}catch(_){prompt("Ссылка на анкету",u)}});
+  $("#avaCli").onclick=()=>{meTab="req";vMe();};
+  $("#avaOut").onclick=async()=>{await sb.auth.signOut();location.hash="#masters";};
+  sb.from("requests").select("commission,commission_paid,status").eq("master_id",uid()).then(({data})=>{const due=(data||[]).filter(r=>r.status==="done"&&!r.commission_paid).reduce((a,r)=>a+(+r.commission||0),0);const t=due.toFixed(2)+' ƃ';const e=$("#mdue");if(e)e.textContent=t;document.querySelectorAll(".mdue2").forEach(x=>x.textContent=t);});
+  loadMset().then(()=>{const dl=$("#mtpl");if(dl)dl.innerHTML=(MSET.templates||[]).map(t=>'<option value="'+esc(t)+'">').join("");});
+  ({feed:tFeed,jobs:tJobs,offers:tOffers,revs:tRevs,form:profileEditor,set:tSet,pay:tPay,msgs:tMsgs,stat:tStat,help:tHelp}[mTab]||tFeed)();
+  if(mTab==="form")decorateForm();
+}
+function decorateForm(){
+  const T=$("#mt");if(!T||!master)return;const M=master;
+  const S={"Фото профиля":!!M.photo_url,"О себе":(M.about||"").length>=100,"Услуги и стоимость":(M.prices||[]).length>0,"Где работаете":(M.cities||[]).length>0,"Налоговый статус":M.tax_status!=="none","Опыт работы":!!M.work_start||(M.work_history||[]).length>0,"Образование и курсы":(M.education||[]).length>0,"Достижения":(M.achievements||[]).length>0};
+  T.querySelectorAll(":scope>.card>h2").forEach(h=>{const k=Object.keys(S).find(k=>h.textContent.startsWith(k));if(!k)return;h.insertAdjacentHTML("beforebegin",'<span class="fst '+(S[k]?'ok':'')+'">'+(S[k]?'Заполнено':'Не заполнено')+'</span>');});
+}
+let statDays=0;
+async function tStat(){
+  const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
+  const since=statDays?new Date(Date.now()-statDays*864e5).toISOString():"1970-01-01";
+  const [{data:o},{data:j}]=await Promise.all([sb.from("offers").select("id,request_id,created_at").eq("master_id",uid()).gte("created_at",since),sb.from("requests").select("id,status,created_at").eq("master_id",uid()).gte("created_at",since)]);
+  const offers=(o||[]).length,chosen=(j||[]).length,done=(j||[]).filter(r=>r.status==="done").length,canc=(j||[]).filter(r=>r.status==="cancelled").length,inw=(j||[]).filter(r=>r.status==="assigned").length;
+  const base=Math.max(offers,chosen),pct=base?Math.round(chosen/base*100):0;
+  const ln=(t,n)=>'<div class="st-ln"><span>'+t+'</span><i></i><b>'+n+'</b></div>';
+  T.innerHTML='<div class="card st"><h2>Статистика</h2><div class="tabs flat">'+[[30,"30 дней"],[90,"90 дней"],[0,"Весь период"],[365,"Год"]].map(([d,t])=>'<button type="button" data-sd="'+d+'" class="'+(statDays===d?"on":"")+'">'+t+'</button>').join("")+'</div>'
+    +'<div class="st-big"><div><b class="g">'+(base?pct+'%':'—')+'</b><span class="g">Заявок, где вас выбрали</span></div><div><b class="g">'+chosen+'</b><span class="g">Вы исполнитель</span></div><div><b>'+base+'</b><span>Заявок с вашим откликом</span></div></div>'
+    +'<div class="st-bar"><i style="width:'+pct+'%"></i></div><p class="small muted" style="margin:0">Зелёным — заявки, где клиент выбрал вас. Остальное — клиент выбрал другого мастера или ещё думает.</p>'
+    +'<div class="st-cols"><div><h3>Отклики</h3>'+ln("Всего откликов",offers)+ln("Вас выбрали",chosen)+ln("Без выбора или выбран другой",Math.max(0,offers-chosen))+'</div><div><h3>Заказы</h3>'+ln("В работе",inw)+ln("Выполнено",done)+ln("Отменено",canc)+'</div></div></div>'
+    +'<div class="card st"><h2>Рейтинг по отзывам клиентов</h2><div class="st-big"><div><b class="r">'+(master.reviews_count>0?(+master.rating).toFixed(1):'—')+' ★</b><span>Средняя оценка</span></div><div><b>'+(master.reviews_count||0)+'</b><span>Отзывов</span></div></div></div>';
+  T.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sd;tStat();});
+}
+async function tPay(){
+  const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
+  const {data,error}=await sb.from("requests").select("id,service,city,price_final,commission,commission_paid,status,created_at").eq("master_id",uid()).eq("status","done").order("created_at",{ascending:false});
+  if(error)return fail(error);
+  const unpaid=data.filter(r=>!r.commission_paid&&+r.commission>0),paid=data.filter(r=>r.commission_paid);
+  const sum=a=>a.reduce((s,r)=>s+(+r.commission||0),0).toFixed(2)+' ƃ';
+  const row=r=>'<div class="card inv"><div class="inv-l"><h3>'+esc(r.service)+'</h3><div><b>Заявка № '+r.id+'</b></div><div class="small">Выставлена комиссия: '+dt(r.created_at)+(r.city?' · '+esc(r.city):'')+'</div><div>Сумма заказа: <b>'+(+r.price_final||0).toFixed(2)+' ƃ</b></div></div><div class="inv-r"><span class="chip '+(r.commission_paid?'g':'w')+'">'+(r.commission_paid?'Оплачено':'К оплате')+'</span><b>'+(+r.commission||0).toFixed(2)+' ƃ</b></div></div>';
+  T.innerHTML='<div class="card"><div class="top"><div><h2>'+(unpaid.length?'К оплате: '+sum(unpaid):'Неоплаченных счетов нет')+'</h2><div class="small">Оплачено за всё время: <b>'+sum(paid)+'</b></div></div></div><p class="small muted" style="margin:0">Комиссия начисляется только с выполненных заказов. Онлайн-оплата картой скоро появится — пока оплата по реквизитам, администратор отмечает её вручную.</p></div>'
+    +(unpaid.length?'<h3 class="subh">Неоплаченные счета</h3>'+unpaid.map(row).join(""):'')+(paid.length?'<h3 class="subh">Оплаченные и закрытые счета</h3>'+paid.map(row).join(""):'');
 }
 async function tReq(){
   const T=$("#tab");T.innerHTML='<div class="empty">Загрузка…</div>';
@@ -226,42 +399,20 @@ function masterForm(m){
   +(master?photosBlock():'')+'<p class="small muted">Укажите телефон в блоке «Ваши данные» выше — по нему мы свяжемся для проверки.</p><div class="acts"><button class="btn sm">'+(master?"Сохранить анкету":"Отправить на проверку")+'</button><span id="mok" class="small muted"></span></div></form>';
 }
 const MMENU=[["feed","Новые"],["jobs","Мои заказы"],["offers","Мои отклики"],["msgs","Сообщения"],["form","Анкета"],["set","Настройки"],["pay","Оплата"],["revs","Отзывы"],["stat","Статистика"],["help","Поддержка"]];
-function tMaster(){
-  const T=$("#tab");
-  if(!master){T.innerHTML='<div class="card"><h2>Станьте исполнителем</h2><p class="muted">Заполните анкету за 5 шагов: данные, налоговый статус, услуги, где работаете, фото. После проверки вы начнёте получать заявки.</p><div><a class="btn" href="#reg">Начать регистрацию</a></div></div>';return;}
-  const ok=master.approved&&!master.blocked;
-  let h='<div class="card mhead"><div class="top"><h2>'+esc(master.name)+'</h2>'+(master.blocked?'<span class="chip r">Заблокирован</span>':master.approved?'<span class="chip g">Анкета одобрена</span>':'<span class="chip w">На проверке</span>')+'</div><div class="small">'+rateLine(master)+' · <span id="mdue"></span></div><div>'+badges(master)+'</div>'+(master.approved?'<a class="small" href="#m-'+master.id+'">Открыть публичный профиль</a>':'<p class="muted small">Пока анкета на проверке, новые заявки не видны. Мы позвоним по номеру из «Ваших данных».</p>')+'</div>';
-  if(!ok&&!["form","help"].includes(mTab))mTab="form";
-  h+='<div class="mlay"><nav class="mnav">'+MMENU.filter(([k])=>ok||["form","help"].includes(k)).map(([k,t])=>'<button data-mt="'+k+'" class="'+(mTab===k?"on":"")+'">'+t+'</button>').join("")+'</nav><div id="mt"></div></div><datalist id="mtpl"></datalist>';
-  T.innerHTML=h;
-  T.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{mTab=b.dataset.mt;tMaster();});
-  sb.from("requests").select("commission,commission_paid,status").eq("master_id",uid()).then(({data})=>{const due=(data||[]).filter(r=>r.status==="done"&&!r.commission_paid).reduce((a,r)=>a+(+r.commission||0),0);const e=$("#mdue");if(e)e.innerHTML='Комиссия к оплате: <b>'+due.toFixed(2)+'\u00a0ƃ</b>';});
-  loadMset().then(()=>{const dl=$("#mtpl");if(dl)dl.innerHTML=(MSET.templates||[]).map(t=>'<option value="'+esc(t)+'">').join("");});
-  ({feed:tFeed,jobs:tJobs,offers:tOffers,revs:tRevs,form:profileEditor,set:tSet,pay:tPay,msgs:tMsgs,stat:tStat,help:tHelp}[mTab]||tFeed)();
-}
 let MSET=null;
 async function loadMset(){if(MSET)return MSET;const {data}=await sb.from("master_settings").select("*").eq("id",uid()).maybeSingle();MSET=data||{id:uid(),paused:false,notify_new:true,notify_chat:true,notify_reviews:true,templates:[]};return MSET;}
 async function saveMset(patch){Object.assign(MSET,patch);const {error}=await sb.from("master_settings").upsert({id:uid(),paused:MSET.paused,notify_new:MSET.notify_new,notify_chat:MSET.notify_chat,notify_reviews:MSET.notify_reviews,templates:MSET.templates,updated_at:new Date().toISOString()});if(error)fail(error);}
 async function tSet(){
   const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';await loadMset();const m=MSET;
   const sw=(k,t,d)=>'<label class="small" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-ms="'+k+'" '+(m[k]?"checked":"")+' style="width:auto;margin-top:3px"><span><b>'+t+'</b>'+(d?'<br><span class="muted">'+d+'</span>':'')+'</span></label>';
-  T.innerHTML='<div class="card"><h2>Приём заявок</h2>'+sw("paused","Временно не брать заявки","Новые заявки не будут приходить в Telegram. Анкета остаётся в каталоге.")+'</div>'
+  T.innerHTML=pfFormHtml(profile||{})+'<div class="card"><h2>Приём заявок</h2>'+sw("paused","Временно не брать заявки","Новые заявки не будут приходить в Telegram. Анкета остаётся в каталоге.")+'</div>'
    +'<div class="card"><h2>Уведомления в Telegram</h2>'+(master.telegram_chat_id?'<p class="small">Telegram подключён ✓</p>':'<p class="small">Telegram не подключён. <a href="https://t.me/desilvo_bot?start=master" target="_blank" rel="noopener">Подключить @desilvo_bot</a></p>')
    +sw("notify_new","Новые заявки по моим услугам и городам")+sw("notify_chat","Сообщения от клиентов")+sw("notify_reviews","Новые отзывы")+'</div>'
    +'<div class="card"><h2>Шаблоны сообщений</h2><p class="small muted">Сохраните частые ответы об услуге, цене и сроках — они подставляются в поле «Комментарий клиенту» при отклике.</p><div id="tpl">'+(m.templates||[]).map((t,i)=>'<div class="top" style="gap:8px"><span class="small" style="flex:1">'+esc(t)+'</span><button class="btn s sm" data-tdel="'+i+'">Удалить</button></div>').join("")+'</div><form id="tpf" class="acts"><input name="t" maxlength="300" placeholder="Например: Выезд по Гомелю бесплатно, диагностика 0\u00a0ƃ" style="flex:1"><button class="btn sm">Добавить</button></form></div>'
    +'<div class="card"><h2>Аккаунт</h2><p class="small">Сменить ФИО или удалить аккаунт можно через администратора: напишите в <a href="https://t.me/desilvo_bot" target="_blank" rel="noopener">@desilvo_bot</a> или позвоните +375 (25) 616-01-36. ФИО меняется после проверки документов.</p></div>';
   T.querySelectorAll("[data-ms]").forEach(c=>c.onchange=()=>saveMset({[c.dataset.ms]:c.checked}));
   T.querySelectorAll("[data-tdel]").forEach(b=>b.onclick=async()=>{const t=[...MSET.templates];t.splice(+b.dataset.tdel,1);await saveMset({templates:t});tSet();});
-  $("#tpf").onsubmit=async e=>{e.preventDefault();const v=e.target.t.value.trim();if(!v)return;if((MSET.templates||[]).length>=10)return fail({message:"Не больше 10 шаблонов"});await saveMset({templates:[...(MSET.templates||[]),v]});tSet();};
-}
-async function tPay(){
-  const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
-  const {data,error}=await sb.from("requests").select("id,service,city,price_final,commission,commission_paid,status,created_at").eq("master_id",uid()).eq("status","done").order("created_at",{ascending:false});
-  if(error)return fail(error);
-  const unpaid=data.filter(r=>!r.commission_paid&&+r.commission>0),paid=data.filter(r=>r.commission_paid);
-  const row=r=>'<div class="card"><div class="top"><b>'+esc(r.service)+'</b><span class="chip '+(r.commission_paid?'g':'w')+'">'+(r.commission_paid?'Оплачено':'К оплате')+'</span></div><div class="small muted">Заявка № '+r.id+' · '+esc(r.city||"")+' · '+dt(r.created_at)+'</div><div class="small">Сумма заказа: <b>'+(+r.price_final||0).toFixed(2)+'\u00a0ƃ</b> · комиссия: <b>'+(+r.commission||0).toFixed(2)+'\u00a0ƃ</b></div></div>';
-  T.innerHTML='<div class="card"><h2>Оплата комиссии</h2><p class="small muted">Комиссия начисляется только с выполненных заказов. Онлайн-оплата картой скоро появится — пока оплата по реквизитам, администратор отмечает её вручную.</p><div class="top"><span>К оплате: <b>'+unpaid.reduce((a,r)=>a+(+r.commission||0),0).toFixed(2)+'\u00a0ƃ</b></span><span class="small muted">Оплачено: '+paid.reduce((a,r)=>a+(+r.commission||0),0).toFixed(2)+'\u00a0ƃ</span></div></div>'
-    +(unpaid.length?'<h3>Неоплаченные</h3>'+unpaid.map(row).join(""):'<div class="empty">Неоплаченных счетов нет</div>')+(paid.length?'<h3>Оплаченные</h3>'+paid.map(row).join(""):"");
+  bindPf();$("#tpf").onsubmit=async e=>{e.preventDefault();const v=e.target.t.value.trim();if(!v)return;if((MSET.templates||[]).length>=10)return fail({message:"Не больше 10 шаблонов"});await saveMset({templates:[...(MSET.templates||[]),v]});tSet();};
 }
 async function tMsgs(){
   const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
@@ -272,17 +423,6 @@ async function tMsgs(){
   const mine=new Map((j||[]).map(r=>[r.id,r]));
   const list=ids.map(id=>mine.get(id)||tasks.find(t=>t.id===id)).filter(Boolean);
   T.innerHTML=list.map(r=>'<div class="card"><div class="top"><b>'+esc(r.service)+'</b><button class="btn sm" data-chat="'+r.id+'|'+uid()+'|'+esc(r.service)+'">Открыть чат</button></div><div class="small muted">Заявка № '+r.id+' · '+esc(r.city||"")+(mine.has(r.id)?' · вы исполнитель':'')+'</div></div>').join("");
-}
-let statDays=30;
-async function tStat(){
-  const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
-  const since=statDays?new Date(Date.now()-statDays*864e5).toISOString():"1970-01-01";
-  const [{data:o},{data:j}]=await Promise.all([sb.from("offers").select("id,request_id,created_at").eq("master_id",uid()).gte("created_at",since),sb.from("requests").select("id,status,created_at").eq("master_id",uid()).gte("created_at",since)]);
-  const offers=(o||[]).length,chosen=(j||[]).length,done=(j||[]).filter(r=>r.status==="done").length,canc=(j||[]).filter(r=>r.status==="cancelled").length;
-  const box=(n,t)=>'<div class="card" style="text-align:center"><div style="font-size:1.8rem;font-weight:800">'+n+'</div><div class="small muted">'+t+'</div></div>';
-  T.innerHTML='<div class="tabs">'+[[30,"30 дней"],[90,"90 дней"],[365,"Год"],[0,"Весь период"]].map(([d,t])=>'<button data-sd="'+d+'" class="'+(statDays===d?"on":"")+'">'+t+'</button>').join("")+'</div>'
-    +'<div class="grid">'+box(offers?Math.round(chosen/offers*100)+"%":"—","Откликов, где вас выбрали")+box(offers,"Ваших откликов")+box(chosen,"Вы исполнитель")+box(done,"Выполнено")+box(canc,"Отменено")+box(master.reviews_count>0?(+master.rating).toFixed(1):"—","Рейтинг · "+(master.reviews_count||0)+" отзывов")+'</div>';
-  T.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sd;tStat();});
 }
 const MFAQ=[["Как работает desilvo для исполнителя?","Клиенты публикуют задания, вы откликаетесь со своей ценой. Клиент сравнивает отклики и выбирает исполнителя — после этого вы видите его контакты и договариваетесь напрямую."],["Кто платит мне за работу?","Клиент, напрямую вам после выполнения. Платформа деньги клиента не принимает."],["За что и когда платится комиссия?","Только за выполненные заказы. После отметки «выполнено» комиссия появляется в разделе «Оплата»."],["Как пройти проверку документов?","Заполните анкету полностью и отметьте налоговый статус. Администратор свяжется с вами и проверит документы — в анкете появятся отметки «Телефон подтверждён» и «Документы проверены»."],["О чём договориться с клиентом до начала работы?","Цена, сроки, материалы, выезд и способ оплаты. Фиксируйте договорённости в чате на сайте — это поможет при споре."],["Что делать, если клиент не отвечает или отменил заказ?","Напишите в чат заявки. Если связи нет больше суток — сообщите администратору, заказ будет отменён без комиссии."],["Что делать при споре или если клиент не оплатил?","Опишите ситуацию администратору через Telegram-бот или по телефону поддержки. Не удаляйте переписку."],["Как работают отзывы?","Отзыв может оставить только клиент, чей заказ вы выполнили. Вы можете публично ответить на отзыв."],["Когда ограничивают доступ к заявкам?","При неоплаченной комиссии, жалобах клиентов, обмане или нарушении правил."]];
 function tHelp(){
@@ -370,7 +510,7 @@ async function tFeed(){
   T.innerHTML='<div class="tabs"><button data-ft="rec" class="'+(feedTab==="rec"?"on":"")+'">Рекомендованные</button><button data-ft="all" class="'+(feedTab==="all"?"on":"")+'">Все задания</button></div>'
   +(feedTab==="all"?'<div class="row"><label>Город<select id="f2c"><option value="">Все города</option>'+opts(CITIES,fCity2)+'</select></label><label>Услуга<select id="f2s"><option value="">Все услуги</option>'+opts(SERVICES,fSvc2)+'</select></label></div>':'<p class="small muted">Задания в ваших городах и по вашим услугам. Изменить можно во вкладке «Анкета и фото».</p>')
   +'<p class="small muted">Найдено: '+list.length+'</p>'
-  +(shown.length?shown.map(r=>'<div class="card"><div class="top"><h2>'+esc(r.service)+'</h2><b>'+(r.budget?'до '+r.budget+'\u00a0ƃ':'цена договорная')+'</b></div><div class="muted small">'+esc(r.city)+(r.when_text?' · '+esc(r.when_text):'')+(r.deadline?' · до '+new Date(r.deadline).toLocaleDateString("ru-RU"):'')+' · '+dt(r.created_at)+'</div>'+(r.offers_count?'<div class="small">Откликов: '+r.offers_count+'</div>':'<div><span class="chip w">Без откликов</span></div>')+(r.description?'<div>'+esc(r.description)+'</div>':'')
+  +(shown.length?shown.map(r=>'<div class="card task"><div class="small tno">№ '+r.id+' · '+dt(r.created_at)+'</div><div class="top"><h2 class="tt">'+esc(r.service)+'</h2><b>'+(r.budget?'до '+r.budget+'\u00a0ƃ':'цена договорная')+'</b></div><div class="muted small">📍 '+esc(r.city)+(r.when_text?' · '+esc(r.when_text):'')+(r.deadline?' · до '+new Date(r.deadline).toLocaleDateString("ru-RU"):'')+'</div>'+(r.offers_count?'<div class="small">Откликов: '+r.offers_count+'</div>':'<div><span class="chip w">Без откликов</span></div>')+(r.description?'<div>'+esc(r.description)+'</div>':'')
     +(mine.has(r.id)?'<div class="acts"><span class="chip g">Вы откликнулись</span><button class="btn s sm" data-chat="'+r.id+'|'+uid()+'|Клиент">Чат с клиентом</button></div>':'<form class="acts" data-of="'+r.id+'"><input name="pr" placeholder="Ваша цена, например «45\u00a0ƃ»" style="flex:1;min-width:160px"><input name="ms" placeholder="Комментарий: сроки, опыт, вопросы" style="flex:2;min-width:200px"><button class="btn sm">Откликнуться</button></form>')+'</div>').join(""):'<div class="empty">Подходящих заданий сейчас нет. Подключите Telegram в «Ваших данных» — пришлём новые сразу.</div>')
   +(list.length>feedLim?'<div style="text-align:center"><button class="btn s" id="fmore">Показать ещё</button></div>':'');
   T.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{feedTab=b.dataset.ft;feedLim=20;tFeed();});
@@ -622,17 +762,49 @@ async function vMaster(id){
   const rv=(await sb.from("reviews").select("rating,text,master_reply,created_at").eq("master_id",id).eq("hidden",false).order("created_at",{ascending:false})).data||[];
   if(location.hash!=="#m-"+id)return;
   document.title=m.name+" — "+(m.services[0]||"исполнитель")+(m.cities[0]?", "+m.cities[0]:"")+" — desilvo";
-  const yrs=m.work_start?Math.max(0,Math.floor((Date.now()-new Date(m.work_start))/3.156e10)):null;
+  const since=m.work_start?new Date(m.work_start).getFullYear():null, yrs=m.work_start?Math.max(0,Math.floor((Date.now()-new Date(m.work_start))/3.156e10)):null;
   const W2=[...(m.works||[]),...(m.photos||[]).map(u=>({u,s:"",c:""}))];
-  const sec=(tt,html)=>html?'<div class="card"><h2>'+tt+'</h2>'+html+'</div>':'';
+  const go='#new-'+encodeURIComponent(m.services[0]||"");
   const li=a=>(a||[]).map(x=>'<div class="item small"><b>'+esc(x.a)+'</b> — '+esc(x.b)+(x.c?'<div class="muted">'+esc(x.c)+'</div>':'')+'</div>').join("");
-  V.innerHTML=(m.imported?'<div class="card" style="border-color:#9CC3F5;background:#F1F7FF"><div><b>Анкета создана по объявлению'+(m.ext_source?' с '+esc(m.ext_source):'')+' с согласия мастера.</b> Мастер ещё не подключил её к своему кабинету. Чтобы связаться с ним, <a href="#new-'+encodeURIComponent(m.services[0]||"")+'">создайте задание</a> — мы передадим его мастеру.</div></div>':'')+(m.is_demo?'<div class="card" style="border-color:#F5A623;background:#FFF8EC"><b>Пример анкеты.</b> Это демонстрационный профиль: он показывает, как выглядит анкета исполнителя на desilvo. Отзывов и заказов у него нет. Чтобы найти реального мастера, <a href="#new">создайте задание</a> — исполнители откликнутся сами.</div>':'')+'<div class="card"><div class="acts" style="align-items:center">'+(m.photo_url?'<img src="'+esc(m.photo_url)+'" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:50%">':'')+'<div style="flex:1;min-width:200px"><h1>'+esc(m.name)+'</h1><div>'+rateLine(m)+(yrs!==null?' · опыт '+yrs+' лет':'')+'</div><div>'+badges(m)+(m.tax_status==="none"&&!m.legal_status?' <span class="small muted">Специалист не предъявил номер налогоплательщика</span>':'')+'</div></div>'+(m.price_from?'<b>от '+m.price_from+'\u00a0ƃ</b>':'')+'</div><div class="acts"><a class="btn" href="#new-'+encodeURIComponent(m.services[0]||"")+'">Создать задание</a></div></div>'
-  +sec("О себе",(m.about?'<div style="white-space:pre-line">'+esc(m.about)+'</div>':'')+(m.hobby?'<div class="small muted">Увлечения: '+esc(m.hobby)+'</div>':'')+(m.video_url&&/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(m.video_url)?'<div><a href="'+esc(m.video_url)+'" target="_blank" rel="noopener">▶ Видеоприветствие</a></div>':''))
-  +sec("Услуги и стоимость",'<div style="display:grid;gap:8px">'+m.services.map(s=>{const p=(m.prices||[]).find(x=>x.s===s);return '<div class="top item"><span>'+esc(s)+'</span><b>'+(p?(p.f&&p.t?p.f+'–'+p.t:p.f?'от '+p.f:'до '+p.t)+'\u00a0ƃ / '+esc(p.u||'услугу'):'по договорённости')+'</b></div>';}).join("")+'</div>')
-  +sec("Где работает",((m.work_modes||[]).length?'<div>'+m.work_modes.map(x=>'<span class="chip">'+esc(x)+'</span>').join(" ")+'</div>':'')+'<div><b>Выезд:</b> '+esc(m.cities.join(", "))+((m.districts||[]).length?' ('+esc(m.districts.join(", "))+')':'')+'</div>'+(m.work_address?'<div><b>Работает по адресу:</b> '+esc(m.work_address)+'</div>':''))
-  +sec("Фото работ",W2.length?'<div class="ph">'+W2.map(w=>'<a class="th" href="'+esc(w.u)+'" target="_blank" rel="noopener" title="'+esc([w.s,w.c].filter(Boolean).join(": "))+'"><img src="'+esc(w.u)+'" alt="'+esc(w.c||"Фото работы")+'" loading="lazy"></a>').join("")+'</div>':'')
-  +(useExt(m)?'<div class="card"><h2>Рейтинг и отзывы на '+esc(m.ext_source)+'</h2><div class="small muted">Перенесены с '+esc(m.ext_source)+' по согласию мастера. Показываем их, пока у мастера меньше '+OWN_MIN+' отзывов на desilvo (сейчас '+(m.reviews_count||0)+').</div><div style="margin:8px 0">'+(m.ext_rating?'<span class="stars">'+stars(m.ext_rating)+'</span> <b>'+(+m.ext_rating).toFixed(1)+'</b>':'')+(m.ext_reviews_count?' · '+m.ext_reviews_count+' отзывов':'')+(m.ext_done_count?' · выполнено заказов: '+m.ext_done_count:'')+(m.ext_since?' · на площадке с '+esc(m.ext_since)+' г.':'')+(m.ext_url?' · <a href="'+esc(m.ext_url)+'" target="_blank" rel="noopener nofollow">профиль на '+esc(m.ext_source)+'</a>':'')+'</div>'+(m.ext_reviews||[]).slice(0,10).map(r=>'<div class="item"><div class="top"><span>'+(r.r?'<span class="stars">'+stars(r.r)+'</span> ':'')+'<b>'+esc(r.a||"Клиент")+'</b>'+(r.s?' · <span class="small muted">'+esc(r.s)+'</span>':'')+'</span><span class="small muted">'+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.d||"")?dt(r.d):(r.d||""))+'</span></div><div>'+esc(r.t)+'</div><div class="small muted">Отзыв с '+esc(m.ext_source)+'</div></div>').join("")+'</div>':'')+sec("Опыт работы",li(m.work_history))+sec("Образование",li(m.education))+sec("Достижения",li(m.achievements))
-  +'<div class="card"><h2>Отзывы</h2>'+(rv.length?rv.map(r=>'<div class="item"><div class="top"><span class="stars">'+stars(r.rating)+'</span><span class="small muted">'+dt(r.created_at)+'</span></div>'+(r.text?'<div>'+esc(r.text)+'</div>':'')+(r.master_reply?'<div class="small msg">Ответ мастера: '+esc(r.master_reply)+'</div>':'')+'</div>').join(""):'<div class="empty">Отзывов пока нет. Отзыв можно оставить только после выполненного заказа.</div>')+'</div>';
+  const sec=(sid,tt,html)=>html?'<section class="pf-sec" id="'+sid+'"><h2>'+tt+'</h2>'+html+'</section>':'';
+  const rt=effRating(m), nr=effReviews(m);
+  const ok=[];
+  if(m.legal_status)ok.push([m.legal_status,!!m.verified_tax]);
+  if(m.verified_passport)ok.push(["Паспорт проверен",1]);
+  if(m.verified_phone)ok.push(["Контакты подтверждены",1]);
+  const price=s=>{const p=(m.prices||[]).find(x=>x.s===s);return p?(p.f&&p.t?p.f+'–'+p.t:p.f?'от '+p.f:'до '+p.t)+' ƃ / '+esc(p.u||'услуга'):'по договорённости';};
+  const svc=m.services.map((s,i)=>'<div class="item pf-row'+(i>4?' pf-more':'')+'"'+(i>4?' hidden':'')+'><span>'+esc(s)+'</span><b>'+price(s)+'</b></div>').join("");
+  const ava=m.photo_url?'<img class="pf-ava" src="'+esc(m.photo_url)+'" alt="'+esc(m.name)+'">':'<div class="pf-ava pf-ini">'+esc((m.name||"?").trim().charAt(0).toUpperCase())+'</div>';
+  const own=rv.map((r,i)=>'<div class="pf-rev"'+(i>4?' hidden':'')+'><div class="pf-rev-h"><span class="pf-r">'+r.rating+' ★</span></div>'+(r.text?'<div>'+esc(r.text)+'</div>':'')+(r.master_reply?'<div class="small msg">Ответ мастера: '+esc(r.master_reply)+'</div>':'')+'<div class="small muted">'+new Date(r.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})+'</div></div>').join("");
+  const ext=useExt(m)?'<div class="card"><h2>Рейтинг и отзывы на '+esc(m.ext_source)+'</h2><div class="small muted">Перенесены с '+esc(m.ext_source)+' по согласию мастера. Показываем их, пока у мастера меньше '+OWN_MIN+' отзывов на desilvo (сейчас '+(m.reviews_count||0)+').</div><div style="margin:8px 0">'+(m.ext_rating?'<span class="stars">'+stars(m.ext_rating)+'</span> <b>'+(+m.ext_rating).toFixed(1)+'</b>':'')+(m.ext_reviews_count?' · '+m.ext_reviews_count+' отзывов':'')+(m.ext_done_count?' · выполнено заказов: '+m.ext_done_count:'')+(m.ext_since?' · на площадке с '+esc(m.ext_since)+' г.':'')+(m.ext_url?' · <a href="'+esc(m.ext_url)+'" target="_blank" rel="noopener nofollow">профиль на '+esc(m.ext_source)+'</a>':'')+'</div>'+(m.ext_reviews||[]).slice(0,10).map(r=>'<div class="item"><div class="top"><span>'+(r.r?'<span class="stars">'+stars(r.r)+'</span> ':'')+'<b>'+esc(r.a||"Клиент")+'</b>'+(r.s?' · <span class="small muted">'+esc(r.s)+'</span>':'')+'</span><span class="small muted">'+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.d||"")?dt(r.d):(r.d||""))+'</span></div><div>'+esc(r.t)+'</div><div class="small muted">Отзыв с '+esc(m.ext_source)+'</div></div>').join("")+'</div>':'';
+  const nav=[["pf-about","О себе"],["pf-svc","Услуги и стоимость"],["pf-place","Место работы"],W2.length?["pf-ph","Фото работ"]:null,["pf-rv","Отзывы"]].filter(Boolean);
+  V.innerHTML=(m.imported?'<div class="card" style="border-color:#9CC3F5;background:#F1F7FF"><div><b>Анкета создана по объявлению'+(m.ext_source?' с '+esc(m.ext_source):'')+' с согласия мастера.</b> Мастер ещё не подключил её к своему кабинету. Чтобы связаться с ним, <a href="'+go+'">создайте задание</a> — мы передадим его мастеру.</div></div>':'')
+  +(m.is_demo?'<div class="card" style="border-color:#F5A623;background:#FFF8EC"><b>Пример анкеты.</b> Это демонстрационный профиль: он показывает, как выглядит анкета исполнителя на desilvo. Отзывов и заказов у него нет. Чтобы найти реального мастера, <a href="#new">создайте задание</a> — исполнители откликнутся сами.</div>':'')
+  +'<div class="pf"><nav class="pf-nav">'+nav.map(([a,t])=>'<a href="#m-'+id+'" data-go="'+a+'">'+t+'</a>').join("")+'</nav><div class="pf-main">'
+  +'<div class="pf-head">'+ava+'<div class="pf-who"><h1>'+esc(m.name)+'</h1><div class="pf-rt">'+(nr>0?'<span class="pf-r">'+rt.toFixed(1)+' ★</span><span class="pf-n">'+nr+' <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>':'<span class="chip g">Новый мастер</span>')+(effDone(m)>0?'<span class="small muted">Выполнено заказов: '+effDone(m)+'</span>':'')+'</div>'
+  +(m.is_demo?'<div><span class="chip w">Пример анкеты</span></div>':'')
+  +(ok.length?'<ul class="pf-ok">'+ok.map(([t,v])=>'<li class="'+(v?'':'no')+'">'+esc(t)+(v?'':' <span class="small muted">(не проверено)</span>')+'</li>').join("")+'</ul>':'')
+  +(m.tax_status==="none"&&!m.legal_status?'<div class="small muted">Специалист не предъявил номер налогоплательщика</div>':'')+'</div>'
+  +'<div class="pf-cta"><a class="btn pf-btn" href="'+go+'">Связаться</a><div class="small muted">Опишите задачу — мастер ответит с ценой. Контакты откроются, когда вы выберете исполнителя.</div></div></div>'
+  +sec("pf-about","О себе",(m.about?'<div class="pf-clamp" id="pfAb">'+esc(m.about)+'</div><button type="button" class="link" id="pfAbM" hidden>Читать далее</button>':'<div class="muted small">Мастер пока не рассказал о себе.</div>')+(m.hobby?'<div class="small muted">Увлечения: '+esc(m.hobby)+'</div>':'')+(m.video_url&&/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(m.video_url)?'<div><a href="'+esc(m.video_url)+'" target="_blank" rel="noopener">▶ Видеоприветствие</a></div>':''))
+  +sec("pf-svc","Услуги и стоимость",'<div class="pf-list">'+svc+'</div>'+(m.services.length>5?'<button type="button" class="link" id="pfSvcAll">Все услуги ('+m.services.length+')</button>':''))
+  +'<section class="pf-sec" id="pf-place">'
+    +(m.work_address?'<h3 class="pf-h3">'+IC.home+' Работаю по адресу</h3><div class="pf-addr">'+esc(m.work_address)+'</div>':'')
+    +'<h3 class="pf-h3">'+IC.car+' Выезжаю к клиенту</h3><div class="pf-dots">'+m.cities.map(c=>'<span>'+esc(c)+'</span>').join("")+((m.districts||[]).length?m.districts.map(c=>'<span>'+esc(c)+'</span>').join(""):'')+'</div>'
+    +((m.work_modes||[]).length?'<div class="tags" style="margin-top:8px">'+m.work_modes.map(x=>'<span class="chip">'+esc(x)+'</span>').join(" ")+'</div>':'')
+    +'<div class="pf-obj" id="pfObj"></div>'
+  +'</section>'
+  +sec("pf-ph","Фото работ",W2.length?'<div class="ph">'+W2.map(w=>'<a class="th" href="'+esc(w.u)+'" target="_blank" rel="noopener" title="'+esc([w.s,w.c].filter(Boolean).join(": "))+'"><img src="'+esc(w.u)+'" alt="'+esc(w.c||"Фото работы")+'" loading="lazy"></a>').join("")+'</div>':'')
+  +sec("pf-exp","Опыт работы",(since?'<div class="pf-since">✓ <b>Работает по специальности с '+since+' г.'+(yrs?' ('+yrs+' '+(yrs%10===1&&yrs%100!==11?'год':yrs%10>=2&&yrs%10<=4&&(yrs%100<12||yrs%100>14)?'года':'лет')+')':'')+'</b></div>':'')+li(m.work_history))
+  +sec("pf-edu","Образование",li(m.education))+sec("pf-ach","Достижения",li(m.achievements))
+  +'<section class="pf-sec" id="pf-rv"><h2>Отзывы</h2><div class="pf-note">'+IC.shield+'<div><b>Проверенные отзывы</b><div class="small muted">Отзыв можно оставить только после выполненного заказа. Отзывы не редактируются и публикуются как есть.</div></div></div>'
+    +(rv.length?'<div class="pf-rt" style="margin:6px 0 4px"><span class="pf-r">'+(+m.rating||0).toFixed(1)+' ★</span><span class="pf-n">'+rv.length+' отзывов</span></div>'+own+(rv.length>5?'<button type="button" class="link" id="pfRvAll">Посмотреть все отзывы ('+rv.length+')</button>':''):'<div class="empty">Отзывов на desilvo пока нет.</div>')
+  +'</section></div></div>'+ext
+  +'<a class="btn pf-btn pf-sticky" href="'+go+'">Связаться</a>';
+  const ab=$("#pfAb"),abm=$("#pfAbM");if(ab&&abm){requestAnimationFrame(()=>{if(ab.scrollHeight>ab.clientHeight+4)abm.hidden=false});abm.onclick=()=>{ab.classList.remove("pf-clamp");abm.remove()};}
+  $("#pfSvcAll")&&($("#pfSvcAll").onclick=e=>{V.querySelectorAll(".pf-more").forEach(x=>x.hidden=false);e.target.remove()});
+  $("#pfRvAll")&&($("#pfRvAll").onclick=e=>{V.querySelectorAll(".pf-rev[hidden]").forEach(x=>x.hidden=false);e.target.remove()});
+  V.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.go);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-80,behavior:"smooth"})});
   V.insertAdjacentHTML("beforeend",cmpBlock());wireFavCmp("master",id);
 }
 /* каталог мастеров */
