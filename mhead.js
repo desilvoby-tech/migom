@@ -3,6 +3,7 @@
 (function(){
   var head=document.querySelector("header"),logo=head&&head.querySelector("a.logo");
   if(!logo||head.querySelector(".mh"))return;
+  if(!logo.querySelector("img")){var li=document.createElement("img");li.src="/logo.svg";li.alt="";li.width=32;li.height=32;li.style.cssText="width:32px;height:32px;flex:none";logo.prepend(li);if(getComputedStyle(logo).display!=="flex")logo.style.cssText+=";display:flex;align-items:center;gap:9px"}
   var row=logo.parentElement;row.classList.add("mh-row");
   var app=/\/app\.html$/.test(location.pathname);
   var ic=function(d){return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};
@@ -18,9 +19,9 @@
    +'.mh-ov{position:fixed;inset:0;background:rgba(10,15,30,.45);z-index:60}.mh-ov.on{display:block}'
    +'.mh-menu{position:fixed;top:0;right:0;bottom:0;width:min(320px,86vw);background:#fff;z-index:61;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column}'
    +'.mh-menu.on{transform:none}'
-   +'.mh-menu .mh-top{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 18px;border-bottom:1px solid #E3E7EE;font:800 1.15rem "Unbounded","Manrope",sans-serif}'
+   +'.mh-menu .mh-top{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 18px;border-bottom:1px solid #E3E7EE;font:800 1.15rem "Nunito",sans-serif}'
    +'.mh-menu .mh-x{width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;color:#5B6478;cursor:pointer}'
-   +'.mh-menu a,.mh-menu .mh-out{display:flex;align-items:center;min-height:50px;padding:0 18px;border:0;border-bottom:1px solid #F0F2F5;background:none;color:#141B2D;font:600 1rem "Manrope",system-ui,sans-serif;text-decoration:none;text-align:left;cursor:pointer;width:100%}'
+   +'.mh-menu a,.mh-menu .mh-out{display:flex;align-items:center;min-height:50px;padding:0 18px;border:0;border-bottom:1px solid #F0F2F5;background:none;color:#141B2D;font:600 1rem "Nunito",system-ui,sans-serif;text-decoration:none;text-align:left;cursor:pointer;width:100%}'
    +'.mh-menu a.mh-g{color:#3E9726;font-weight:800}'
    +'.mh-menu .mh-ph{color:#5B6478}'
    +'.mh-menu .mh-out{color:#C23B2E}'

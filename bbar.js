@@ -7,7 +7,7 @@
    +'@media(max-width:760px){'
    +'#bbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:6px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));transition:transform .2s ease;will-change:transform}'
    +'#bbar.off{transform:translateY(110%)}#bbar[hidden]{display:none}'
-   +'#bbar a{flex:1 1 0;display:flex;align-items:center;justify-content:center;height:44px;border-radius:4px;font:700 15px/1 "Manrope",system-ui,sans-serif;text-decoration:none;white-space:nowrap;padding:0 8px;box-shadow:0 1px 3px rgba(0,0,0,.12)}'
+   +'#bbar a{flex:1 1 0;display:flex;align-items:center;justify-content:center;height:44px;border-radius:4px;font:700 15px/1 "Nunito",system-ui,sans-serif;text-decoration:none;white-space:nowrap;padding:0 8px;box-shadow:0 1px 3px rgba(0,0,0,.12)}'
    +'#bbar .b1{background:#4BAE2F;color:#fff}#bbar .b1:active{background:#3E9726}'
    +'#bbar .b2{background:#EBECEE;color:#4A505C}#bbar .b2:active{background:#DCDEE2}'
    +'body.bb{padding-bottom:62px}'
