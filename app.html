@@ -227,6 +227,7 @@ h1,h2,h3{font-weight:900}
 .lg-c{width:48px;height:48px}.lg-c svg{width:26px;height:26px}.lg-c b{font-size:22px!important}
 .lg-soc{gap:14px}
 @media(max-width:560px){.lg h1{font-size:1.55rem}}
+.lg-c.lg-g{background:#fff!important;border:1px solid #D5DAE1;box-shadow:0 1px 2px rgba(16,26,51,.06)}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#4BAE2F">
@@ -637,7 +638,7 @@ function vLogin(){
    if(alertErr){const p=document.createElement("p");p.className="err small";p.textContent=alertErr;alertErr="";V.querySelector("h1").after(p)}}
   V.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>{V.querySelectorAll("[data-lm]").forEach(x=>x.classList.toggle("on",x===b));$("#lmPh").hidden=b.dataset.lm!=="ph";$("#lmEm").hidden=b.dataset.lm!=="em";$("#pmsg").hidden=true;});
   const fn=MIGOM.url+"/functions/v1/tg";let codeId=null;const pm=$("#pmsg");
-  fetch(MIGOM.url+"/auth/v1/settings",{headers:{apikey:MIGOM.key}}).then(r=>r.json()).then(st=>{if(!(st.external&&st.external.google))return;const soc=$("#lgSoc");if(!soc)return;const b=document.createElement("button");b.type="button";b.className="lg-c";b.title="Войти через Google";b.setAttribute("aria-label","Войти через Google");b.style.background="#F1F2F4";b.innerHTML=GI;b.onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});soc.prepend(b);}).catch(()=>{});
+  fetch(MIGOM.url+"/auth/v1/settings",{headers:{apikey:MIGOM.key}}).then(r=>r.json()).then(st=>{if(!(st.external&&st.external.google))return;const soc=$("#lgSoc");if(!soc)return;const b=document.createElement("button");b.type="button";b.className="lg-c lg-g";b.title="Войти через Google";b.setAttribute("aria-label","Войти через Google");b.style.background="#F1F2F4";b.innerHTML=GI;b.onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});soc.prepend(b);}).catch(()=>{});
   const getRole=()=>{try{return sessionStorage.getItem("role")||"c"}catch(e){return "c"}};
   const markRole=()=>document.querySelectorAll("[data-role]").forEach(b=>b.classList.toggle("on",b.dataset.role===getRole()));
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{try{sessionStorage.setItem("role",b.dataset.role)}catch(e){}markRole();});markRole();
