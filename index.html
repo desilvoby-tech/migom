@@ -41,7 +41,7 @@ header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid 
 @media(max-width:920px){.links,.phone{display:none}}
 @media(max-width:420px){.nav .btn.ghost{display:none}}
 .hero{text-align:center;padding-block:56px 40px;background:linear-gradient(180deg,var(--soft),#fff)}
-.hero h1{font-size:clamp(2.1rem,5.6vw,3.6rem);letter-spacing:-.01em}
+.hero h1{font-size:clamp(1.75rem,4.6vw,2.9rem);letter-spacing:-.01em}
 .hero h1 b{color:var(--green)}
 .hero .sub{margin:14px auto 0;color:var(--muted);font-size:1.15rem;max-width:36em}
 .search{margin:28px auto 0;display:flex;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:7px;max-width:640px;box-shadow:0 10px 30px -18px rgba(30,40,30,.35)}
@@ -319,6 +319,21 @@ async function loadFeed(){
   $("#feed").innerHTML=data.map(r=>'<div class="task"><div class="top"><h3>'+esc(r.service)+'</h3><span class="price">'+(r.budget?'до '+r.budget+'\u00a0ƃ':'')+'</span></div><div class="meta">'+esc(r.city)+(r.when_text?' · '+esc(r.when_text):'')+'</div>'+(r.description?'<p style="color:var(--muted);font-size:.95rem">'+esc(r.description.slice(0,140))+(r.description.length>140?'…':'')+'</p>':'')+'<div><span class="chip'+(r.status==="new"?'':' g')+'">'+(r.status==="new"?'Ищем мастера · откликов: '+r.offers_count:'Выполняется')+'</span></div></div>').join("");
 }
 loadFeed();
+/* Подсказки под поиском по популярности (30.11.2026): услуги, которые заказывали чаще всего (от 2 заказов), остальное — базовые; кэш на час */
+(async function popTags(){
+  const box=document.querySelector(".hero .tags");if(!box||!SB)return;
+  const paint=list=>{if(list&&list.length>=3)box.innerHTML=list.map(s=>'<button class="tag" type="button" data-svc="'+esc(s)+'">'+esc(({"Генеральная уборка":"уборка"})[s]||s.toLowerCase())+'</button>').join("");};
+  let c=null;try{c=JSON.parse(localStorage.getItem("ds_pop")||"null")}catch(e){}
+  if(c&&c.l)paint(c.l);
+  if(c&&Date.now()-c.t<36e5)return;
+  const {data,error}=await SB.from("public_tasks").select("service").order("created_at",{ascending:false}).limit(3000);
+  if(error||!data)return;
+  const n={};data.forEach(r=>{const s=(r.service||"").trim();if(s&&s.length<=40)n[s]=(n[s]||0)+1;});
+  const def=["Сантехник","Электрик","Ремонт телефона","Мастер на час","Генеральная уборка","Грузчики"];
+  const top=Object.keys(n).filter(k=>n[k]>=2).sort((a,b)=>n[b]-n[a]||a.localeCompare(b)).slice(0,6);
+  for(const d of def){if(top.length>=6)break;if(!top.includes(d))top.push(d);}
+  paint(top);try{localStorage.setItem("ds_pop",JSON.stringify({t:Date.now(),l:top}))}catch(e){}
+})();
 const STR=r=>{r=Math.round(+r||0);return '<span style="color:#F5A623">'+"★★★★★".slice(0,r)+"☆☆☆☆☆".slice(0,5-r)+'</span>';};
 async function loadTop(){
   if(!SB){$("#topm").innerHTML="";return;}
