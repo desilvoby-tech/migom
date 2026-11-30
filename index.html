@@ -221,7 +221,7 @@ footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);fo
 <div class="order-aside"><h2>Создайте задание</h2><p>Чем подробнее описание, тем точнее мастера назовут цену. Не пишите телефон в описании — его увидит только выбранный мастер.</p><p><a href="app.html#me">Войдите</a>, чтобы следить за откликами, переписываться с мастерами и выбрать исполнителя самому.</p></div>
 <div id="orderBox">
 <form class="card" id="orderForm" novalidate>
-<div class="field"><label for="o-svc">Что нужно сделать</label><input id="o-svc" list="svcList" placeholder="Например, заменить смеситель" required><datalist id="svcList"></datalist></div>
+<div class="field"><label for="o-svc">Что нужно сделать</label><input id="o-svc" placeholder="Например, заменить смеситель" required autocomplete="off"><p class="hint" style="margin:6px 0 0;font-size:.85rem;color:var(--muted)">Начните вводить — подскажем подходящую услугу. Не нашли — опишите задачу своими словами.</p></div>
 <div class="field"><label for="o-desc">Подробности</label><textarea id="o-desc" placeholder="Объём работ, есть ли материалы, особенности"></textarea></div>
 <div class="row"><div class="field"><label for="o-area">Город</label><select id="o-area"></select></div><div class="field"><label for="o-addr">Район или улица</label><input id="o-addr" placeholder="Необязательно"></div></div>
 <div class="row"><div class="field"><label for="o-budget">Бюджет, ƃ</label><input id="o-budget" type="number" min="0" step="1" placeholder="Не знаю — оставьте пустым"></div><div class="field"><label for="o-deadline">Сделать до</label><input id="o-deadline" type="date"></div></div>
@@ -276,7 +276,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("#cats").innerHTML=CATS.map(c=>'<details class="cat"><summary><img class="cimg" src="/img/cats/'+c.k+'.webp?v=1" alt="" width="52" height="52" loading="lazy" decoding="async">'+c.t+'</summary><ul>'+c.c.map(k=>'<li class="small muted" style="margin-top:8px;font-weight:600">'+esc(k.t)+'</li>'+k.s.map(s=>'<li><button type="button" data-svc="'+esc(s.t)+'">'+esc(s.t)+'</button></li>').join("")).join("")+'</ul></details>').join("");
 document.querySelectorAll("#cats details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open&&matchMedia("(min-width:761px)").matches)document.querySelectorAll("#cats details[open]").forEach(o=>{if(o!==d)o.open=false})}));
-$("#svcList").innerHTML=CATS.flatMap(c=>c.s).map(s=>'<option value="'+esc(s)+'">').join("");
+attachSuggest($("#o-svc"),q=>desilvoSuggest(q).filter(it=>!it.href&&it.svc!==q.trim()),it=>{$("#o-svc").value=it.svc;const d=$("#o-desc");if(d)d.focus();});
 $("#o-area").innerHTML=CITIES.map(c=>'<option>'+c+'</option>').join("");
 if(window.GEO){window.GEO_COLOR="#4BAE2F";window.GEO_CITIES=CITIES.filter(c=>c!=="Другой город");window.GEO_R=80;const gsel=g=>{if(g&&g.city&&CITIES.includes(g.city))$("#o-area").value=g.city};window.GEO_SILENT=gsel;window.GEO_APPLY=gsel;window.GEO_OTHER=()=>{};setTimeout(()=>GEO.start(),600);$("#o-area").addEventListener("change",e=>{if(e.target.value!=="Другой город")GEO.set("",e.target.value)})}
 $("#o-deadline").min=new Date().toISOString().slice(0,10);
