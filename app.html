@@ -179,6 +179,19 @@ h1,h2,h3{font-weight:900}
 .cab-sw a{padding:9px 16px;border-radius:9px;text-decoration:none;font-weight:700;color:var(--muted);white-space:nowrap}
 .cab-sw a.on{background:var(--spark);color:#fff}
 @media(max-width:480px){.cab-sw{width:100%}.cab-sw a{flex:1;text-align:center;padding:9px 6px;font-size:.92rem}}
+/* Лента исполнителей как на s.onliner.by (30.11.2026) */
+.ml{display:grid!important;grid-template-columns:1fr!important;gap:0!important;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ml-it{display:grid;gap:10px;padding:22px 24px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.ml-it:last-child{border-bottom:0}.ml-it:hover{background:#FAFBFC}
+.ml-h{display:flex;align-items:center;gap:18px}
+.ml-av{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;background:#EEF4EA;display:grid;place-items:center;font:900 1.7rem/1 "Nunito",sans-serif;color:#4BAE2F}
+.ml-n{font-weight:900;font-size:1.2rem;line-height:1.25}
+.ml-a{color:#3A4150;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ml-r{color:#8A91A0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ml-s{color:#F5A623;letter-spacing:1px;font-size:1.1rem}
+.ml-new{display:inline-block;padding:1px 9px;border-radius:10px;background:#E8F5E1;color:#2E7D1E;font-weight:700;font-size:.85rem}
+.ml-svc{color:#8A91A0}
+@media(max-width:560px){.ml{border-radius:0;border-left:0;border-right:0;margin:0 -16px}.ml-it{padding:18px 16px}.ml-av{width:60px;height:60px}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#4BAE2F">
@@ -821,6 +834,12 @@ async function vMaster(id){
 }
 /* каталог мастеров */
 let fCity="",fSvc="",fSort="rating",fFav=false;
+const plr=(n,f)=>n+" "+f[(n%10===1&&n%100!==11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
+const mlItem=(m,href,rt,nr,dn)=>{const sv=m.services||[],ini=(m.name||"?").trim().charAt(0).toUpperCase();
+  return '<a class="ml-it" href="'+href+'"><div class="ml-h">'+(m.photo_url?'<img class="ml-av" src="'+esc(m.photo_url)+'" alt="" loading="lazy">':'<span class="ml-av">'+esc(ini)+'</span>')+'<span class="ml-n">'+esc(m.name)+'</span></div>'
+  +(m.about?'<div class="ml-a">'+esc(m.about)+'</div>':'')
+  +'<div class="ml-r">'+(nr>0?'<span class="ml-s">'+"★★★★★".slice(0,Math.round(rt))+'<span style="color:#D9DCE1">'+"★★★★★".slice(0,5-Math.round(rt))+'</span></span>':'<span class="ml-new">Новый мастер</span>')+'<span>'+[nr>0?plr(nr,["отзыв","отзыва","отзывов"]):"",dn>0?"выполнил "+plr(dn,["заказ","заказа","заказов"]):""].filter(Boolean).join(", ")+'</span></div>'
+  +(sv.length?'<div class="ml-svc">'+esc(sv.slice(0,2).join(", "))+(sv.length>2?" + "+plr(sv.length-2,["раздел","раздела","разделов"]):"")+'</div>':'')+'</a>';};
 async function vMasters(){
   V.innerHTML='<h1>Мастера</h1><div class="card fbar"><div class="row"><label>Город<select id="fc"><option value="">Все города</option>'+opts(CITIES,fCity)+'</select></label><label>Услуга<select id="fs"><option value="">Все услуги</option>'+opts(SERVICES,fSvc)+'</select></label><label>Поиск<input id="fq" type="search" value="'+esc(fQ)+'" placeholder="Имя, услуга или слово из описания"></label><label>Формат<select id="fm"><option value="">Любой</option>'+opts(WMODES,fMode)+'</select></label><label>Сортировка<select id="fo"><option value="rating"'+(fSort==="rating"?" selected":"")+'>По рейтингу</option><option value="reviews"'+(fSort==="reviews"?" selected":"")+'>По числу отзывов</option><option value="done"'+(fSort==="done"?" selected":"")+'>По выполненным заказам</option><option value="price"'+(fSort==="price"?" selected":"")+'>Сначала дешевле</option></select></label></div>'+(session?'<label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="ffav" style="width:auto"'+(fFav?' checked':'')+'> Только избранные</label>':'')+'</div><div id="ml" class="grid"><div class="empty">Загрузка…</div></div>';
   $("#fc").onchange=e=>{fCity=e.target.value;if(window.GEO&&fCity)GEO.set("",fCity);vMasters();};if($("#ffav"))$("#ffav").onchange=e=>{fFav=e.target.checked;vMasters();};$("#fs").onchange=e=>{fSvc=e.target.value;vMasters();};$("#fo").onchange=e=>{fSort=e.target.value;vMasters();};$("#fm").onchange=e=>{fMode=e.target.value;vMasters();};let fqT;$("#fq").oninput=e=>{clearTimeout(fqT);fqT=setTimeout(()=>{fQ=e.target.value;vMasters().then(()=>{const i=$("#fq");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}});},350);};
@@ -831,7 +850,7 @@ async function vMasters(){
   let {data,error}=await q;if(error)return fail(error);
   if(fSort!=="price"){const f={rating:effRating,reviews:effReviews,done:effDone}[fSort]||effRating;data.sort((a,b)=>(a.is_demo?1:0)-(b.is_demo?1:0)||f(b)-f(a)||effReviews(b)-effReviews(a));}
   if(fQ.trim()){const w=fQ.toLowerCase().replace(/ё/g,"е").split(/\s+/).filter(Boolean);data=data.filter(m=>{const t=[m.name,(m.services||[]).join(" "),m.about,(m.districts||[]).join(" "),m.work_address].join(" ").toLowerCase().replace(/ё/g,"е");return w.every(x=>t.includes(x));});}
-  $("#ml").innerHTML=data.length?data.map(m=>'<a class="card" href="#m-'+m.id+'" style="text-decoration:none">'+((m.works&&m.works[0])||(m.photos&&m.photos[0])?'<img src="'+esc(m.works&&m.works[0]?m.works[0].u:m.photos[0])+'" alt="" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px">':'')+(m.photo_url?'<img src="'+esc(m.photo_url)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'')+'<div class="top"><h3>'+esc(m.name)+'</h3>'+(m.price_from?'<b>от '+m.price_from+'\u00a0ƃ</b>':'')+'</div><div class="small">'+rateLine(m)+'</div><div class="small muted">'+esc(m.services.slice(0,4).join(", "))+'</div><div class="small muted">'+esc(m.cities.join(", "))+'</div><div>'+badges(m)+'</div></a>').join(""):'<div class="empty">Мастеров по этому фильтру пока нет.</div>';
+  $("#ml").className=data.length?"ml":"grid";$("#ml").innerHTML=data.length?data.map(m=>mlItem(m,"#m-"+m.id,effRating(m),effReviews(m),effDone(m))).join(""):'<div class="empty">Мастеров по этому фильтру пока нет.</div>';
 }
 async function vMasterOld(id){
   V.innerHTML='<div class="empty">Загрузка…</div>';
