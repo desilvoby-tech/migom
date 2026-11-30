@@ -1,6 +1,6 @@
 /* phone.js (30.11.2026): поля телефона — любой ввод приводится к +375 (XX) XXX-XX-XX,
    неверный номер подсвечивается, и форма/шаг не отправляется, пока номер не исправлен.
-   Поле входа по телефону (.lg-f) не трогаем — у него своя логика. */
+   Работает и на поле входа по телефону. */
 (function () {
   var CODES = ["25", "29", "33", "44", "15", "16", "17", "21", "22", "23"];
   function nat(v) {
@@ -19,7 +19,7 @@
     return s;
   }
   function valid(v) { var n = nat(v); return n.length === 9 && CODES.indexOf(n.slice(0, 2)) >= 0; }
-  function skip(el) { return !el || el.type !== "tel" || el.closest(".lg-f") || el.hasAttribute("data-nomask"); }
+  function skip(el) { return !el || el.type !== "tel" || el.hasAttribute("data-nomask"); }
   function msg(el, text) {
     var id = (el.id || "tel") + "-pherr", m = document.getElementById(id);
     if (!text) { if (m) m.remove(); el.style.borderColor = ""; el.removeAttribute("aria-invalid"); return; }
@@ -56,7 +56,7 @@
   document.addEventListener("submit", function (e) { guard(e, e.target); }, true);
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("#wgo,#wnext,button[type=submit],form button:not([type])");
-    if (!b || b.closest(".lg-f")) return;
+    if (!b) return;
     if (b.closest("form") && b.id !== "wgo" && b.id !== "wnext") return; // формы ловит submit
     guard(e, scope(b));
   }, true);

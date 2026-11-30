@@ -253,12 +253,12 @@ h1,h2,h3{font-weight:900}
 <button class="btn s sm" id="logout" hidden>Выйти</button>
 </div></header>
 <main class="wrap" id="view"><div class="empty">Загрузка…</div></main>
-<script src="config.js?v=20261130"></script>
-<script src="/geo.js?v=20261116"></script>
+<script src="config.js?v=20261201b"></script>
+<script src="/geo.js?v=20261201"></script>
 <script src="cats.js"></script>
 <script src="/supabase.min.js?v=2.45.4"></script>
 <script>
-const CITIES=["Минск","Брест","Витебск","Гомель","Гродно","Могилёв","Барановичи","Бобруйск","Борисов","Пинск","Орша","Мозырь","Солигорск","Новополоцк","Лида","Молодечно","Полоцк","Жлобин","Светлогорск","Речица","Слуцк","Жодино","Другой город"];
+const CITIES=["Минск","Брест","Витебск","Гомель","Гродно","Могилёв","Барановичи","Бобруйск","Борисов","Пинск","Орша","Мозырь","Солигорск","Новополоцк","Лида","Молодечно","Полоцк","Жлобин","Светлогорск","Речица","Слуцк","Жодино",...(window.GEO&&GEO.cities?GEO.cities.filter(c=>!["Минск","Брест","Витебск","Гомель","Гродно","Могилёв","Барановичи","Бобруйск","Борисов","Пинск","Орша","Мозырь","Солигорск","Новополоцк","Лида","Молодечно","Полоцк","Жлобин","Светлогорск","Речица","Слуцк","Жодино"].includes(c)).sort((a,b)=>a.localeCompare(b,"ru")):[]),"Другой город"];
 let SERVICES=["Мастер на час","Электрик","Сантехник","Плиточник","Ремонт квартиры","Установка дверей","Ремонт телефона","Ремонт ноутбука","Ремонт компьютера","Ремонт телевизора","Ремонт холодильника","Ремонт стиральной машины","Сборка мебели","Перетяжка мебели","Мебель на заказ","Генеральная уборка","Мойка окон","Химчистка мебели","Маникюр","Парикмахер","Массаж","Визажист","Наращивание ресниц","Репетитор по математике","Репетитор по английскому","Подготовка к ЦЭ","Автоэлектрик","Шиномонтаж","Ремонт авто","Фотограф","Видеограф","Ведущий","Аниматор","Няня","Сиделка","Грузчики","Переезд","Психолог","Другое"];
 const MCOLS="id,name,services,cities,about,experience,legal_status,price_from,photo_url,verified_passport,verified_phone,approved,blocked,rating,reviews_count,done_count,created_at,photos,tax_status,verified_tax,districts,work_address,hobby,video_url,work_start,education,work_history,achievements,prices,works,is_demo,work_modes,ext_source,ext_url,ext_rating,ext_reviews_count,ext_done_count,ext_since,ext_reviews,imported";
 const WMODES=["Выезжаю к клиенту","Работаю у себя","На объекте заказчика","Онлайн"];

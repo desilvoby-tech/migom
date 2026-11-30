@@ -17,4 +17,4 @@ document.addEventListener("DOMContentLoaded",function(){var s=document.createEle
 /* combo (30.11.2026): списки — подсказки при наборе и выбор из всего списка. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/combo.js?v=1";document.head.appendChild(s)});
 /* phone + addr (30.11.2026): телефон приводится к +375 (XX) XXX-XX-XX с проверкой; подсказки района и улицы под город. Чтобы отключить — удалить этот блок. */
-document.addEventListener("DOMContentLoaded",function(){["/phone.js?v=1","/addr.js?v=1"].forEach(function(u){var s=document.createElement("script");s.src=u;document.head.appendChild(s)})});
+document.addEventListener("DOMContentLoaded",function(){["/phone.js?v=2","/addr.js?v=1"].forEach(function(u){var s=document.createElement("script");s.src=u;document.head.appendChild(s)})});
