@@ -10,3 +10,5 @@ window.MIGOM = {
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/qa-fix.js?v=2";document.head.appendChild(s)});
 /* profile-ext (29.11.2026): перенесённые поля анкеты. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/profile-ext.js?v=2";document.head.appendChild(s)});
+/* bbar (30.11.2026): нижние кнопки на телефоне, как на onliner. Чтобы отключить — удалить этот блок. */
+document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/bbar.js?v=1";document.head.appendChild(s)});
