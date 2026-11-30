@@ -12,3 +12,5 @@ document.addEventListener("DOMContentLoaded",function(){var s=document.createEle
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/profile-ext.js?v=2";document.head.appendChild(s)});
 /* bbar (30.11.2026): нижние кнопки на телефоне, как на onliner. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/bbar.js?v=2";document.head.appendChild(s)});
+/* mhead (30.11.2026): шапка на телефоне — значок профиля и ☰ меню. Чтобы отключить — удалить этот блок. */
+document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/mhead.js?v=1";document.head.appendChild(s)});
