@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.by https://yastatic.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.by wss://mc.yandex.ru https://api.desilvo.by wss://api.desilvo.by https://formsubmit.co; media-src 'self' blob: https:; frame-src 'self' https://mc.yandex.ru https://mc.yandex.by; object-src 'none'; base-uri 'self'; form-action 'self' https://api.desilvo.by; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.by https://yastatic.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.by wss://mc.yandex.ru https://api.desilvo.by wss://api.desilvo.by https://formsubmit.co https://nominatim.openstreetmap.org; media-src 'self' blob: https:; frame-src 'self' https://mc.yandex.ru https://mc.yandex.by; object-src 'none'; base-uri 'self'; form-action 'self' https://api.desilvo.by; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Кабинет — desilvo</title><meta name="description" content="Задания и исполнители desilvo: найдите мастера в своём городе или откликайтесь на заказы. Бесплатно для заказчиков, по всей Беларуси."><link rel="canonical" href="https://desilvo.by/app.html"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://desilvo.by/og.png">
@@ -28,7 +28,9 @@ main{padding:28px 0 60px;display:grid;gap:20px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 label{font-weight:700;font-size:.85rem;display:grid;gap:5px}
-input,select,textarea{width:100%;font:500 1rem var(--body);color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+input,select,textarea{width:100%;font:500 .95rem var(--body);color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px}
+.wz .tag{padding:6px 12px;font-size:.86rem}.wz .tags{gap:6px}.wz label{font-size:.9rem}
+body:not(.is-master) .nav a[data-v="tasks"],body:not(.is-master) a[href$="#tasks"]{display:none!important}
 textarea{min-height:80px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;font:700 .95rem var(--body);padding:11px 20px;cursor:pointer;background:var(--spark);color:#fff;text-decoration:none}
@@ -301,9 +303,11 @@ async function load(){
   profile=master=null;
   if(session){
     profile=(await sb.from("profiles").select("*").eq("id",uid()).maybeSingle()).data;
+    if(!profile){const r=await sb.from("profiles").insert({id:uid()}).select("*").maybeSingle();if(!r.error&&r.data)profile=r.data;else console.warn("profile create",r.error);}
     master=(await sb.from("masters").select(MCOLS).eq("id",uid()).maybeSingle()).data;
   }
   $("#logout").hidden=!session; $("#navAdmin").hidden=!(profile&&profile.role==="admin");
+  document.body.classList.toggle("is-master",!!master);
 }
 function route(){
   const h=decodeURIComponent((location.hash||"#me").slice(1)), h0=h.split(/[-\/]/)[0];
@@ -357,7 +361,7 @@ const IC={
 function pfFormHtml(p){return '<form class="card" id="pf"><h2>Ваши данные</h2><div class="row"><label>Имя<input id="pname" value="'+esc(p.name)+'"></label><label>Телефон<input id="pphone" type="tel" value="'+esc(p.phone)+'" placeholder="+375 (__) ___-__-__"></label></div><label>Город<select id="pcity"><option value="">—</option>'+opts(CITIES,p.city)+'</select></label>'+tgBlock(p)+'<div class="acts"><button class="btn sm">Сохранить</button><span id="pok" class="small muted"></span></div></form>';}
 function bindPf(){
   const f=$("#pf");if(!f)return;
-  f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("profiles").update({name:$("#pname").value.trim(),phone:$("#pphone").value.trim(),city:$("#pcity").value||null}).eq("id",uid());if(error)return fail(error);await load();$("#pok").textContent="Сохранено";};
+  f.onsubmit=async e=>{e.preventDefault();const pr=$("#pphone").value.trim();if(pr&&window.dsPhone&&!dsPhone.check($("#pphone"),true))return;const row={name:$("#pname").value.trim()||null,phone:pr||null,city:$("#pcity").value||null};let {data,error}=await sb.from("profiles").update(row).eq("id",uid()).select("id");if(!error&&(!data||!data.length))({data,error}=await sb.from("profiles").insert({id:uid(),...row}).select("id"));if(error)return fail(error);if(!data||!data.length)return fail({message:"Данные не сохранились. Обновите страницу и попробуйте ещё раз."});await load();$("#pok").textContent="✓ Сохранено";};
   $("#tgoff")&&($("#tgoff").onclick=async()=>{await sb.from("profiles").update({tg_chat_id:null}).eq("id",uid());await load();vMe();});
 }
 async function vMe(){
@@ -368,7 +372,13 @@ async function vMe(){
   +'<div id="tab"></div>'+(master||mst?'':'<div class="card"><div class="top"><div><h2>Вы мастер?</h2><p class="small muted" style="margin:4px 0 0">Получайте заказы по своим услугам — откройте кабинет исполнителя.</p></div><a class="btn s" href="#reg">Стать исполнителем</a></div></div>');
   bindPf();
   mst?tMaster():tReq();
+  autoCheck(p);
 }
+let acT=null;function autoCheck(p){/* 30.11: способы входа и Telegram проверяются сами, без кнопки «Я подключил» */
+  clearInterval(acT);
+  sb.auth.getUser().then(({data})=>{if(data&&data.user&&session){session.user=data.user;const a=$("#am");if(a)a.outerHTML=authMethods(profile||{});}}).catch(()=>{});
+  if(p.tg_chat_id)return;let n=0;
+  acT=setInterval(async()=>{if(!/^#(me|pro)?$/.test(location.hash)||++n>80)return clearInterval(acT);const {data}=await sb.from("profiles").select("tg_chat_id").eq("id",uid()).maybeSingle();if(data&&data.tg_chat_id){clearInterval(acT);await load();vMe();}},8000);}
 function tMaster(){
   const T=$("#tab");
   if(!master){T.innerHTML='<div class="card"><h2>Станьте исполнителем</h2><p class="muted">Заполните анкету за 5 шагов: данные, налоговый статус, услуги, где работаете, фото. После проверки вы начнёте получать заявки.</p><div><a class="btn" href="#reg">Начать регистрацию</a></div></div>';return;}
@@ -554,9 +564,9 @@ async function openChat(rid,mid,title){
 }
 function authMethods(p){const u=(session&&session.user)||{};const ids=(u.identities||[]).map(i=>i.provider);const em=u.email&&!/@telegram\.desilvo\.by$/.test(u.email)?u.email:"";const tgLogin=/@telegram\.desilvo\.by$/.test(u.email||"");
   const row=(ok,t,h)=>'<span class="chip'+(ok?' g':'')+'" title="'+esc(h||"")+'">'+(ok?'✓ ':'○ ')+esc(t)+'</span>';
-  return '<div class="item small"><div><b>Вход и связь</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+row(tgLogin||!!p.tg_chat_id,"Telegram"+(p.tg_chat_id?" · уведомления включены":""),tgLogin?"Вы входите через Telegram":"")+row(ids.includes("google"),"Google")+row((u.user_metadata||{}).provider==="yandex","Яндекс")+row((u.user_metadata||{}).provider==="mailru","Mail.ru")+row(!!em,em?"Email "+em:"Email")+row(!!p.phone,p.phone?"Телефон "+p.phone:"Телефон")+'</div></div>';}
+  return '<div class="item small" id="am"><div><b>Вход и связь</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+row(tgLogin||!!p.tg_chat_id,"Telegram"+(p.tg_chat_id?" · уведомления включены":""),tgLogin?"Вы входите через Telegram":"")+row(ids.includes("google"),"Google")+row((u.user_metadata||{}).provider==="yandex","Яндекс")+row((u.user_metadata||{}).provider==="mailru","Mail.ru")+row(!!em,em?"Email "+em:"Email")+row(!!p.phone,p.phone?"Телефон "+p.phone:"Телефон")+'</div></div>';}
 let tgPoll=null;function tgWatch(){clearInterval(tgPoll);let n=0;tgPoll=setInterval(async()=>{n++;const {data}=await sb.from("profiles").select("tg_chat_id").eq("id",uid()).maybeSingle();if(data&&data.tg_chat_id){clearInterval(tgPoll);await load();if(location.hash==="#me"||location.hash==="#pro"||location.hash==="")vMe();const d=document.createElement("div");d.className="msg";d.textContent="✅ Telegram подключён — уведомления будут приходить в @desilvo_bot.";V.prepend(d);}else if(n>60)clearInterval(tgPoll);},3000);}
-function tgBlock(p){return authMethods(p)+'<div class="item small">'+(p.tg_chat_id?'<div><b>✅ Telegram подключён.</b> Новые задания, отклики и сообщения приходят в бот @desilvo_bot.</div><div><button type="button" class="btn s sm" id="tgoff">Отключить</button></div>':'<div><b>Уведомления в Telegram</b></div><div class="muted">Новые задания, отклики и сообщения — сразу в телефон.</div><div class="acts"><a class="btn sm" target="_blank" rel="noopener" onclick="tgWatch()" href="https://t.me/desilvo_bot?start='+esc(p.tg_code)+'">Подключить Telegram</a><button type="button" class="btn s sm" onclick="load().then(vMe)">Я подключил</button></div>')+'</div>';}
+function tgBlock(p){return authMethods(p)+'<div class="item small">'+(p.tg_chat_id?'<div><b>✅ Telegram подключён.</b> Новые задания, отклики и сообщения приходят в бот @desilvo_bot.</div><div><button type="button" class="btn s sm" id="tgoff">Отключить</button></div>':'<div><b>Уведомления в Telegram</b></div><div class="muted">Новые задания, отклики и сообщения — сразу в телефон.</div><div class="acts"><a class="btn sm" target="_blank" rel="noopener" onclick="tgWatch()" href="https://t.me/desilvo_bot?start='+esc(p.tg_code)+'">Подключить Telegram</a><span class="small muted">Подключение проверится само</span></div>')+'</div>';}
 function photosBlock(){const ph=master.photos||[];return '<label>Фото работ (до 12)</label><div class="ph">'+ph.map((u,i)=>'<div class="th"><img src="'+esc(u)+'" alt=""><button type="button" data-delph="'+i+'" aria-label="Удалить фото">×</button></div>').join("")+(ph.length<12?'<label class="add">+ Добавить<input type="file" id="phin" accept="image/*" multiple hidden></label>':'')+'</div><span id="phmsg" class="small muted"></span>';}
 async function shrink(file){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Не удалось открыть изображение"));i.src=URL.createObjectURL(file);});const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));}
 let reqTab="act";
@@ -665,6 +675,19 @@ function vLogin(){
 }
 const WCATS=DCAT.flatMap(sec=>sec.c.map(c=>({t:c.t,sec:sec.t,s:c.s.map(x=>x.t),q:sec.q,v:Object.fromEntries(c.s.filter(x=>x.v).map(x=>[x.t,x.v]))})));
 const SVCCAT={};WCATS.forEach(c=>c.s.forEach(x=>SVCCAT[x]=c.t));
+(function(){/* 30.11: вопрос «Что случилось?» общий для всей техники дублировал «Что именно нужно?» — оставляем один вопрос с вариантами под конкретную услугу */
+  const VF={"Ремонт компьютера":["не включается","тормозит или зависает","перегревается, шумит","синий экран, ошибки","нет изображения","чистка от пыли","замена комплектующих","сборка ПК","диагностика"],
+    "Ремонт ноутбука":["не включается","не заряжается","разбит экран","не работает клавиатура","перегревается, шумит","залит жидкостью","тормозит","чистка от пыли"],
+    "Ремонт телефона":["разбит экран","не заряжается","быстро садится батарея","попала вода","не включается","не работает камера или динамик","прошивка, разблокировка"],
+    "Ремонт телевизора":["не включается","нет изображения","нет звука","полосы на экране","замена подсветки","не ловит каналы"],
+    "Ремонт пылесоса":["не включается","плохо всасывает","шумит, гудит","робот-пылесос не заряжается","замена щёток или фильтров"],
+    "Ремонт принтеров":["не печатает","полосы при печати","замятие бумаги","заправка картриджа","не видит картридж"]};
+  const BR={"Телефоны и планшеты":["Apple","Samsung","Xiaomi","Huawei/Honor","Realme","Poco","Другая"],"Компьютеры":["Asus","Lenovo","HP","Acer","Apple","Dell","MSI","Другая"],
+    "Крупная бытовая техника":["Atlant","Bosch","Samsung","LG","Indesit","Electrolux","Beko","Haier","Другая"],"Мелкая техника":["Philips","Bosch","Xiaomi","De'Longhi","Redmond","Makita","Другая"],
+    "Аудио и ТВ":["Samsung","LG","Sony","Philips","Xiaomi","Horizont","Другая"]};
+  WCATS.forEach(c=>{Object.keys(VF).forEach(k=>{if(c.v[k])c.v[k]=VF[k];});
+    if(c.sec==="Ремонт техники"){c.q=c.q.filter(q=>q.n!=="Что случилось").map(q=>q.n==="Марка"&&BR[c.t]?{...q,o:BR[c.t]}:q);c.vt="Что случилось?";}else c.vt="Что нужно сделать?";});
+})();
 const sameCat=(ms,x)=>(ms||[]).includes(x)||(!!SVCCAT[x]&&(ms||[]).some(y=>SVCCAT[y]===SVCCAT[x]));
 SERVICES=[...new Set([...WCATS.flatMap(c=>c.s),...SERVICES])];
 let W=null;
@@ -687,13 +710,13 @@ function drawNew(){
   const chip=(attr,val,on,txt)=>'<button type="button" class="tag'+(on?' on':'')+'" '+attr+'="'+esc(val)+'">'+esc(txt||val)+'</button>';
   let body="",title="",hint="";
   if(st==="svc"){
-    title="Выберите услугу";const cs=W.sec||(c&&c.sec)||null;
-    body='<div style="position:relative"><input id="wsvc" autocomplete="off" value="'+esc(W.svc)+'" placeholder="Что нужно выполнить? Какой специалист нужен?"><div id="wsug" class="card" style="position:absolute;left:0;right:0;top:100%;z-index:5;padding:6px;margin-top:4px;display:none"></div></div>'
+    title="Выберите услугу";const cs=W.ps?W.sec:null;const c=W.pc?WCATS.find(x=>x.t===W.cat):null;
+    body='<div style="position:relative"><input id="wsvc" autocomplete="off" value="" placeholder="Например: ремонт стиральной машины, электрик, уборка квартиры"><div id="wsug" class="card" style="position:absolute;left:0;right:0;top:100%;z-index:5;padding:6px;margin-top:4px;display:none"></div></div>'
       +'<div class="small muted" style="margin:14px 0 6px">Или выберите из каталога:</div><div class="tags">'+DCAT.map(x=>chip("data-wsec",x.t,x.t===cs)).join("")+'</div>'
       +(cs?'<div class="small muted" style="margin:12px 0 6px">'+esc(cs)+'</div><div class="tags">'+WCATS.filter(x=>x.sec===cs).map(x=>chip("data-wc",x.t,x.t===W.cat)).join("")+'</div>':"")
-      +(c?'<div class="small muted" style="margin:12px 0 6px">'+esc(c.t)+'</div><div class="tags">'+c.s.map(s=>chip("data-ws",s,s===W.svc)).join("")+'</div>':"");
+      +(c?'<div class="small muted" style="margin:12px 0 6px">'+esc(c.t)+'</div><div class="tags">'+c.s.map(s=>chip("data-ws",s,false)).join("")+'</div>':"");
   } else if(st==="var"){
-    const vs=c.v[W.svc];title="Что именно нужно?";hint="Можно выбрать несколько вариантов.";
+    const vs=c.v[W.svc];title=c.vt||"Что нужно сделать?";hint="Можно выбрать несколько вариантов.";
     const vo=W.vo||!!(W.other["Что именно"]||"").trim();
     body='<div class="tags">'+vs.map(o=>chip("data-wv",o,(W.ans["Что именно"]||[]).includes(o))).join("")+chip("data-wvo","1",vo,"Другое")+'</div>'+(vo?'<label style="margin-top:12px">Опишите, что нужно<input id="wotherv" value="'+esc(W.other["Что именно"]||"")+'" placeholder="Напишите своими словами"></label>':'');
   } else if(st[0]==="q"){
@@ -717,33 +740,35 @@ function drawNew(){
     body='<div class="row"><label>Имя<input id="wname" value="'+esc(W.name??p.name??"")+'"></label><label>Телефон<input id="wphone" type="tel" value="'+esc(W.phone??p.phone??"")+'" placeholder="+375 (__) ___-__-__"></label></div>';
   }
   const last=st==="contacts";
-  V.innerHTML='<div class="card" style="max-width:640px;margin:0 auto">'
+  V.innerHTML='<div class="card wz" style="max-width:640px;margin:0 auto">'
     +'<div class="small muted">'+(W.svc&&st!=="svc"?esc(W.svc)+' · ':'')+'Заявка заполнена на '+pct+'%</div><div style="height:4px;background:var(--line);border-radius:4px;margin:6px 0 18px"><div style="height:4px;width:'+pct+'%;background:var(--spark);border-radius:4px;transition:width .2s"></div></div>'
-    +'<h1 style="font-size:1.5rem;margin:0 0 6px">'+esc(title)+'</h1>'+(hint?'<p class="small muted" style="margin:0 0 14px">'+esc(hint)+'</p>':'')+body
+    +'<h1 style="font-size:1.3rem;margin:0 0 6px">'+esc(title)+'</h1>'+(hint?'<p class="small muted" style="margin:0 0 14px">'+esc(hint)+'</p>':'')+body
     +'<p id="werr" class="err small" hidden></p><div class="acts" style="justify-content:flex-end;margin-top:18px">'+(W.step>0?'<button type="button" class="btn s" id="wback">← Назад</button>':'')+'<button type="button" class="btn" id="'+(last?'wgo':'wnext')+'">'+(last?'Опубликовать задание':'Продолжить')+'</button></div></div>';
   const keep=()=>{const g=id=>$("#"+id);if(g("wsvc"))W.svc=g("wsvc").value;if(g("wdesc"))W.desc=g("wdesc").value;if(g("wcity"))W.city=g("wcity").value;if(g("waddr"))W.addr=g("waddr").value;if(g("wbud"))W.bud=g("wbud").value;if(g("wname"))W.name=g("wname").value;if(g("wphone"))W.phone=g("wphone").value;
     if(g("wotherv"))W.other["Что именно"]=g("wotherv").value;if(g("wother")&&c){const q=c.q[+st.slice(1)];W.other[q.n]=g("wother").value;}wSave();};
   const err=m=>{const e=$("#werr");e.textContent=m;e.hidden=false;};
-  V.querySelectorAll("[data-wc]").forEach(b=>b.onclick=()=>{keep();W.cat=b.dataset.wc;W.ans={};W.other={};if(!WCATS.find(x=>x.t===W.cat).s.includes(W.svc))W.svc="";drawNew();});
-  V.querySelectorAll("[data-wsec]").forEach(b=>b.onclick=()=>{keep();W.sec=b.dataset.wsec;if(c&&c.sec!==W.sec){W.cat=null;W.svc="";W.ans={};W.other={};}drawNew();});
+  V.querySelectorAll("[data-wc]").forEach(b=>b.onclick=()=>{keep();W.cat=b.dataset.wc;W.pc=1;W.ans={};W.other={};if(!WCATS.find(x=>x.t===W.cat).s.includes(W.svc))W.svc="";drawNew();});
+  V.querySelectorAll("[data-wsec]").forEach(b=>b.onclick=()=>{keep();W.sec=b.dataset.wsec;W.ps=1;W.pc=0;if(c&&c.sec!==W.sec){W.cat=null;W.svc="";W.ans={};W.other={};}drawNew();});
   V.querySelectorAll("[data-wvo]").forEach(b=>b.onclick=()=>{keep();W.vo=!(W.vo||!!(W.other["Что именно"]||"").trim());if(!W.vo)W.other["Что именно"]="";wSave();drawNew();const i=$("#wotherv");if(i)i.focus();});V.querySelectorAll("[data-wv]").forEach(b=>b.onclick=()=>{keep();const o=b.dataset.wv;let a=W.ans["Что именно"]||[];a=a.includes(o)?a.filter(x=>x!==o):[...a,o];W.ans["Что именно"]=a;wSave();drawNew();});
-  V.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>{keep();if(W.svc!==b.dataset.ws)delete W.ans["Что именно"];W.svc=b.dataset.ws;W.step=1;wSave();drawNew();});
+  V.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>{keep();if(W.svc!==b.dataset.ws)delete W.ans["Что именно"];W.svc=b.dataset.ws;W.ps=W.pc=0;W.step=1;wSave();drawNew();});
   V.querySelectorAll("[data-wq]").forEach(b=>b.onclick=()=>{keep();const i=b.dataset.wq.indexOf("|"),qi=+b.dataset.wq.slice(0,i),o=b.dataset.wq.slice(i+1);const q=c.q[qi];let a=W.ans[q.n]||[];a=a.includes(o)?a.filter(x=>x!==o):(q.m?[...a,o]:[o]);W.ans[q.n]=a;wSave();if(!q.m&&a.length){W.step++;}drawNew();});
   V.querySelectorAll("[data-wday]").forEach(b=>b.onclick=()=>{keep();W.day=b.dataset.wday||null;drawNew();});
   V.querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{keep();W.slot=b.dataset.wt;drawNew();});
-  const si=$("#wsvc");if(si){const sug=$("#wsug");const show=()=>{const q=si.value.trim().toLowerCase();if(q.length<2){sug.style.display="none";return;}const m=ALLSVC().filter(x=>x.s.toLowerCase().includes(q)||x.c.toLowerCase().includes(q)).slice(0,8);sug.innerHTML=m.length?m.map(x=>'<div class="wsg" data-s="'+esc(x.s)+'" data-c="'+esc(x.c)+'" style="padding:8px 10px;cursor:pointer;border-radius:8px"><b>'+esc(x.s)+'</b> <span class="small muted">'+esc(x.c)+'</span></div>').join(""):'<div class="small muted" style="padding:8px 10px">Нет в списке — опишите своими словами и нажмите «Продолжить»</div>';sug.style.display="block";sug.querySelectorAll(".wsg").forEach(d=>d.onmousedown=e=>{e.preventDefault();W.svc=d.dataset.s;W.cat=d.dataset.c;W.ans={};W.other={};W.step=1;wSave();drawNew();});};si.oninput=show;si.onfocus=show;si.onblur=()=>setTimeout(()=>sug.style.display="none",150);si.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#wnext").click();}};si.focus();}
+  const si=$("#wsvc");if(si){const sug=$("#wsug");const show=()=>{const q=si.value.trim().toLowerCase();if(q.length<2){sug.style.display="none";return;}const m=ALLSVC().filter(x=>x.s.toLowerCase().includes(q)||x.c.toLowerCase().includes(q)).slice(0,8);sug.innerHTML=m.length?m.map(x=>'<div class="wsg" data-s="'+esc(x.s)+'" data-c="'+esc(x.c)+'" style="padding:8px 10px;cursor:pointer;border-radius:8px"><b>'+esc(x.s)+'</b> <span class="small muted">'+esc(x.c)+'</span></div>').join(""):'<div class="small muted" style="padding:8px 10px">Нет в списке — опишите своими словами и нажмите «Продолжить»</div>';sug.style.display="block";sug.querySelectorAll(".wsg").forEach(d=>d.onmousedown=e=>{e.preventDefault();W.svc=d.dataset.s;W.cat=d.dataset.c;W.ans={};W.other={};W.ps=W.pc=0;W.step=1;wSave();drawNew();});};si.oninput=show;si.onfocus=show;si.onblur=()=>setTimeout(()=>sug.style.display="none",150);si.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#wnext").click();}};si.focus();}
   const bk=$("#wback");if(bk)bk.onclick=()=>{keep();W.step=Math.max(0,W.step-1);wSave();drawNew();};
   const nx=$("#wnext");if(nx)nx.onclick=()=>{keep();
-    if(st==="svc"){if(!W.svc.trim())return err("Напишите, что нужно сделать, или выберите услугу");const m=ALLSVC().find(x=>x.s.toLowerCase()===W.svc.trim().toLowerCase());if(m){W.svc=m.s;W.cat=m.c;}}
+    if(st==="svc"){W.ps=W.pc=0;if(!W.svc.trim())return err("Напишите, что нужно сделать, или выберите услугу");const m=ALLSVC().find(x=>x.s.toLowerCase()===W.svc.trim().toLowerCase());if(m){W.svc=m.s;W.cat=m.c;}}
     W.step++;wSave();drawNew();window.scrollTo(0,0);};
-  const go=$("#wgo");if(go)go.onclick=async()=>{keep();const ph=(W.phone||"").trim();
-    if(!W.svc.trim()){W.step=0;drawNew();return;}if(ph.replace(/\D/g,"").length<9)return err("Проверьте номер телефона");
+  const go=$("#wgo");if(go)go.onclick=async()=>{keep();let ph=(W.phone||"").trim();
+    if(!W.svc.trim()){W.step=0;drawNew();return;}const phn=window.dsPhone?dsPhone.normalize(ph):(ph.replace(/\D/g,"").length>=9?ph:null);if(!phn)return err("Неверный номер телефона. Пример: +375 (29) 123-45-67");ph=phn;W.phone=ph;
     const extra=Object.keys({...W.ans,...W.other}).map(k=>{const v=[...(W.ans[k]||[]),...((W.other[k]||"").trim()?[W.other[k].trim()]:[])];return v.length?k+": "+v.join(", "):""}).filter(Boolean).join("\n");
     const desc=[extra,(W.desc||"").trim()].filter(Boolean).join("\n");
     const when=(W.day?new Date(W.day+"T12:00").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"}):"Дата не важна")+(W.slot&&W.slot!=="В любое время"?", "+W.slot:"");
     go.disabled=true;
-    const {error}=await sb.from("requests").insert({service:W.svc.trim(),description:desc||null,city:W.city,address:(W.addr||"").trim()||null,budget:W.bud?Math.round(+W.bud):null,deadline:W.day,when_text:when,contact_name:(W.name||"").trim()||null,contact_phone:ph});
-    if(error){go.disabled=false;return fail(error);}
+    const rq={service:W.svc.trim(),description:desc||null,city:W.city,address:(W.addr||"").trim()||null,budget:W.bud?Math.round(+W.bud):null,deadline:W.day,when_text:when,contact_name:(W.name||"").trim()||null,contact_phone:ph};
+    let {error}=await sb.from("requests").insert(rq);
+    if(error&&session&&/client_id_fkey/.test(error.message||"")){await sb.from("profiles").insert({id:uid(),name:rq.contact_name,phone:ph});await load();({error}=await sb.from("requests").insert(rq));}
+    if(error){go.disabled=false;return /client_id_fkey/.test(error.message||"")?err("Не удалось сохранить ваш профиль. Выйдите из кабинета и войдите снова — или напишите нам в @desilvo_bot."):fail(error);}
     try{sessionStorage.removeItem(WKEY)}catch(e){}
     if(session&&!(profile&&profile.phone))await sb.from("profiles").update({phone:ph}).eq("id",uid());
     if(session){meTab="req";reqTab="act";location.hash="#me";}
