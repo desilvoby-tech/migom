@@ -175,6 +175,10 @@ h1{margin:6px 0 10px}
 /* единые шрифты и логотип как на главной (30.11.2026) */
 .logo{font:900 1.3rem/1.2 var(--body);gap:9px;white-space:nowrap}
 h1,h2,h3{font-weight:900}
+.cab-sw{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;justify-self:start;width:max-content;max-width:100%}
+.cab-sw a{padding:9px 16px;border-radius:9px;text-decoration:none;font-weight:700;color:var(--muted);white-space:nowrap}
+.cab-sw a.on{background:var(--spark);color:#fff}
+@media(max-width:480px){.cab-sw{width:100%}.cab-sw a{flex:1;text-align:center;padding:9px 6px;font-size:.92rem}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#4BAE2F">
@@ -253,7 +257,7 @@ async function load(){
 function route(){
   const h=decodeURIComponent((location.hash||"#me").slice(1)), h0=h.split(/[-\/]/)[0];
   document.querySelectorAll(".nav a.l").forEach(a=>a.classList.toggle("on",a.dataset.v===h0));
-  document.title=({me:"Мой кабинет",masters:"Исполнители",tasks:"Найти задания",reg:"Регистрация исполнителя",new:"Создать задание",admin:"Админка",m:"Анкета исполнителя"}[h0]||"Кабинет")+" — desilvo";
+  document.title=({me:"Кабинет клиента",pro:"Кабинет исполнителя",masters:"Исполнители",tasks:"Найти задания",reg:"Регистрация исполнителя",new:"Создать задание",admin:"Админка",m:"Анкета исполнителя"}[h0]||"Кабинет")+" — desilvo";
   if(h.startsWith("masters/")){const p=h.split("/");fSvc=p[1]||"";fCity=p[2]||"";return vMasters();}
   if(h.startsWith("m-")) return vMaster(h.slice(2));
   if(h.startsWith("new-")) document.title=h.slice(4)+": создать задание — desilvo";
@@ -262,6 +266,12 @@ function route(){
   if(h==="reg"){if(!session){try{sessionStorage.setItem("role","m")}catch(e){}return vLogin();}return vReg();}
   if(h==="new"||h.startsWith("new-")) return vNew(h.startsWith("new-")?decodeURIComponent(h.slice(4)):"");
   if(h==="admin") return vAdmin();
+  if(h==="pro"||h.startsWith("pro/")){
+    if(!session){try{sessionStorage.setItem("role","m")}catch(e){}return vLogin();}
+    if(!master){location.hash="#reg";return;}
+    meTab="mst";if(h.startsWith("pro/")&&MMENU.some(([k])=>k===h.slice(4)))mTab=h.slice(4);return vMe();
+  }
+  meTab="req";
   return session?vMe():vLogin();
 }
 
@@ -276,7 +286,7 @@ function vLoginOld(){
 /* кабинет */
 let meTab="req";
 function claimBlock(){return '<form class="card" id="clf"><h2>Есть код от Десилво?</h2><p class="small muted">Если мы создали для вас анкету по объявлению с другого сайта и прислали 6-значный код — введите его, и анкета, фото и заказы станут вашими.</p><div class="acts"><input id="clc" inputmode="numeric" maxlength="6" placeholder="Код из 6 цифр" style="max-width:180px"><button class="btn sm">Забрать анкету</button><span id="clm" class="small"></span></div></form>';}
-function bindClaim(){const f=$("#clf");if(!f)return;f.onsubmit=async e=>{e.preventDefault();const c=$("#clc").value.replace(/\D/g,"");if(c.length!==6){$("#clm").textContent="Нужно 6 цифр";return;}f.querySelector("button").disabled=true;const {data,error}=await sb.rpc("claim_master",{p_code:c});f.querySelector("button").disabled=false;if(error)return fail(error);if(!data||!data.ok){$("#clm").textContent=(data&&data.error)||"Не получилось";return;}try{sessionStorage.removeItem("role")}catch(e){}await load();meTab="mst";location.hash="#me";vMe();};}
+function bindClaim(){const f=$("#clf");if(!f)return;f.onsubmit=async e=>{e.preventDefault();const c=$("#clc").value.replace(/\D/g,"");if(c.length!==6){$("#clm").textContent="Нужно 6 цифр";return;}f.querySelector("button").disabled=true;const {data,error}=await sb.rpc("claim_master",{p_code:c});f.querySelector("button").disabled=false;if(error)return fail(error);if(!data||!data.ok){$("#clm").textContent=(data&&data.error)||"Не получилось";return;}try{sessionStorage.removeItem("role")}catch(e){}await load();location.hash="#pro";};}
 const svgI=d=>'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={
   feed:svgI('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
@@ -300,14 +310,13 @@ function bindPf(){
   $("#tgoff")&&($("#tgoff").onclick=async()=>{await sb.from("profiles").update({tg_chat_id:null}).eq("id",uid());await load();vMe();});
 }
 async function vMe(){
-  if(!master){let r="";try{r=sessionStorage.getItem("role")||""}catch(e){}if(r==="m"){location.hash="#reg";return;}}
+  {let r="";try{r=sessionStorage.getItem("role")||"";sessionStorage.removeItem("role")}catch(e){}if(r==="m"){location.hash=master?"#pro":"#reg";return;}}
   const p=profile||{}, mst=meTab==="mst"&&master;
-  V.innerHTML=(mst?'':'<div class="top"><h1>Кабинет</h1><span class="muted small">'+esc(session.user.email||"")+'</span></div>'+pfFormHtml(p))
-  +(master?'':claimBlock())+'<div class="tabs role"><button data-t="req" class="'+(meTab==="req"?"on":"")+'">Я клиент: мои заявки</button><button data-t="mst" class="'+(meTab==="mst"?"on":"")+'">Я мастер</button></div><div id="tab"></div>';
+  const sw=master?'<div class="cab-sw" role="tablist" aria-label="Кабинет"><a href="#me" class="'+(mst?"":"on")+'">Кабинет клиента</a><a href="#pro" class="'+(mst?"on":"")+'">Кабинет исполнителя</a></div>':'';
+  V.innerHTML=sw+(mst?'':'<div class="top"><h1>Кабинет клиента</h1><span class="muted small">'+esc(session.user.email||"")+'</span></div>'+pfFormHtml(p))
+  +'<div id="tab"></div>'+(master||mst?'':'<div class="card"><div class="top"><div><h2>Вы мастер?</h2><p class="small muted" style="margin:4px 0 0">Получайте заказы по своим услугам — откройте кабинет исполнителя.</p></div><a class="btn s" href="#reg">Стать исполнителем</a></div></div>');
   bindPf();
-  document.querySelectorAll(".tabs.role button").forEach(b=>b.onclick=()=>{meTab=b.dataset.t;vMe();});
-  bindClaim();
-  meTab==="req"?tReq():tMaster();
+  mst?tMaster():tReq();
 }
 function tMaster(){
   const T=$("#tab");
@@ -321,7 +330,7 @@ function tMaster(){
    +'<div class="cab-tools">'+(ok?'<button type="button" class="cab-ic'+(mTab==="msgs"?" on":"")+'" data-mt="msgs" title="Сообщения">'+IC.msgs+'</button>':'')
    +'<div class="ava-w"><button type="button" class="ava" id="avaBtn" aria-haspopup="true" title="Меню">'+ava+'</button><div class="ava-m" id="avaM" hidden><div class="ava-hd"><b>'+esc(master.name)+'</b><div><span class="cab-rate">'+rt+' <i>★</i></span> <span class="cab-rv">'+nrv+' '+IC.msgs+'</span></div><div class="small">Комиссия к оплате <b class="mdue2">…</b></div></div>'
    +(master.approved?'<a href="#m-'+master.id+'" target="_blank">'+svgI('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')+'Как выглядит моя анкета для клиента</a><button type="button" id="avaCopy">'+svgI('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V4h12"/>')+'Скопировать ссылку на мою анкету</button>':'')
-   +'<button type="button" id="avaCli">Перейти в режим клиента</button><button type="button" id="avaOut" class="ava-out">Выйти из аккаунта</button></div></div></div></div>';
+   +'<button type="button" id="avaCli">Перейти в кабинет клиента</button><button type="button" id="avaOut" class="ava-out">Выйти из аккаунта</button></div></div></div></div>';
   if(!master.approved&&!master.blocked)h+='<p class="muted small" style="margin:0">Пока анкета на проверке, новые заявки не видны. Мы позвоним по номеру из «Настроек».</p>';
   if(!ok&&!["form","help","set"].includes(mTab))mTab="form";
   h+='<div class="mlay"><nav class="mnav">'+MMENU.filter(([k])=>ok||["form","help","set"].includes(k)).map(([k,t])=>'<button type="button" data-mt="'+k+'" class="'+(mTab===k?"on":"")+'">'+(IC[k]||"")+'<span>'+t+'</span></button>').join("")+'</nav><div id="mt"></div></div><datalist id="mtpl"></datalist>';
@@ -331,7 +340,7 @@ function tMaster(){
   $("#avaBtn").onclick=e=>{e.stopPropagation();am.hidden=!am.hidden;};
   document.addEventListener("click",function cl(e){if(!am.isConnected)return document.removeEventListener("click",cl);if(!e.target.closest(".ava-w"))am.hidden=true;});
   $("#avaCopy")&&($("#avaCopy").onclick=async()=>{const u=location.origin+"/app.html#m-"+master.id;try{await navigator.clipboard.writeText(u);$("#avaCopy").lastChild.textContent="Ссылка скопирована"}catch(_){prompt("Ссылка на анкету",u)}});
-  $("#avaCli").onclick=()=>{meTab="req";vMe();};
+  $("#avaCli").onclick=()=>{location.hash="#me";};
   $("#avaOut").onclick=async()=>{await sb.auth.signOut();location.hash="#masters";};
   sb.from("requests").select("commission,commission_paid,status").eq("master_id",uid()).then(({data})=>{const due=(data||[]).filter(r=>r.status==="done"&&!r.commission_paid).reduce((a,r)=>a+(+r.commission||0),0);const t=due.toFixed(2)+' ƃ';const e=$("#mdue");if(e)e.textContent=t;document.querySelectorAll(".mdue2").forEach(x=>x.textContent=t);});
   loadMset().then(()=>{const dl=$("#mtpl");if(dl)dl.innerHTML=(MSET.templates||[]).map(t=>'<option value="'+esc(t)+'">').join("");});
@@ -477,7 +486,7 @@ async function vTasks(){
   if(tCity)q=q.eq("city",tCity);if(tSvc)q=q.eq("service",tSvc);
   const {data,error}=await q;if(error)return fail(error);
   const can=master&&master.approved&&!master.blocked;
-  $("#tl").innerHTML=data.length?data.map(r=>'<div class="card"><div class="top"><h2>'+esc(r.service)+'</h2><span class="chip '+(r.status==="new"?"w":"g")+'">'+(r.status==="new"?"Открыто":"Выполняется")+'</span></div><div class="muted small">'+esc(r.city)+' · '+dt(r.created_at)+(r.when_text?' · '+esc(r.when_text):'')+' · откликов: '+r.offers_count+'</div>'+bd(r)+(r.description?'<div>'+esc(r.description)+'</div>':'')+(r.status==="new"?(can?'<div><a class="btn sm" href="#me" onclick="meTab=\'mst\';mTab=\'feed\'">Откликнуться</a></div>':'<div class="small muted">Откликаться могут проверенные мастера. <a href="#me" onclick="meTab=\'mst\'">Стать мастером</a></div>'):'')+'</div>').join(""):'<div class="empty">Открытых заданий пока нет.</div>';
+  $("#tl").innerHTML=data.length?data.map(r=>'<div class="card"><div class="top"><h2>'+esc(r.service)+'</h2><span class="chip '+(r.status==="new"?"w":"g")+'">'+(r.status==="new"?"Открыто":"Выполняется")+'</span></div><div class="muted small">'+esc(r.city)+' · '+dt(r.created_at)+(r.when_text?' · '+esc(r.when_text):'')+' · откликов: '+r.offers_count+'</div>'+bd(r)+(r.description?'<div>'+esc(r.description)+'</div>':'')+(r.status==="new"?(can?'<div><a class="btn sm" href="#pro/feed">Откликнуться</a></div>':'<div class="small muted">Откликаться могут проверенные мастера. <a href="#reg">Стать мастером</a></div>'):'')+'</div>').join(""):'<div class="empty">Открытых заданий пока нет.</div>';
 }
 let chatSub=null;
 async function openChat(rid,mid,title){
@@ -495,7 +504,7 @@ async function openChat(rid,mid,title){
 function authMethods(p){const u=(session&&session.user)||{};const ids=(u.identities||[]).map(i=>i.provider);const em=u.email&&!/@telegram\.desilvo\.by$/.test(u.email)?u.email:"";const tgLogin=/@telegram\.desilvo\.by$/.test(u.email||"");
   const row=(ok,t,h)=>'<span class="chip'+(ok?' g':'')+'" title="'+esc(h||"")+'">'+(ok?'✓ ':'○ ')+esc(t)+'</span>';
   return '<div class="item small"><div><b>Вход и связь</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+row(tgLogin||!!p.tg_chat_id,"Telegram"+(p.tg_chat_id?" · уведомления включены":""),tgLogin?"Вы входите через Telegram":"")+row(ids.includes("google"),"Google")+row((u.user_metadata||{}).provider==="yandex","Яндекс")+row((u.user_metadata||{}).provider==="mailru","Mail.ru")+row(!!em,em?"Email "+em:"Email")+row(!!p.phone,p.phone?"Телефон "+p.phone:"Телефон")+'</div></div>';}
-let tgPoll=null;function tgWatch(){clearInterval(tgPoll);let n=0;tgPoll=setInterval(async()=>{n++;const {data}=await sb.from("profiles").select("tg_chat_id").eq("id",uid()).maybeSingle();if(data&&data.tg_chat_id){clearInterval(tgPoll);await load();if(location.hash==="#me"||location.hash==="")vMe();const d=document.createElement("div");d.className="msg";d.textContent="✅ Telegram подключён — уведомления будут приходить в @desilvo_bot.";V.prepend(d);}else if(n>60)clearInterval(tgPoll);},3000);}
+let tgPoll=null;function tgWatch(){clearInterval(tgPoll);let n=0;tgPoll=setInterval(async()=>{n++;const {data}=await sb.from("profiles").select("tg_chat_id").eq("id",uid()).maybeSingle();if(data&&data.tg_chat_id){clearInterval(tgPoll);await load();if(location.hash==="#me"||location.hash==="#pro"||location.hash==="")vMe();const d=document.createElement("div");d.className="msg";d.textContent="✅ Telegram подключён — уведомления будут приходить в @desilvo_bot.";V.prepend(d);}else if(n>60)clearInterval(tgPoll);},3000);}
 function tgBlock(p){return authMethods(p)+'<div class="item small">'+(p.tg_chat_id?'<div><b>✅ Telegram подключён.</b> Новые задания, отклики и сообщения приходят в бот @desilvo_bot.</div><div><button type="button" class="btn s sm" id="tgoff">Отключить</button></div>':'<div><b>Уведомления в Telegram</b></div><div class="muted">Новые задания, отклики и сообщения — сразу в телефон.</div><div class="acts"><a class="btn sm" target="_blank" rel="noopener" onclick="tgWatch()" href="https://t.me/desilvo_bot?start='+esc(p.tg_code)+'">Подключить Telegram</a><button type="button" class="btn s sm" onclick="load().then(vMe)">Я подключил</button></div>')+'</div>';}
 function photosBlock(){const ph=master.photos||[];return '<label>Фото работ (до 12)</label><div class="ph">'+ph.map((u,i)=>'<div class="th"><img src="'+esc(u)+'" alt=""><button type="button" data-delph="'+i+'" aria-label="Удалить фото">×</button></div>').join("")+(ph.length<12?'<label class="add">+ Добавить<input type="file" id="phin" accept="image/*" multiple hidden></label>':'')+'</div><span id="phmsg" class="small muted"></span>';}
 async function shrink(file){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Не удалось открыть изображение"));i.src=URL.createObjectURL(file);});const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));}
@@ -681,7 +690,7 @@ const TAX={none:"Без налогового статуса",self:"Самоза�
 const TAXS={none:"Не указан",self:"Самозанятый",ip:"ИП",legal:"Юр. лицо"};
 let RG=null;
 function vReg(){
-  if(master){location.hash="#me";return;}
+  if(master){location.hash="#pro";return;}
   const p=profile||{};
   RG=RG||{step:1,fio:p.full_name||"",phone:p.phone||"",tax:"none",unp:"",services:[],cities:p.city?[p.city]:[],districts:"",addr:"",photo:null,cat:WCATS[0].t};
   drawReg();
@@ -712,7 +721,7 @@ function drawReg(){
     let {error}=await sb.from("masters").insert({id:uid(),name:pub,services:RG.services,cities:RG.cities,districts:RG.districts.split(",").map(s=>s.trim()).filter(Boolean),work_address:RG.addr||null,work_modes:RG.modes||[],tax_status:RG.tax,legal_status:TAXS[RG.tax],photo_url:RG.photo});
     if(!error)({error}=await sb.from("profiles").update({full_name:RG.fio,name:pub,phone:RG.phone,unp:RG.tax==="none"?null:RG.unp,role:profile&&profile.role==="admin"?"admin":"master"}).eq("id",uid()));
     if(error){b.disabled=false;return fail(error);}
-    RG=null;await load();meTab="mst";mTab="form";V.innerHTML='<div class="card"><h1>Анкета отправлена на проверку</h1><p>Пока менеджер проверяет данные, заполните анкету подробнее: о себе, цены, опыт и фото работ — так клиенты будут выбирать вас чаще.</p>'+tgBlock(profile||{})+'<div class="acts"><a class="btn" href="#me">Заполнить анкету</a></div></div>';});
+    RG=null;await load();mTab="form";V.innerHTML='<div class="card"><h1>Анкета отправлена на проверку</h1><p>Пока менеджер проверяет данные, заполните анкету подробнее: о себе, цены, опыт и фото работ — так клиенты будут выбирать вас чаще.</p>'+tgBlock(profile||{})+'<div class="acts"><a class="btn" href="#pro/form">Заполнить анкету</a></div></div>';});
 }
 function allWorks(){return [...(master.works||[]),...(master.photos||[]).filter(u=>!(master.works||[]).some(w=>w.u===u)).map(u=>({u,s:"",c:""}))];}
 function worksBlock(){const W2=allWorks();return '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">'+W2.map((w,i)=>'<div class="item"><img src="'+esc(w.u)+'" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"><select data-ws2="'+i+'"><option value="">Услуга</option>'+opts(master.services,w.s)+'</select><input data-wc2="'+i+'" value="'+esc(w.c)+'" placeholder="Подпись: что сделали"><button type="button" class="btn s sm" data-wdel="'+i+'">Удалить</button></div>').join("")+'</div><div class="acts">'+(W2.length<30?'<label class="btn s sm" style="display:inline-flex">+ Добавить фото<input type="file" id="pworks" accept="image/*" multiple hidden></label>':'')+(W2.length?'<button type="button" class="btn sm" data-save="works">Сохранить подписи</button>':'')+'<span id="phmsg" class="small muted"></span></div>';}

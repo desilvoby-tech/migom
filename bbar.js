@@ -22,7 +22,7 @@
   var b1=bar.querySelector(".b1");
   function sync(){
     var h=location.hash||"";
-    var hide=app&&(h===""||/^#(me|admin|reg|new)/.test(h));
+    var hide=app&&(h===""||/^#(me|pro|admin|reg|new)/.test(h));
     bar.hidden=hide;document.body.classList.toggle("bb",!hide);
     if(app&&/^#m-/.test(h)){
       var s=document.querySelector(".pf-sticky");
