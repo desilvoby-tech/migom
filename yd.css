@@ -251,3 +251,10 @@ header .nav .btn{display:inline-flex;align-items:center;justify-content:center;h
   .mh-menu a.mh-g{font-weight:700!important}
   .mh-menu .mh-ph,.mh-menu a[target]{font-size:.9rem!important;min-height:36px!important}
 }
+/* меню ☰ ещё компактнее — телефон внизу помещается (01.12.2026) */
+@media(max-width:760px){
+  .mh-menu .mh-top{padding:4px 12px 0!important}
+  .mh-menu>div:not(.mh-top){padding:2px 20px 6px!important}
+  .mh-menu a,.mh-menu .mh-out{min-height:36px!important;line-height:1.2!important;font-size:1rem!important}
+  .mh-menu .mh-ph,.mh-menu a[target]{min-height:32px!important}
+}
