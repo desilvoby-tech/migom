@@ -22,7 +22,10 @@
   var b1=bar.querySelector(".b1");
   function sync(){
     var h=location.hash||"";
-    var hide=app&&(h===""||/^#(me|pro|admin|reg|new)/.test(h));
+    /* 01.12: вошёл исполнитель — нижние кнопки не нужны; вошёл клиент — только «Разместить заказ» */
+    var role="";try{role=localStorage.getItem("ds_role")||""}catch(e){}
+    var b2=bar.querySelector(".b2");b2.hidden=!!role;b2.style.display=role?"none":"";
+    var hide=role==="master"||app&&(h===""||/^#(me|pro|admin|reg|new)/.test(h));
     bar.hidden=hide;document.body.classList.toggle("bb",!hide);
     if(app&&/^#m-/.test(h)){
       var s=document.querySelector(".pf-sticky");
@@ -31,6 +34,7 @@
     bar.classList.remove("off");
   }
   addEventListener("hashchange",function(){setTimeout(sync,50)});
+  addEventListener("dsrole",sync);addEventListener("storage",function(e){if(e.key==="ds_role")sync()});
   if(app){var v=document.getElementById("view");if(v)new MutationObserver(function(){if(/^#m-/.test(location.hash))sync()}).observe(v,{childList:true});}
   sync();
   var last=scrollY,tick=false;

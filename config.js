@@ -11,9 +11,9 @@ document.addEventListener("DOMContentLoaded",function(){var s=document.createEle
 /* profile-ext (29.11.2026): перенесённые поля анкеты. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/profile-ext.js?v=2";document.head.appendChild(s)});
 /* bbar (30.11.2026): нижние кнопки на телефоне, как на onliner. Чтобы отключить — удалить этот блок. */
-document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/bbar.js?v=4";document.head.appendChild(s)});
+document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/bbar.js?v=5";document.head.appendChild(s)});
 /* mhead (30.11.2026): шапка на телефоне — значок профиля и ☰ меню. Чтобы отключить — удалить этот блок. */
-document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/mhead.js?v=4";document.head.appendChild(s)});
+document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/mhead.js?v=5";document.head.appendChild(s)});
 /* combo (30.11.2026): списки — подсказки при наборе и выбор из всего списка. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/combo.js?v=1";document.head.appendChild(s)});
 /* phone + addr (30.11.2026): телефон приводится к +375 (XX) XXX-XX-XX с проверкой; подсказки района и улицы под город. Чтобы отключить — удалить этот блок. */

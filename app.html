@@ -308,6 +308,8 @@ async function load(){
   }
   $("#logout").hidden=!session; $("#navAdmin").hidden=!(profile&&profile.role==="admin");
   document.body.classList.toggle("is-master",!!master);
+  try{if(session){localStorage.setItem("ds_role",master?"master":"client");localStorage.setItem("ds_me",JSON.stringify({n:(master&&master.name)||(profile&&profile.name)||"",p:(master&&master.photo_url)||""}));}else{localStorage.removeItem("ds_role");localStorage.removeItem("ds_me");}}catch(e){}
+  dispatchEvent(new Event("dsrole"));
 }
 function route(){
   const h=decodeURIComponent((location.hash||"#me").slice(1)), h0=h.split(/[-\/]/)[0];
@@ -456,8 +458,10 @@ async function tReq(){
     if(r.status==="assigned") body='<div class="msg">Вы выбрали мастера. Он получил ваш номер и свяжется с вами, чтобы договориться о времени и цене.</div><button class="btn s sm" data-chat="'+r.id+'|'+r.master_id+'|Мастер">Чат с мастером</button>';
     if(r.status==="done"&&r.master_id&&!revs.some(v=>v.request_id===r.id)) body='<form class="item" data-rev="'+r.id+'|'+r.master_id+'"><h3>Оцените мастера</h3><label>Оценка<select name="rt">'+[5,4,3,2,1].map(n=>'<option value="'+n+'">'+n+' — '+stars(n)+'</option>').join("")+'</select></label><label>Отзыв<textarea name="tx" placeholder="Как всё прошло?"></textarea></label><button class="btn sm">Оставить отзыв</button></form>';
     if(r.status==="done"&&revs.some(v=>v.request_id===r.id)) body='<p class="muted small">Спасибо за отзыв.</p>';
-    return '<div class="card"><div class="top"><h2>'+esc(r.service)+'</h2><span class="chip '+s[1]+'">'+s[0]+'</span></div><div class="muted small">№'+r.id+' · '+esc(r.city)+' · '+dt(r.created_at)+(r.when_text?' · '+esc(r.when_text):'')+'</div>'+bd(r)+(r.description?'<div>'+esc(r.description)+'</div>':'')+body+((r.status==="new"||r.status==="assigned")?'<div><button class="btn s sm" data-cancel="'+r.id+'">Отменить заявку</button></div>':'')+'</div>';
+    return '<div class="card"><div class="top"><h2>'+esc(r.service)+'</h2><span class="chip '+s[1]+'">'+s[0]+'</span></div><div class="muted small">№'+r.id+' · '+esc(r.city)+' · '+dt(r.created_at)+(r.when_text?' · '+esc(r.when_text):'')+'</div>'+bd(r)+(r.description?'<div>'+esc(r.description)+'</div>':'')+body+((r.status==="new"||r.status==="assigned")?'<div><button class="btn s sm" data-cancel="'+r.id+'">Отменить заявку</button></div>':'<div><button class="btn sm rep" data-again="'+r.id+'">Создать ещё раз</button></div>')+'</div>';
   }).join("")+'</div>';
+  if(reqTab!=="act")T.querySelector(".top").insertAdjacentHTML("afterend",'<div class="small muted" style="margin:-4px 0 10px">Всего создано: <b>'+all.length+'</b> · выполнено: <b>'+all.filter(r=>r.status==="done").length+'</b> · отменено: <b>'+all.filter(r=>r.status==="cancelled").length+'</b></div>');
+  T.querySelectorAll("[data-again]").forEach(b=>b.onclick=()=>{const r=data.find(x=>x.id===+b.dataset.again);if(!r)return;try{sessionStorage.setItem("ds_again",r.description||"")}catch(e){}location.hash="#new-"+encodeURIComponent(r.service);});
   bindRT();T.querySelectorAll("[data-choose]").forEach(b=>b.onclick=async()=>{const [r,m]=b.dataset.choose.split("|");b.disabled=true;const {error}=await sb.rpc("choose_master",{p_request:+r,p_master:m});if(error)return fail(error);tReq();});
   T.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Точно отменить?";return;}const {error}=await sb.from("requests").update({status:"cancelled"}).eq("id",+b.dataset.cancel);if(error)return fail(error);tReq();});
   T.querySelectorAll("[data-rev]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const [r,m]=f.dataset.rev.split("|");const {error}=await sb.from("reviews").insert({request_id:+r,master_id:m,rating:+f.rt.value,text:f.tx.value.trim()||null});if(error)return fail(error);tReq();});
@@ -692,6 +696,9 @@ const SVCCAT={};WCATS.forEach(c=>c.s.forEach(x=>SVCCAT[x]=c.t));
 const sameCat=(ms,x)=>(ms||[]).includes(x)||(!!SVCCAT[x]&&(ms||[]).some(y=>SVCCAT[y]===SVCCAT[x]));
 SERVICES=[...new Set([...WCATS.flatMap(c=>c.s),...SERVICES])];
 let W=null;
+/* «Создать ещё раз»: описание прошлого задания подставляется в новое */
+function againFill(){let t="";try{t=sessionStorage.getItem("ds_again")||""}catch(e){}if(!t)return;let n=0;const iv=setInterval(()=>{const d=document.getElementById("wdesc");if(d){clearInterval(iv);if(!d.value){d.value=t;d.dispatchEvent(new Event("input",{bubbles:true}))}try{sessionStorage.removeItem("ds_again")}catch(e){}}else if(++n>40)clearInterval(iv)},100);}
+addEventListener("hashchange",()=>{if(/^#new/.test(location.hash))againFill()});
 const WKEY="desilvo-draft";
 function wSave(){try{sessionStorage.setItem(WKEY,JSON.stringify(W))}catch(e){}}
 function vNew(pre){
