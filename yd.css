@@ -177,3 +177,15 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
 .inv2-r .chip.g{background:#2E9E5B!important;color:#fff!important}
 .lnk{background:none;border:0;color:#1F5FBF;cursor:pointer;padding:0;font-size:.95rem}
 @media(max-width:560px){.inv2{grid-template-columns:1fr}.inv2-r{justify-items:start}}
+/* история баланса как на redsale (01.12.2026) */
+.htabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.htabs button{background:none;border:0;border-radius:4px;padding:6px 12px;font-size:1rem;color:#2C313A;cursor:pointer}
+.htabs button.on{background:#DDE5F2;color:#1F5FBF}
+.hop{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-top:1px solid #EEF0F3}
+.hop-l{display:grid;gap:3px;justify-items:start}
+.hop-l b{font-size:1.12rem}
+.hchip{border:1px solid;border-radius:4px;padding:1px 9px;font-size:.82rem}
+.hchip.in{color:#2E9E5B;border-color:#2E9E5B}.hchip.out{color:#C23B2E;border-color:#C23B2E}
+.hop-r{color:#1F5FBF}
+.hop-a{font-size:1.3rem;font-weight:700;align-self:center}
+.hop-a.in{color:#2E9E5B}.hop-a.out{color:#C23B2E}
