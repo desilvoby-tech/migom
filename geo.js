@@ -194,7 +194,7 @@ function km(a,b,c,d){var r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;r
 /* Ближайший город. window.GEO_CITIES — список городов сайта (если у сайта свой короткий список),
    window.GEO_R — радиус, в котором предлагаем город (по умолчанию 15 км; дальше — только область). */
 function nearest(lat,lon){var L=window.GEO_CITIES,R=window.GEO_R||15,best=null,bd=1e9;for(var i=0;i<C.length;i++){if(L&&L.indexOf(C[i][0])<0)continue;var d=km(lat,lon,C[i][1],C[i][2]);if(d<bd){bd=d;best=C[i]}}
-  if(!best||bd>150)return null;return bd<=R?{city:best[0],region:best[3]}:{city:"",region:best[3]}}
+  if(!best||bd>150)return null;return bd<=R?{city:best[0],region:best[3],d:bd}:{city:"",region:best[3],d:bd}}
 var KEY="geo_v1";
 function get(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}}
 function set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(_){}}
@@ -208,5 +208,10 @@ function ask(g,how){css();var o=document.querySelector(".geob");if(o)o.remove();
   document.body.appendChild(d)}
 window.GEO={cities:C.map(function(x){return x[0]}),get:get,set:function(region,city){set({region:region||"",city:city||"",ts:Date.now()})},nearest:nearest,
   start:function(){var s=get();if(s){if(!s.skip&&window.GEO_APPLY&&window.GEO_SILENT)window.GEO_SILENT(s);return}
-    /* город: вручную или по геолокации браузера по кнопке; IP-сервисы не используются (16.11.2026) */}};
+    /* 01.12.2026: при входе — геолокация телефона/браузера. Рядом с городом (до 15 км) — ставим сразу;
+       дальше — спрашиваем «Ваш город — X?»; не определили — город не подставляем, в полях подсказка «Введите город». */
+    if(!navigator.geolocation)return;
+    navigator.geolocation.getCurrentPosition(function(pos){var r=nearest(pos.coords.latitude,pos.coords.longitude);if(!r||!r.city)return;
+      if(r.d<=15){set({city:r.city,region:r.region,ts:Date.now(),gps:1});if(window.GEO_APPLY)window.GEO_APPLY(r);}else ask(r,"gps");},
+      function(){},{timeout:12000,maximumAge:3600000});}};
 })();

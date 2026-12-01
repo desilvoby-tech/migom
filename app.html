@@ -254,7 +254,7 @@ h1,h2,h3{font-weight:900}
 </div></header>
 <main class="wrap" id="view"><div class="empty">Загрузка…</div></main>
 <script src="config.js?v=20261201b"></script>
-<script src="/geo.js?v=20261201"></script>
+<script src="/geo.js?v=20261201b"></script>
 <script src="cats.js"></script>
 <script src="/supabase.min.js?v=2.45.4"></script>
 <script>
@@ -293,7 +293,7 @@ async function init(){
   session=(await sb.auth.getSession()).data.session;
   sb.auth.onAuthStateChange(async(ev,s)=>{const changed=(s&&s.user.id)!==uid();session=s;if(changed){await load();route();}});
   await load();
-  if(window.GEO){window.GEO_COLOR="#4BAE2F";window.GEO_CITIES=CITIES.filter(c=>c!=="Другой город");window.GEO_R=80;const gs=g=>{if(g&&g.city&&CITIES.includes(g.city)){if(!fCity)fCity=g.city;if(!tCity)tCity=g.city;return true}};window.GEO_SILENT=gs;window.GEO_APPLY=g=>{if(g&&g.city&&CITIES.includes(g.city)){fCity=tCity=g.city;route()}};window.GEO_OTHER=()=>{const s=$("#fc")||$("#tc");if(s){s.focus();try{s.showPicker()}catch(_){}}};GEO.start()}
+  if(window.GEO){window.GEO_COLOR="#4BAE2F";window.GEO_CITIES=CITIES.filter(c=>c!=="Другой город");window.GEO_R=80;const gs=g=>{if(g&&g.city&&CITIES.includes(g.city)){if(!fCity)fCity=g.city;if(!tCity)tCity=g.city;return true}};window.GEO_SILENT=gs;window.GEO_APPLY=g=>{if(g&&g.city&&CITIES.includes(g.city)){fCity=tCity=g.city;if(W&&!W.city){W.city=g.city;wSave();}const pc=$("#pcity");if(pc&&!pc.value)pc.value=g.city;const wc=$("#wcity");if(wc&&!wc.value){wc.value=g.city;wc.dispatchEvent(new Event("change",{bubbles:true}));}if(!/^#(new|me|pro)/.test(location.hash||"#me"))route()}};window.GEO_OTHER=()=>{const s=$("#fc")||$("#tc");if(s){s.focus();try{s.showPicker()}catch(_){}}};GEO.start()}
   addEventListener("hashchange",route); route();
   $("#logout").onclick=async()=>{await sb.auth.signOut();location.hash="#masters";};
   document.addEventListener("click",e=>{if(e.target.closest("#tgl"))return tgLogin();const b=e.target.closest("[data-chat]");if(b){const [r,m,t]=b.dataset.chat.split("|");openChat(+r,m,t);}});
@@ -360,7 +360,7 @@ const IC={
   car:svgI('<path d="M3 13l2-5h14l2 5v4H3z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><path d="M3 13h18"/>'),
   shield:svgI('<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>')
 };
-function pfFormHtml(p){return '<form class="card" id="pf"><h2>Ваши данные</h2><div class="row"><label>Имя<input id="pname" value="'+esc(p.name)+'"></label><label>Телефон<input id="pphone" type="tel" value="'+esc(p.phone)+'" placeholder="+375 (__) ___-__-__"></label></div><label>Город<select id="pcity"><option value="">—</option>'+opts(CITIES,p.city)+'</select></label>'+tgBlock(p)+'<div class="acts"><button class="btn sm">Сохранить</button><span id="pok" class="small muted"></span></div></form>';}
+function pfFormHtml(p){return '<form class="card" id="pf"><h2>Ваши данные</h2><div class="row"><label>Имя<input id="pname" value="'+esc(p.name)+'"></label><label>Телефон<input id="pphone" type="tel" value="'+esc(p.phone)+'" placeholder="+375 (__) ___-__-__"></label></div><label>Город<select id="pcity"><option value="">Введите город</option>'+opts(CITIES,p.city||((window.GEO&&GEO.get()||{}).city)||"")+'</select></label>'+tgBlock(p)+'<div class="acts"><button class="btn sm">Сохранить</button><span id="pok" class="small muted"></span></div></form>';}
 function bindPf(){
   const f=$("#pf");if(!f)return;
   f.onsubmit=async e=>{e.preventDefault();const pr=$("#pphone").value.trim();if(pr&&window.dsPhone&&!dsPhone.check($("#pphone"),true))return;const row={name:$("#pname").value.trim()||null,phone:pr||null,city:$("#pcity").value||null};let {data,error}=await sb.from("profiles").update(row).eq("id",uid()).select("id");if(!error&&(!data||!data.length))({data,error}=await sb.from("profiles").insert({id:uid(),...row}).select("id"));if(error)return fail(error);if(!data||!data.length)return fail({message:"Данные не сохранились. Обновите страницу и попробуйте ещё раз."});await load();$("#pok").textContent="✓ Сохранено";};
@@ -709,7 +709,7 @@ function wSave(){try{sessionStorage.setItem(WKEY,JSON.stringify(W))}catch(e){}}
 function vNew(pre){
   const p=profile||{};
   let saved=null;try{saved=JSON.parse(sessionStorage.getItem(WKEY)||"null")}catch(e){}
-  W=saved&&!pre?saved:{cat:null,svc:"",ans:{},other:{},day:null,slot:"В любое время",city:p.city||(typeof fCity!=="undefined"&&fCity)||"Минск",step:0};
+  W=saved&&!pre?saved:{cat:null,svc:"",ans:{},other:{},day:null,slot:"В любое время",city:((window.GEO&&GEO.get()||{}).city)||p.city||(typeof fCity!=="undefined"&&fCity)||"",step:0};
   if(!W.other)W.other={};if(W.step==null)W.step=0;
   loadPop();
   if(pre){const c=WCATS.find(c=>c.s.includes(pre));if(c)W.cat=c.t;W.svc=pre;W.step=c?1:1;}
@@ -763,7 +763,7 @@ function drawNew(){
     body='<textarea id="wdesc" rows="5" placeholder="Например: стиральная машина Samsung, не сливает воду, на экране ошибка 5E">'+esc(W.desc||"")+'</textarea>';
   } else if(st==="where"){
     title="Ваш адрес или район";hint="Мастера увидят город и район. Точный адрес сообщите выбранному мастеру.";
-    body='<div class="row"><label>Город<select id="wcity">'+opts(CITIES,W.city)+'</select></label><label>Район, улица<input id="waddr" value="'+esc(W.addr||"")+'" placeholder="Необязательно"></label></div>';
+    body='<div class="row"><label>Город<select id="wcity"><option value="">Введите город</option>'+opts(CITIES,W.city)+'</select></label><label>Район, улица<input id="waddr" value="'+esc(W.addr||"")+'" placeholder="Необязательно"></label></div>';
   } else if(st==="when"){
     title="Когда нужно выполнить?";
     const wd=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],days=[];for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(d);}
@@ -798,6 +798,7 @@ function drawNew(){
   const bk=$("#wback");if(bk)bk.onclick=()=>{keep();W.step=Math.max(0,W.step-1);wSave();drawNew();};
   const nx=$("#wnext");if(nx)nx.onclick=()=>{keep();
     if(st==="svc"){W.ps=W.pc=0;if(!W.svc.trim())return err("Напишите, что нужно сделать, или выберите услугу");const m=ALLSVC().find(x=>x.s.toLowerCase()===W.svc.trim().toLowerCase())||(()=>{const f=sFind(W.svc,2);return f.length&&(f.length===1||f[0].sc>=f[1].sc+1)?f[0]:null})();if(m){W.svc=m.s;W.cat=m.c;}}
+    if($("#wcity")&&!W.city)return err("Выберите город");
     W.step++;wSave();drawNew();window.scrollTo(0,0);};
   const go=$("#wgo");if(go)go.onclick=async()=>{keep();let ph=(W.phone||"").trim();
     if(!W.svc.trim()){W.step=0;drawNew();return;}const phn=window.dsPhone?dsPhone.normalize(ph):(ph.replace(/\D/g,"").length>=9?ph:null);if(!phn)return err("Неверный номер телефона. Пример: +375 (29) 123-45-67");ph=phn;W.phone=ph;

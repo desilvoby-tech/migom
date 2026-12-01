@@ -283,7 +283,7 @@ footer{padding-block:24px 18px!important;font-size:.88rem!important}
 <p class="f-legal">© 2026 desilvo · ИП Купцов Д. И., УНП 491544930, г. Гомель, ул. Рогачёвская, 13, офис 2 · <a href="/rekvizity">Реквизиты</a> · <a href="/politika">Политика обработки персональных данных</a></p>
 </div></footer>
 <script src="config.js?v=20261201b"></script>
-<script src="/geo.js?v=20261116"></script>
+<script src="/geo.js?v=20261201b"></script>
 <script src="cats.js"></script>
 <script src="/supabase.min.js?v=2.45.4"></script>
 <script>
@@ -295,7 +295,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 $("#cats").innerHTML=CATS.map(c=>'<details class="cat"><summary><img class="cimg" src="/img/cats/'+c.k+'.webp?v=1" alt="" width="52" height="52" loading="lazy" decoding="async">'+c.t+'</summary><ul>'+c.c.map(k=>'<li class="small muted" style="margin-top:8px;font-weight:600">'+esc(k.t)+'</li>'+k.s.map(s=>'<li><button type="button" data-svc="'+esc(s.t)+'">'+esc(s.t)+'</button></li>').join("")).join("")+'</ul></details>').join("");
 document.querySelectorAll("#cats details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open&&matchMedia("(min-width:761px)").matches)document.querySelectorAll("#cats details[open]").forEach(o=>{if(o!==d)o.open=false})}));
 attachSuggest($("#o-svc"),q=>desilvoSuggest(q).filter(it=>!it.href&&it.svc!==q.trim()),it=>{$("#o-svc").value=it.svc;const d=$("#o-desc");if(d)d.focus();});
-$("#o-area").innerHTML=CITIES.map(c=>'<option>'+c+'</option>').join("");
+$("#o-area").innerHTML='<option value="">Введите город</option>'+CITIES.map(c=>'<option>'+c+'</option>').join("");
 if(window.GEO){window.GEO_COLOR="#4BAE2F";window.GEO_CITIES=CITIES.filter(c=>c!=="Другой город");window.GEO_R=80;const gsel=g=>{if(g&&g.city&&CITIES.includes(g.city))$("#o-area").value=g.city};window.GEO_SILENT=gsel;window.GEO_APPLY=gsel;window.GEO_OTHER=()=>{};setTimeout(()=>GEO.start(),600);$("#o-area").addEventListener("change",e=>{if(e.target.value!=="Другой город")GEO.set("",e.target.value)})}
 $("#o-deadline").min=new Date().toISOString().slice(0,10);
 function goOrder(svc){ location.href="app.html#new"+(svc?"-"+encodeURIComponent(svc):""); return;  if(svc) $("#o-svc").value=svc; $("#order").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); setTimeout(()=>$(svc?"#o-desc":"#o-svc").focus({preventScroll:true}),400); }
@@ -412,6 +412,7 @@ $("#orderForm").addEventListener("submit",async e=>{
   e.preventDefault(); const err=$("#o-err"); err.hidden=true;
   const rec={svc:$("#o-svc").value.trim(),desc:$("#o-desc").value.trim(),area:$("#o-area").value,addr:$("#o-addr").value.trim(),when:document.querySelector('input[name="when"]:checked').value,name:$("#o-name").value.trim(),phone:$("#o-phone").value.trim(),budget:$("#o-budget").value?Math.round(+$("#o-budget").value):null,deadline:$("#o-deadline").value||null};
   if(!rec.svc) return fail(err,"Напишите, что нужно сделать.");
+  if(!rec.area) return fail(err,"Выберите город.");
   if(!phoneOk(rec.phone)) return fail(err,"Проверьте номер телефона: в нём должно быть не меньше 9 цифр.");
   if(!$("#o-agree").checked) return fail(err,"Отметьте согласие на обработку персональных данных.");
   if($("#o-hp").value||Date.now()-(window.__oT||0)<3000) return fail(err,"Проверка не пройдена. Попробуйте ещё раз через несколько секунд.");
