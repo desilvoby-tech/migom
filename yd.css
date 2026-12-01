@@ -137,3 +137,13 @@ h1,h2,h3,.ml-n,.logo{font-weight:700!important}
 .thr-chip{align-self:flex-start;border:1px solid #9AA0AB;border-radius:4px;padding:1px 8px;font-size:.8rem;color:#4A505C}
 .thr-m{color:#5B6478;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .thr-p:hover .thr-b b{color:#1F5FBF}
+/* анкета: фото профиля крупно + рекомендации, как на redsale (01.12.2026) */
+.pfph{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start}
+.pfph-l{display:grid;gap:10px;justify-items:start}
+.pfph-l img,.pfph-ph{width:200px;height:244px;object-fit:cover;border-radius:10px;background:#EEF1F5;display:grid;place-items:center;color:#8A91A0;box-shadow:0 2px 10px rgba(20,27,45,.12)}
+.pfph-l .btn{width:200px}
+.pfph-r b{font-size:1.15rem}
+.pfph-r ul{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px}
+.pfph-r li{position:relative;padding-left:28px;line-height:1.35}
+.pfph-r li:before{content:"✓";position:absolute;left:4px;top:0;color:#2E9E5B;font-weight:700}
+@media(max-width:560px){.pfph{grid-template-columns:1fr;gap:16px}.pfph-l{justify-items:center;width:100%}.pfph-l img,.pfph-ph{width:min(240px,70vw);height:auto;aspect-ratio:200/244}.pfph-l .btn{width:min(240px,70vw)}}
