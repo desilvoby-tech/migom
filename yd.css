@@ -51,3 +51,14 @@
   #bbar a{height:52px!important;font-size:1.1rem!important;border-radius:6px!important}
   body.bb{padding-bottom:70px!important}
 }
+
+/* чат: аватар и имя у каждого сообщения (01.12.2026) */
+.crow{display:flex;align-items:flex-end;gap:10px;margin:10px 0;max-width:100%}
+.crow.me{flex-direction:row-reverse}
+.crow .cav{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#EAF6E5;color:#3E9726;font:800 17px/1 "Nunito",system-ui,sans-serif}
+.crow.me .cav{background:#E8EEF9;color:#3D6CC0}
+.crow .ccol{display:flex;flex-direction:column;min-width:0;max-width:78%}
+.crow.me .ccol{align-items:flex-end}
+.crow .cnm{font:700 .82rem/1.2 "Nunito",system-ui,sans-serif;color:#2C313A;margin:0 4px 4px}
+.crow .cnm i{font-style:normal;font-weight:600;color:#8A909C}
+.crow .bub{margin:0!important;max-width:100%!important}
