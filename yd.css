@@ -226,3 +226,8 @@ header .nav .sp{gap:10px;flex:none}
 header .nav .btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px}
 @media(max-width:1240px){header .phone{display:none}}
 @media(max-width:1060px){header .links{gap:14px;font-size:.92rem}header .nav{gap:14px}}
+/* компактная лента заданий (01.12.2026) */
+.fcnt{margin:6px 0 8px!important;font-size:.82rem!important;line-height:1.3}
+.fcnt b{color:var(--fg,#13213b)}
+#mt .tabs{margin-bottom:6px!important}
+#mt .card.task{margin-top:8px!important}
