@@ -484,7 +484,7 @@ async function tReq(){
   if(error)return fail(error);
   const all=data,act=all.filter(r=>r.status==="new"||r.status==="assigned");data=reqTab==="act"?act:all.filter(r=>r.status==="done"||r.status==="cancelled");
   const head='<div class="top"><div class="tabs"><button data-rt="act" class="'+(reqTab==="act"?"on":"")+'">Активные ('+act.length+')</button><button data-rt="arch" class="'+(reqTab!=="act"?"on":"")+'">Завершённые ('+(all.length-act.length)+')</button></div></div>';
-  if(!data.length){T.innerHTML=head+'<div class="empty">'+(reqTab==="act"?'Активных заданий нет. <a href="#new">Создать задание</a>':'Завершённых заданий пока нет.')+'</div>';bindRT();return;}
+  if(!data.length){T.innerHTML=head+'<div class="empty">'+(reqTab==="act"?'<p style="margin:0 0 12px">Активных заданий нет.</p><a class="btn" href="#new" style="display:inline-flex;background:#4BAE2F;border-color:#4BAE2F;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px">Создать задание</a>':'Завершённых заданий пока нет.')+'</div>';bindRT();return;}
   const ids=data.map(r=>r.id);
   const offers=(await sb.from("offers").select("id,request_id,price,message,created_at,master_id,masters(id,name,rating,reviews_count,done_count,verified_passport,verified_phone,legal_status)").in("request_id",ids)).data||[];
   const revs=(await sb.from("reviews").select("request_id").in("request_id",ids)).data||[];
