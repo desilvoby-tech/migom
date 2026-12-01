@@ -93,3 +93,8 @@ table.mv th{text-align:left;color:#5B6FE0;font-weight:700;padding:10px 8px;borde
 table.mv td{padding:12px 8px;border-bottom:1px solid #EEF0F3;vertical-align:top}
 .sday{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid #F0F2F5}
 .sft{display:flex;gap:8px;align-items:center}.sft select{max-width:130px}
+
+/* каталог услуг: подкатегории («Телефоны и планшеты», «Компьютеры»…) — жирным, с подчёркиванием чуть шире названия (01.12.2026) */
+.cat li.small{display:table!important;font-weight:800!important;color:#1F2430!important;opacity:1!important;padding:0 8px 4px!important;margin-left:-8px!important;border-bottom:2px solid #4BAE2F;margin-top:16px!important;margin-bottom:6px!important;text-transform:none!important;letter-spacing:0!important}
+.cat li.small:first-child{margin-top:4px!important}
+@media(max-width:760px){.cat li.small{font-size:1.05rem!important}}
