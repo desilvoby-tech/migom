@@ -206,3 +206,11 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
   .hero h1{font-size:1.6rem!important}
   #bbar{background:#fff!important;box-shadow:0 -2px 12px rgba(20,27,45,.10)}
 }
+/* телефон: плашки и карточки во всю ширину — как полоса нижних кнопок (отступ 6px от краёв) (01.12.2026) */
+@media(max-width:760px){
+  .pros,#orderForm,#feed .task,#feed>.empty,.faq,.ml,.hero .search{margin-left:-14px!important;margin-right:-14px!important;max-width:none!important;width:auto!important}
+  .pros{border-radius:16px!important;padding:24px 18px!important}
+  #orderForm{border-radius:14px!important;padding:18px 14px!important}
+  #feed .task{border-radius:12px!important}
+  .ml{border-radius:12px!important;border-left:1px solid var(--line,#DDE2EB)!important;border-right:1px solid var(--line,#DDE2EB)!important}
+}
