@@ -510,7 +510,7 @@ function bindSched(){const a=$("#sany");if(!a)return;const read=()=>{const days=
 async function tSet(){
   const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';await loadMset();const m=MSET;
   const sw=(k,t,d)=>'<label class="small" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-ms="'+k+'" '+(m[k]?"checked":"")+' style="width:auto;margin-top:3px"><span><b>'+t+'</b>'+(d?'<br><span class="muted">'+d+'</span>':'')+'</span></label>';
-  T.innerHTML=pfFormHtml(profile||{})+'<div class="card"><h2>Приём заявок</h2>'+sw("paused","Временно не брать заявки","Новые заявки не будут приходить в Telegram. Анкета остаётся в каталоге.")+'</div>'
+  T.innerHTML=pfFormHtml(profile||{})+''
    /* 01.12: таблица «Событие × Почта / Telegram», как на redsale. Telegram считается подключённым и по анкете, и по кабинету клиента */
    +(()=>{const tg=!!(master.telegram_chat_id||(profile&&profile.tg_chat_id));const tgl=(k,on,dis)=>'<label class="tgl'+(dis?' dis':'')+'"><input type="checkbox"'+(k?' data-ms="'+k+'"':'')+(on?' checked':'')+(dis?' disabled':'')+'><span></span></label>';
      const rows=[["Новые заявки по моим услугам и городам","notify_new"],["Сообщения от клиентов","notify_chat"],["Отзывы от клиентов","notify_reviews"],["Системные сообщения",null]];
@@ -519,9 +519,21 @@ async function tSet(){
       +'<p class="small muted" style="margin:0">Системные сообщения (вход, проверка анкеты, блокировка) приходят всегда. Уведомления на почту появятся позже.</p></div>';})()
    +schedHtml(m)
    +'<div class="card"><h2>Шаблоны сообщений</h2><p class="small muted">Сохраните частые ответы об услуге, цене и сроках — они подставляются в поле «Комментарий клиенту» при отклике.</p><div id="tpl">'+(m.templates||[]).map((t,i)=>'<div class="top" style="gap:8px"><span class="small" style="flex:1">'+esc(t)+'</span><button class="btn s sm" data-tdel="'+i+'">Удалить</button></div>').join("")+'</div><form id="tpf" class="acts"><input name="t" maxlength="300" placeholder="Например: Выезд по Гомелю бесплатно, диагностика 0\u00a0ƃ" style="flex:1"><button class="btn sm">Добавить</button></form></div>'
-   +'<div class="card"><h2>Аккаунт</h2><p class="small">Сменить ФИО или удалить аккаунт можно через администратора: напишите в <a href="https://t.me/desilvo_bot" target="_blank" rel="noopener">@desilvo_bot</a> или позвоните +375 (25) 616-01-36. ФИО меняется после проверки документов.</p></div>';
+   /* 01.12: аккаунт как на redsale — три запроса менеджеру (приходят в админку как обращения по анкете) */
+   +'<div class="card acc"><h2>Аккаунт</h2>'
+   +'<div class="acc-i"><button type="button" class="btn s" data-acc="fio">Запрос на изменение ФИО</button><p class="small muted">Запрос уйдёт менеджеру. Имя будет изменено после проверки документов.</p><form class="acc-f" data-af="fio" hidden><label>Новые ФИО<input name="v" required maxlength="120" placeholder="Фамилия Имя Отчество"></label><label>Причина<input name="r" maxlength="300" placeholder="Например: смена фамилии"></label><button class="btn sm">Отправить запрос</button></form></div>'
+   +'<div class="acc-i">'+(m.paused?'<p class="small" style="color:var(--danger)"><b>Приём заявок приостановлен.</b> Новые заявки не приходят, анкета скрыта от клиентов.</p><button type="button" class="btn" data-acc="resume">Возобновить приём заявок</button>':'<button type="button" class="btn s" data-acc="pause">Временно не брать заявки</button><p class="small muted">Укажите период, когда не планируете брать заявки. Новые заявки перестанут приходить, менеджер проверит запрос и временно скроет анкету от клиентов.</p><form class="acc-f" data-af="pause" hidden><div class="row"><label>С<input name="f" type="date" required></label><label>По<input name="t" type="date" required></label></div><label>Причина<input name="r" maxlength="300" placeholder="Например: отпуск"></label><button class="btn sm">Приостановить</button></form>')+'</div>'
+   +'<div class="acc-i"><button type="button" class="btn s" data-acc="del">Запрос на удаление</button><p class="small muted">Отправьте запрос и укажите причину. Менеджер проверит анкету: при отсутствии задолженности и заказов в работе она будет удалена.</p><form class="acc-f" data-af="del" hidden><label>Причина<input name="r" required maxlength="300"></label><button class="btn sm danger">Отправить запрос на удаление</button></form></div>'
+   +'<p class="small muted acc-ok" hidden></p></div>';
   T.querySelectorAll("[data-ms]").forEach(c=>c.onchange=()=>saveMset({[c.dataset.ms]:c.checked}));
   bindSched();
+  const accReq=async(reason,body)=>{const {error}=await sb.from("complaints").insert({target_type:"master",target_id:String(uid()),reason,body:body||null});if(error){fail(error);return false;}const o=T.querySelector(".acc-ok");if(o){o.hidden=false;o.textContent="✓ Запрос отправлен менеджеру. Ответ придёт в Telegram или на почту.";}return true;};
+  T.querySelectorAll("[data-acc]").forEach(b=>b.onclick=async()=>{const k=b.dataset.acc;if(k==="resume"){await saveMset({paused:false});await accReq("Запрос: возобновить приём заявок","Исполнитель возобновил приём заявок");tSet();return;}const f=T.querySelector('[data-af="'+k+'"]');if(f){f.hidden=!f.hidden;const i=f.querySelector("input");if(!f.hidden&&i)i.focus();}});
+  T.querySelectorAll("[data-af]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const k=f.dataset.af,v=n=>(f[n]&&f[n].value||"").trim();const btn=f.querySelector("button");btn.disabled=true;let ok=false;
+    if(k==="fio")ok=await accReq("Запрос: изменение ФИО","Новые ФИО: "+v("v")+(v("r")?"\nПричина: "+v("r"):""));
+    if(k==="pause"){ok=await accReq("Запрос: временно не брать заявки","Период: "+v("f")+" — "+v("t")+(v("r")?"\nПричина: "+v("r"):""));if(ok){await saveMset({paused:true});tSet();return;}}
+    if(k==="del")ok=await accReq("Запрос: удаление аккаунта","Причина: "+v("r"));
+    btn.disabled=false;if(ok){f.reset();f.hidden=true;}});
   T.querySelectorAll("[data-tdel]").forEach(b=>b.onclick=async()=>{const t=[...MSET.templates];t.splice(+b.dataset.tdel,1);await saveMset({templates:t});tSet();});
   bindPf();$("#tpf").onsubmit=async e=>{e.preventDefault();const v=e.target.t.value.trim();if(!v)return;if((MSET.templates||[]).length>=10)return fail({message:"Не больше 10 шаблонов"});await saveMset({templates:[...(MSET.templates||[]),v]});tSet();};
 }
