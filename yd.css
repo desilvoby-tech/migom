@@ -189,3 +189,8 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
 .hop-r{color:#1F5FBF}
 .hop-a{font-size:1.3rem;font-weight:700;align-self:center}
 .hop-a.in{color:#2E9E5B}.hop-a.out{color:#C23B2E}
+/* переключатели периода/разделов — серые кнопки, выбранная голубая, как на redsale (01.12.2026) */
+.tabs.flat,.tabs.jtabs{gap:6px!important;flex-wrap:wrap}
+.tabs.flat button,.tabs.jtabs button{background:#EEF0F3!important;border:0!important;border-bottom:0!important;border-radius:4px!important;padding:8px 14px!important;color:#2C313A!important;font-weight:500!important;font-size:.98rem!important;cursor:pointer}
+.tabs.flat button.on,.tabs.jtabs button.on{background:#DDE5F2!important;color:#1F5FBF!important;font-weight:500!important}
+.tabs.flat button:hover:not(.on),.tabs.jtabs button:hover:not(.on){background:#E3E6EB!important}
