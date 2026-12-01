@@ -3,9 +3,9 @@
 
 Отдельный шаг после tools/gen_masters.py в .github/workflows/masters.yml. Код генератора не меняет:
 вставляет блок текста между метками <!--seo-text-->…<!--/seo-text--> перед «Как это работает».
-meta robots не трогает — noindex для «услуга + город» без мастеров ставит gen_masters.py.
+meta robots не трогает — noindex для «услуга + город» без исполнителей ставит gen_masters.py.
 Смысловые тексты по группам услуг — в tools/seo_texts_uslugi.json, типовые задачи — из cats.js.
-Данные — одобренные анкеты мастеров из Supabase по публичному ключу из config.js.
+Данные — одобренные анкеты исполнителей из Supabase по публичному ключу из config.js.
 Нулевые значения (рейтинг, отзывы, заказы) не выводятся. Только стандартная библиотека Python.
 """
 import hashlib, html, json, os, re, urllib.request
@@ -91,10 +91,10 @@ def data_paragraph(key, svc, city, ms):
     n = len(ms)
     if not n:
         if city:
-            return "<p>" + E(f"{city_in(city)[0].upper() + city_in(city)[1:]} мастеров по услуге «{svc}» в каталоге пока нет. "
-                             "Создайте задание — его увидят исполнители, а с появлением мастеров в вашем городе они смогут откликнуться.") + "</p>"
-        return "<p>" + E(f"Мастеров по услуге «{svc}» в каталоге пока нет. Создайте задание бесплатно — исполнители смогут откликнуться на него.") + "</p>"
-    noun = plural(n, "мастер", "мастера", "мастеров")
+            return "<p>" + E(f"{city_in(city)[0].upper() + city_in(city)[1:]} исполнителей по услуге «{svc}» в каталоге пока нет. "
+                             "Создайте задание — его увидят исполнители, а с появлением исполнителей в вашем городе они смогут откликнуться.") + "</p>"
+        return "<p>" + E(f"Исполнителей по услуге «{svc}» в каталоге пока нет. Создайте задание бесплатно — исполнители смогут откликнуться на него.") + "</p>"
+    noun = plural(n, "исполнитель", "исполнителя", "исполнителей")
     if city:
         s = pick(key + "|c", [f"{city_in(city)[0].upper() + city_in(city)[1:]} услугу «{svc}» на Десилво предлагают {n} {noun}.",
                               f"Сейчас {city_in(city)} по услуге «{svc}» в каталоге {n} {noun}."])
@@ -111,10 +111,10 @@ def data_paragraph(key, svc, city, ms):
     pf = sorted(float(m["price_from"]) for m in ms if m.get("price_from") and float(m["price_from"]) > 0)
     if pf:
         p = int(pf[0]) if pf[0].is_integer() else pf[0]
-        parts.append(f"Цены в анкетах — от {p} BYN, точную стоимость мастера называют в откликах на задание.")
+        parts.append(f"Цены в анкетах — от {p} BYN, точную стоимость исполнители называют в откликах на задание.")
     exp10 = sum(1 for m in ms if (m.get("experience") or "").strip().lower() == "больше 10 лет")
     if exp10:
-        parts.append(("У одного из мастеров" if exp10 == 1 else f"У {exp10} мастеров") + " опыт больше 10 лет.")
+        parts.append(("У одного из исполнителей" if exp10 == 1 else f"У {exp10} исполнителей") + " опыт больше 10 лет.")
     rv = [(float(m["rating"]), int(m["reviews_count"])) for m in ms if m.get("reviews_count") and int(m["reviews_count"]) > 0 and m.get("rating")]
     if rv:
         cnt = sum(c for _, c in rv)
@@ -144,9 +144,9 @@ def block(texts, svc, city, group, tasks, ms, key):
         # на городских страницах — только короткий совет, чтобы не повторять основную страницу услуги
         ask = st.get("ask") or g.get("ask")
         if ask:
-            out.append(f"<p><b>{E(g.get('ask_title', 'Что спросить у мастера.'))}</b> {E(ask)}</p>")
+            out.append(f"<p><b>{E(g.get('ask_title', 'Что спросить у исполнителя.'))}</b> {E(ask)}</p>")
     else:
-        for k, d in (("brief", "Как описать задачу."), ("ask", "Что спросить у мастера."), ("safety", "Как обезопасить себя.")):
+        for k, d in (("brief", "Как описать задачу."), ("ask", "Что спросить у исполнителя."), ("safety", "Как обезопасить себя.")):
             v = st.get(k) or g.get(k)   # услуга может переопределить совет группы
             if v:
                 out.append(f"<p><b>{E(g.get(k + '_title', d))}</b> {E(v)}</p>")

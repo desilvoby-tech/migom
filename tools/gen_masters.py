@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Генератор статических страниц мастеров desilvo: /master/<id>.
+"""Генератор статических страниц исполнителей desilvo: /master/<id>.
 
 Запускается GitHub Actions (.github/workflows/masters.yml) раз в час.
 Берёт одобренные анкеты (не демо, не заблокированные) из Supabase по публичному ключу из config.js,
-пишет master/*.html, sitemap-masters.xml и вставляет список мастеров прямо в HTML страниц /uslugi/
+пишет master/*.html, sitemap-masters.xml и вставляет список исполнителей прямо в HTML страниц /uslugi/
 (живой список по-прежнему подгружает uslugi/p.js). Только стандартная библиотека Python.
 """
 import json, os, re, html, urllib.request, urllib.parse, datetime
@@ -85,11 +85,11 @@ def page(m):
     svcs, cities = lst(m.get("services")), lst(m.get("cities"))
     svc_txt = ", ".join(svcs[:3]).lower() if svcs else "услуги"
     city_txt = ", ".join(cities) if cities else "Беларусь"
-    title = "%s — %s, %s | desilvo" % (m.get("name") or "Мастер", svc_txt, city_txt)
+    title = "%s — %s, %s | desilvo" % (m.get("name") or "Исполнитель", svc_txt, city_txt)
     if len(title) > 70:
-        title = "%s — %s | desilvo" % (m.get("name") or "Мастер", city_txt)
+        title = "%s — %s | desilvo" % (m.get("name") or "Исполнитель", city_txt)
     about = (m.get("about") or "").strip()
-    desc = ("%s: %s в %s. %s" % (m.get("name") or "Мастер", svc_txt, city_txt, re.sub(r"\s+", " ", about)))[:157].rstrip()
+    desc = ("%s: %s в %s. %s" % (m.get("name") or "Исполнитель", svc_txt, city_txt, re.sub(r"\s+", " ", about)))[:157].rstrip()
     if len(desc) == 157:
         desc += "…"
     robots = "noindex,follow" if is_thin(m) else "index,follow"
@@ -107,14 +107,14 @@ def page(m):
     pr += [(s, "договорная") for s in svcs if s not in priced]
     svc_links = "".join('<li><a href="/uslugi/">%s</a></li>' % E(s) for s in svcs) if False else "".join("<li>%s</li>" % E(s) for s in svcs)
     ld = {"@context": "https://schema.org", "@type": "ProfilePage", "url": url, "name": title,
-          "mainEntity": {"@type": "Person", "name": m.get("name") or "Мастер", "jobTitle": ", ".join(svcs[:3]) or None,
+          "mainEntity": {"@type": "Person", "name": m.get("name") or "Исполнитель", "jobTitle": ", ".join(svcs[:3]) or None,
                          "address": {"@type": "PostalAddress", "addressLocality": cities[0], "addressCountry": "BY"} if cities else None,
                          "description": about[:300] or None}}
     ld["mainEntity"] = {k: v for k, v in ld["mainEntity"].items() if v}
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "desilvo", "item": SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": "Мастера", "item": SITE + "/mastera"},
-        {"@type": "ListItem", "position": 3, "name": m.get("name") or "Мастер", "item": url}]}
+        {"@type": "ListItem", "position": 2, "name": "Исполнителя", "item": SITE + "/mastera"},
+        {"@type": "ListItem", "position": 3, "name": m.get("name") or "Исполнитель", "item": url}]}
     about_html = "<br>".join(E(l) for l in about.splitlines()) if about else ""
     photo = '<img src="%s" alt="%s" width="160" height="160" style="border-radius:12px;object-fit:cover">' % (E(m["photo_url"]), E(m.get("name"))) if m.get("photo_url") else ""
     return f"""<!doctype html>
@@ -127,17 +127,17 @@ def page(m):
 <script type="application/ld+json">{json.dumps(bc, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head><body>
-<header><div class="w"><a class="logo" href="/">desilvo</a> <a href="/mastera">Все мастера</a></div></header>
+<header><div class="w"><a class="logo" href="/">desilvo</a> <a href="/mastera">Все исполнители</a></div></header>
 <main class="w">
-<p class="crumbs"><a href="/">Главная</a> → <a href="/mastera">Мастера</a> → {E(m.get("name"))}</p>
-{photo}<h1>{E(m.get("name") or "Мастер")}</h1>
+<p class="crumbs"><a href="/">Главная</a> → <a href="/mastera">Исполнители</a> → {E(m.get("name"))}</p>
+{photo}<h1>{E(m.get("name") or "Исполнитель")}</h1>
 <p>{E(", ".join(svcs))}{(" — " + E(city_txt)) if cities else ""}</p>
 {"<dl>" + "".join("<dt>%s</dt><dd>%s</dd>" % (E(k), v if k == "Рейтинг" else E(v)) for k, v in facts) + "</dl>" if facts else ""}
 {"<h2>О себе</h2><p>" + about_html + "</p>" if about_html else ""}
 {"<h2>Услуги</h2><ul>" + svc_links + "</ul>" if svcs else ""}
 {"<h2>Цены</h2><table>" + "".join("<tr><td>%s</td><td>%s</td></tr>" % (E(a), E(b)) for a, b in pr) + "</table>" if pr else ""}
 <p><a class="btn" href="/app.html#m-{E(m["id"])}">Открыть анкету и связаться</a></p>
-<p class="muted">Создайте задание бесплатно — мастера откликнутся с ценами: <a href="/app.html#new">разместить задание</a>.</p>
+<p class="muted">Создайте задание бесплатно — исполнители откликнутся с ценами: <a href="/app.html#new">разместить задание</a>.</p>
 {('<p class="muted" style="font-size:12px;opacity:.7;margin-top:40px">' + E(m.get("ext_note")) + '</p>') if m.get("ext_note") else ""}
 </main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=4" defer></script></body></html>
 """
@@ -149,17 +149,17 @@ def index_page(ms):
         (", " + E(", ".join(lst(m.get("cities"))))) if lst(m.get("cities")) else "") for m in ms)
     return f"""<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мастера в Беларуси — анкеты исполнителей | desilvo</title>
-<meta name="description" content="Анкеты мастеров desilvo по всей Беларуси: услуги, города, цены и рейтинги. Выберите исполнителя или создайте задание бесплатно.">
+<title>Исполнители в Беларуси — анкеты исполнителей | desilvo</title>
+<meta name="description" content="Анкеты исполнителей desilvo по всей Беларуси: услуги, города, цены и рейтинги. Выберите исполнителя или создайте задание бесплатно.">
 <link rel="canonical" href="{SITE}/mastera"><meta name="robots" content="index,follow">
 <link rel="stylesheet" href="/uslugi/s.css"></head><body>
 <header><div class="w"><a class="logo" href="/">desilvo</a></div></header>
-<main class="w"><h1>Мастера desilvo</h1><p>Проверенные анкеты исполнителей. Чтобы получить предложения с ценами, <a href="/app.html#new">создайте задание</a>.</p>
+<main class="w"><h1>Исполнители desilvo</h1><p>Проверенные анкеты исполнителей. Чтобы получить предложения с ценами, <a href="/app.html#new">создайте задание</a>.</p>
 <ul>{rows}</ul></main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=4" defer></script></body></html>
 """
 
 
-ML_RE = re.compile(r'(<div id="ml"[^>]*data-svc="([^"]*)" data-city="([^"]*)">)(?:<div class="empty">Загрузка мастеров…</div>|<!--ssr-->.*?<!--/ssr-->)(</div>)', re.S)
+ML_RE = re.compile(r'(<div id="ml"[^>]*data-svc="([^"]*)" data-city="([^"]*)">)(?:<div class="empty">Загрузка исполнителей…</div>|<!--ssr-->.*?<!--/ssr-->)(</div>)', re.S)
 
 
 ROBOTS_RE = re.compile(r'<meta name="robots" content="[^"]*"\s*/?>')
@@ -186,10 +186,10 @@ def inject_uslugi(ms):
                 E(m["id"]), E(m.get("name")), E(", ".join(lst(m.get("cities"))))) for m in hits)
             block = mm.group(1) + "<!--ssr-->" + cards + "<!--/ssr-->" + mm.group(4)
         else:
-            block = mm.group(1) + '<div class="empty">Загрузка мастеров…</div>' + mm.group(4)
+            block = mm.group(1) + '<div class="empty">Загрузка исполнителей…</div>' + mm.group(4)
         t2 = t[:mm.start()] + block + t[mm.end():]
         if city:
-            # страница «услуга + город»: без мастеров в этом городе — noindex,follow до появления первого
+            # страница «услуга + город»: без исполнителей в этом городе — noindex,follow до появления первого
             # (у этих страниц изначально нет своего meta robots — индексируются по умолчанию)
             t2 = ROBOTS_RE.sub("", t2)
             if not hits:
