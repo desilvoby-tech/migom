@@ -218,3 +218,11 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
 .hero .search .btn,.hero .search button[type=submit]{display:none!important}
 .hero .search input#heroQuery{padding-left:44px!important;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A909C' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 12px center/22px no-repeat!important;font-size:1rem!important}
 @media(max-width:760px){.hero .search input#heroQuery{height:48px!important}}
+/* шапка ровно в одну строку (01.12.2026) */
+header .nav{flex-wrap:nowrap;gap:18px}
+header .links{gap:18px;align-items:center;flex:0 1 auto;min-width:0}
+header .links a,header .nav .btn,header .phone{white-space:nowrap;line-height:1.2}
+header .nav .sp{gap:10px;flex:none}
+header .nav .btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px}
+@media(max-width:1240px){header .phone{display:none}}
+@media(max-width:1060px){header .links{gap:14px;font-size:.92rem}header .nav{gap:14px}}
