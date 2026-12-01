@@ -523,13 +523,19 @@ async function tSet(){
 }
 async function tMsgs(){
   const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
-  const [{data:o},{data:j}]=await Promise.all([sb.from("offers").select("request_id").eq("master_id",uid()),sb.from("requests").select("id,service,city,status").eq("master_id",uid())]);
+  const [{data:o},{data:j}]=await Promise.all([sb.from("offers").select("request_id").eq("master_id",uid()),sb.from("requests").select("id,service,city,status,contact_name").eq("master_id",uid())]);
   const ids=[...new Set([...(o||[]).map(x=>x.request_id),...(j||[]).map(x=>x.id)])];
   if(!ids.length){T.innerHTML='<div class="empty">Переписка появится, когда вы откликнетесь на заявку.</div>';return;}
   const tasks=((await sb.from("public_tasks").select("id,service,city,status").in("id",ids)).data||[]);
   const mine=new Map((j||[]).map(r=>[r.id,r]));
   const list=ids.map(id=>mine.get(id)||tasks.find(t=>t.id===id)).filter(Boolean);
-  T.innerHTML=list.map(r=>'<div class="card"><div class="top"><b>'+esc(r.service)+'</b><button class="btn sm" data-chat="'+r.id+'|'+uid()+'|'+esc(r.service)+'">Открыть чат</button></div><div class="small muted">Заявка № '+r.id+' · '+esc(r.city||"")+(mine.has(r.id)?' · вы исполнитель':'')+'</div></div>').join("");
+  /* 01.12: как на redsale — заявка, а под ней собеседник: аватар, имя, «Клиент», отметка и последнее сообщение */
+  const last={};((await sb.from("messages").select("request_id,sender_id,body,created_at").eq("master_id",uid()).in("request_id",ids).order("created_at",{ascending:false})).data||[]).forEach(m=>{if(!last[m.request_id])last[m.request_id]=m;});
+  list.sort((a,b)=>new Date((last[b.id]||{}).created_at||0)-new Date((last[a.id]||{}).created_at||0));
+  T.innerHTML=list.map(r=>{const my=mine.get(r.id),nm=(my&&my.contact_name)||"Клиент",m=last[r.id];
+    return '<div class="card thr"><div class="thr-t">'+esc(r.service)+'</div><div class="thr-n">№ '+r.id+(r.city?' · '+esc(r.city):'')+'</div>'
+     +'<button type="button" class="thr-p" data-chat="'+r.id+'|'+uid()+'|'+esc(nm)+'"><span class="cav">'+esc(nm.trim().charAt(0).toUpperCase())+'</span><span class="thr-b"><b>'+esc(nm)+'</b><i>Клиент</i><span class="thr-chip">'+(my?(my.status==="done"?"Заказ выполнен":"С контактами"):"Вы откликнулись")+'</span>'
+     +(m?'<span class="thr-m">'+(m.sender_id===uid()?'Вы: ':'')+esc(String(m.body).slice(0,90))+' · '+dt(m.created_at)+'</span>':'<span class="thr-m">Сообщений пока нет — напишите первым</span>')+'</span></button></div>';}).join("");
 }
 const MFAQ=[["Как работает desilvo для исполнителя?","Клиенты публикуют задания, вы откликаетесь со своей ценой. Клиент сравнивает отклики и выбирает исполнителя — после этого вы видите его контакты и договариваетесь напрямую."],["Кто платит мне за работу?","Клиент, напрямую вам после выполнения. Платформа деньги клиента не принимает."],["За что и когда платится комиссия?","Только за выполненные заказы. После отметки «выполнено» комиссия появляется в разделе «Оплата»."],["Как пройти проверку документов?","Заполните анкету полностью и отметьте налоговый статус. Администратор свяжется с вами и проверит документы — в анкете появятся отметки «Телефон подтверждён» и «Документы проверены»."],["О чём договориться с клиентом до начала работы?","Цена, сроки, материалы, выезд и способ оплаты. Фиксируйте договорённости в чате на сайте — это поможет при споре."],["Что делать, если клиент не отвечает или отменил заказ?","Напишите в чат заявки. Если связи нет больше суток — сообщите администратору, заказ будет отменён без комиссии."],["Что делать при споре или если клиент не оплатил?","Опишите ситуацию администратору через Telegram-бот или по телефону поддержки. Не удаляйте переписку."],["Как работают отзывы?","Отзыв может оставить только клиент, чей заказ вы выполнили. Вы можете публично ответить на отзыв."],["Когда ограничивают доступ к заявкам?","При неоплаченной комиссии, жалобах клиентов, обмане или нарушении правил."]];
 function tHelp(){
