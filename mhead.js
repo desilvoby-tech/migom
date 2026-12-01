@@ -45,7 +45,7 @@
     var adm=document.getElementById("navAdmin"),out=document.getElementById("logout");
     mn.innerHTML='<div class="mh-top">desilvo<button type="button" class="mh-x" aria-label="Закрыть">×</button></div>'
       +meHead()
-      +L.map(function(x){return '<a href="'+x[0]+'"'+(x[2]?' class="'+x[2]+'"':'')+(/^https?:/.test(x[0])?' target="_blank" rel="noopener"':'')+'>'+x[1]+'</a>'}).join("")
+      +L.filter(function(x){var b=document.body.classList;return !(/#tasks$/.test(x[0])&&(b.contains("cl-mode")||!b.contains("is-master")))}).map(function(x){return '<a href="'+x[0]+'"'+(x[2]?' class="'+x[2]+'"':'')+(/^https?:/.test(x[0])?' target="_blank" rel="noopener"':'')+'>'+x[1]+'</a>'}).join("")
       +(adm&&!adm.hidden?'<a href="/app.html#admin">Админка</a>':'')
       +(app&&out&&!out.hidden?'<button type="button" class="mh-out">Выйти</button>':'');
     mn.querySelector(".mh-x").onclick=close;

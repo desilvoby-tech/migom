@@ -30,7 +30,7 @@ main{padding:28px 0 60px;display:grid;gap:20px}
 label{font-weight:700;font-size:.85rem;display:grid;gap:5px}
 input,select,textarea{width:100%;font:500 .95rem var(--body);color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px}
 .wz .tag{padding:6px 12px;font-size:.86rem}.wz .tags{gap:6px}.wz label{font-size:.9rem}
-body:not(.is-master) .nav a[data-v="tasks"],body:not(.is-master) a[href$="#tasks"]{display:none!important}
+body.cl-mode .nav a[data-v="tasks"],body:not(.is-master) .nav a[data-v="tasks"],body:not(.is-master) a[href$="#tasks"]{display:none!important}
 textarea{min-height:80px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;font:700 .95rem var(--body);padding:11px 20px;cursor:pointer;background:var(--spark);color:#fff;text-decoration:none}
@@ -243,7 +243,6 @@ h1,h2,h3{font-weight:900}
 <body>
 <header><div class="nav wrap">
 <a class="logo" href="index.html"><img src="/logo.svg" alt="" width="32" height="32">desilvo</a>
-<a class="l" href="#new" data-v="new">Создать задание</a>
 <a class="l" href="#tasks" data-v="tasks">Найти задания</a>
 <a class="l" href="#masters" data-v="masters">Исполнители</a>
 <a class="l" href="#me" data-v="me">Мои заказы</a>
@@ -318,6 +317,7 @@ async function load(){
 }
 function route(){
   const h=decodeURIComponent((location.hash||"#me").slice(1)), h0=h.split(/[-\/]/)[0];
+  document.body.classList.toggle("cl-mode",["me","settings","new",""].includes(h0)); /* 01.12: в кабинете заказчика нет «Найти задания» */
   document.querySelectorAll(".nav a.l").forEach(a=>a.classList.toggle("on",a.dataset.v===h0));
   document.title=({me:"Кабинет клиента",pro:"Кабинет исполнителя",masters:"Исполнители",tasks:"Найти задания",reg:"Регистрация исполнителя",settings:"Настройки",new:"Создать задание",admin:"Админка",m:"Анкета исполнителя"}[h0]||"Кабинет")+" — desilvo";
   if(h.startsWith("masters/")){const p=h.split("/");fSvc=p[1]||"";fCity=p[2]||"";return vMasters();}
@@ -481,7 +481,7 @@ async function tReq(){
   let {data,error}=await sb.from("requests").select("*").eq("client_id",uid()).order("created_at",{ascending:false});
   if(error)return fail(error);
   const all=data,act=all.filter(r=>r.status==="new"||r.status==="assigned");data=reqTab==="act"?act:all.filter(r=>r.status==="done"||r.status==="cancelled");
-  const head='<div class="top"><div class="tabs"><button data-rt="act" class="'+(reqTab==="act"?"on":"")+'">Активные ('+act.length+')</button><button data-rt="arch" class="'+(reqTab!=="act"?"on":"")+'">Завершённые ('+(all.length-act.length)+')</button></div><a class="btn sm" href="#new">+ Создать задание</a></div>';
+  const head='<div class="top"><div class="tabs"><button data-rt="act" class="'+(reqTab==="act"?"on":"")+'">Активные ('+act.length+')</button><button data-rt="arch" class="'+(reqTab!=="act"?"on":"")+'">Завершённые ('+(all.length-act.length)+')</button></div></div>';
   if(!data.length){T.innerHTML=head+'<div class="empty">'+(reqTab==="act"?'Активных заданий нет. <a href="#new">Создать задание</a>':'Завершённых заданий пока нет.')+'</div>';bindRT();return;}
   const ids=data.map(r=>r.id);
   const offers=(await sb.from("offers").select("id,request_id,price,message,created_at,master_id,masters(id,name,rating,reviews_count,done_count,verified_passport,verified_phone,legal_status)").in("request_id",ids)).data||[];
