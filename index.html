@@ -403,7 +403,7 @@ async function loadRevs(){
 loadTop();loadRevs();
 async function save(rec){
   let ok=false;
-  if(SB){const {error}=await SB.from("requests").insert({service:rec.svc,description:rec.desc||null,city:rec.area,address:rec.addr||null,when_text:rec.when,contact_name:rec.name||null,contact_phone:rec.phone,budget:rec.budget,deadline:rec.deadline});if(error)console.error(error);else ok=true;}
+  if(SB){const row={service:rec.svc,description:rec.desc||null,city:rec.area,address:rec.addr||null,when_text:rec.when,contact_name:rec.name||null,contact_phone:rec.phone,budget:rec.budget,deadline:rec.deadline};try{let t;try{t=crypto.randomUUID()}catch(_){t=null}if(t){row.claim_token=t;const L=JSON.parse(localStorage.getItem("ds_claims")||"[]");L.push(t);localStorage.setItem("ds_claims",JSON.stringify(L.slice(-20)))}}catch(_){}let {error}=await SB.from("requests").insert(row);if(error&&row.claim_token&&/claim_token/.test(error.message||"")){delete row.claim_token;({error}=await SB.from("requests").insert(row));}if(error)console.error(error);else ok=true;}
   try{const r=await fetch(FORM_URL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({_subject:"Новая заявка: "+rec.svc,_template:"table",_captcha:"false",...rec})});const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==="false")throw new Error("send");ok=true;}catch(e){if(!ok)throw e;}
 }
 function fail(el,msg){el.textContent=msg;el.hidden=false;}

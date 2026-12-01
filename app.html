@@ -299,12 +299,16 @@ async function init(){
   document.addEventListener("click",e=>{if(e.target.closest("#tgl"))return tgLogin();const b=e.target.closest("[data-chat]");if(b){const [r,m,t]=b.dataset.chat.split("|");openChat(+r,m,t);}});
 }
 window.dsImport={create:p=>sb.rpc("admin_import_master",{p}),update:(id,p)=>sb.rpc("admin_update_master",{p_id:id,p}),code:id=>sb.rpc("admin_claim_code",{p_id:id}),setPrivate:(id,p)=>sb.rpc("admin_master_private",{p_id:id,p}),list:()=>sb.rpc("admin_imported_masters")};
+function dsClaimAdd(){let t="";try{t=crypto.randomUUID()}catch(e){t="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16)})}try{const a=JSON.parse(localStorage.getItem("ds_claims")||"[]");a.push(t);localStorage.setItem("ds_claims",JSON.stringify(a.slice(-20)))}catch(e){}return t;}
+/* 01.12: задания, созданные на этом устройстве без входа, привязываются к аккаунту после входа */
+async function dsClaim(){let a=[];try{a=JSON.parse(localStorage.getItem("ds_claims")||"[]")}catch(e){}if(!a.length||!session)return 0;const {data,error}=await sb.rpc("claim_requests",{p_tokens:a});if(error){console.warn("claim",error.message);return 0;}try{localStorage.removeItem("ds_claims")}catch(e){}return +data||0;}
 async function load(){
   profile=master=null;
   if(session){
     profile=(await sb.from("profiles").select("*").eq("id",uid()).maybeSingle()).data;
     if(!profile){const r=await sb.from("profiles").insert({id:uid()}).select("*").maybeSingle();if(!r.error&&r.data)profile=r.data;else console.warn("profile create",r.error);}
     master=(await sb.from("masters").select(MCOLS).eq("id",uid()).maybeSingle()).data;
+    await dsClaim();
   }
   $("#logout").hidden=!session; $("#navAdmin").hidden=!(profile&&profile.role==="admin");
   document.body.classList.toggle("is-master",!!master);
@@ -807,8 +811,9 @@ function drawNew(){
     const when=(W.day?new Date(W.day+"T12:00").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"}):"Дата не важна")+(W.slot&&W.slot!=="В любое время"?", "+W.slot:"");
     go.disabled=true;
     const rq={service:W.svc.trim(),description:desc||null,city:W.city,address:(W.addr||"").trim()||null,budget:W.bud?Math.round(+W.bud):null,deadline:W.day,when_text:when,contact_name:(W.name||"").trim()||null,contact_phone:ph};
-    if(session)rq.client_id=uid();
+    if(session)rq.client_id=uid();else rq.claim_token=dsClaimAdd(); /* 01.12: без входа — ключ, по нему задание привяжется к аккаунту после входа */
     let {error}=await sb.from("requests").insert(rq);
+    if(error&&rq.claim_token&&/claim_token/.test(error.message||"")){delete rq.claim_token;({error}=await sb.from("requests").insert(rq));}
     if(error&&session&&/client_id_fkey/.test(error.message||"")){await sb.from("profiles").insert({id:uid(),name:rq.contact_name,phone:ph});await load();({error}=await sb.from("requests").insert(rq));}
     if(error){go.disabled=false;return /client_id_fkey/.test(error.message||"")?err("Не удалось сохранить ваш профиль. Выйдите из кабинета и войдите снова — или напишите нам в @desilvo_bot."):fail(error);}
     try{sessionStorage.removeItem(WKEY)}catch(e){}
