@@ -4,35 +4,35 @@
 
 /* ---------- общее (все экраны) ---------- */
 .cab-sw{display:grid!important;grid-template-columns:1fr 1fr;gap:0;padding:0!important;background:#EBECEE!important;border:1px solid #D9DCE1!important;border-radius:6px!important;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)!important;max-width:520px}
-.cab-sw a{display:flex!important;align-items:center;justify-content:center;height:46px;border-radius:0!important;margin:0!important;background:transparent!important;color:#4A505C!important;font:600 1rem/1 "Nunito",system-ui,sans-serif!important;text-decoration:none;box-shadow:none!important}
+.cab-sw a{display:flex!important;align-items:center;justify-content:center;height:46px;border-radius:0!important;margin:0!important;background:transparent!important;color:#4A505C!important;font:600 1rem/1 "Fira Sans",system-ui,sans-serif!important;text-decoration:none;box-shadow:none!important}
 .cab-sw a.on{background:linear-gradient(#C9CCD1,#D7DADE)!important;color:#2C313A!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)!important}
 .tabs{display:flex;gap:22px;flex-wrap:wrap;align-items:baseline}
-.tabs button{background:none!important;border:0!important;border-radius:0!important;padding:0 0 2px!important;font:600 1.05rem "Nunito",system-ui,sans-serif!important;color:#3D7FD9!important;border-bottom:1.5px dotted #3D7FD9!important;cursor:pointer;box-shadow:none!important}
+.tabs button{background:none!important;border:0!important;border-radius:0!important;padding:0 0 2px!important;font:600 1.05rem "Fira Sans",system-ui,sans-serif!important;color:#3D7FD9!important;border-bottom:1.5px dotted #3D7FD9!important;cursor:pointer;box-shadow:none!important}
 .tabs button.on{color:#141B2D!important;font-weight:800!important;border-bottom-color:transparent!important;cursor:default}
 
 /* ---------- телефон ---------- */
 @media(max-width:760px){
   body{background:#fff!important}
-  main{padding:16px 0 40px!important;gap:0!important}
+  main{padding:10px 0 32px!important;gap:0!important}
   .wrap{padding:0 20px!important}
-  h1{font-size:1.75rem!important;line-height:1.2!important;margin:8px 0 4px!important}
-  h2{font-size:1.3rem!important}
+  h1{font-size:1.4rem!important;line-height:1.2!important;margin:6px 0 2px!important}
+  h2{font-size:1.12rem!important}
   /* карточки -> плоские блоки с разделителем, как список у youdo */
-  .card{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:22px 0!important;border-bottom:1px solid #E6E8EC!important;gap:14px!important}
+  .card{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:14px 0!important;border-bottom:1px solid #E6E8EC!important;gap:10px!important}
   .card .card{padding:16px 0!important}
   .grid{gap:0!important}
   .item{border:0!important;border-top:1px solid #EEF0F3!important;border-radius:0!important;padding:14px 0!important;background:none!important}
   .top{gap:10px}
   .muted,.small.muted{color:#6B7280!important}
   /* поля — как на onliner: подпись жирная сверху, поле 56 px, тонкая рамка */
-  label{font:800 1.02rem/1.3 "Nunito",system-ui,sans-serif!important;gap:10px!important;color:#1F2430}
-  input:not([type=checkbox]):not([type=radio]),select{height:56px!important;padding:0 16px!important;font:500 1.05rem "Nunito",system-ui,sans-serif!important;background:#fff!important;border:1px solid #C9CDD3!important;border-radius:4px!important}
-  textarea{padding:14px 16px!important;font:500 1.05rem/1.45 "Nunito",system-ui,sans-serif!important;background:#fff!important;border:1px solid #C9CDD3!important;border-radius:4px!important;min-height:130px!important}
+  label{font:600 .95rem/1.3 "Fira Sans",system-ui,sans-serif!important;gap:10px!important;color:#1F2430}
+  input:not([type=checkbox]):not([type=radio]),select{height:46px!important;padding:0 12px!important;font:400 1rem "Fira Sans",system-ui,sans-serif!important;background:#fff!important;border:1px solid #C9CDD3!important;border-radius:4px!important}
+  textarea{padding:14px 16px!important;font:500 1.05rem/1.45 "Fira Sans",system-ui,sans-serif!important;background:#fff!important;border:1px solid #C9CDD3!important;border-radius:4px!important;min-height:130px!important}
   input:focus,select:focus,textarea:focus{border-color:#4BAE2F!important;box-shadow:0 0 0 1px #4BAE2F!important}
   input[type=file]{height:auto!important;padding:26px 16px!important;border:2px dashed #C9CDD3!important;border-radius:16px!important;text-align:center}
   /* кнопки — широкие, прямоугольные со скруглением 8 */
-  .btn{border-radius:8px!important;min-height:52px;padding:0 22px!important;font:700 1.08rem "Nunito",system-ui,sans-serif!important}
-  .btn.sm{min-height:44px;padding:0 16px!important;font-size:1rem!important}
+  .btn{border-radius:8px!important;min-height:44px;padding:0 18px!important;font:600 1rem "Fira Sans",system-ui,sans-serif!important}
+  .btn.sm{min-height:38px;padding:0 14px!important;font-size:.95rem!important}
   .btn.s{background:#EBECEE!important;border:0!important;color:#4A505C!important}
   form>.btn:last-child,.card>.btn:last-child,.btn.rep{width:100%}
   .btn.rep{background:#F2A93B!important;color:#fff!important;border:0!important;min-height:56px!important;font-size:1.15rem!important}
@@ -44,23 +44,23 @@
   .mh-menu .mh-top{flex-direction:row-reverse;justify-content:flex-end;gap:14px;border-bottom:0!important;padding:18px 16px 8px!important;font-size:0!important}
   .mh-menu .mh-x{font-size:40px!important;color:#141B2D!important;font-weight:300}
   .mh-menu>div:not(.mh-top){border-bottom:0!important;padding:8px 40px 24px!important}
-  .mh-menu a,.mh-menu .mh-out{min-height:64px!important;padding:0 40px!important;border-bottom:0!important;font:600 1.35rem "Nunito",system-ui,sans-serif!important;color:#2C313A!important}
+  .mh-menu a,.mh-menu .mh-out{min-height:64px!important;padding:0 40px!important;border-bottom:0!important;font:600 1.35rem "Fira Sans",system-ui,sans-serif!important;color:#2C313A!important}
   .mh-menu a.mh-g{color:#2C313A!important;font-weight:700!important}
   .mh-menu .mh-ph,.mh-menu a[target]{font-size:1.05rem!important;color:#8A909C!important;min-height:48px!important}
   /* поле поиска на главной — как на youdo: белая карточка ~64 px, кнопка «Найти» справа */
   .hero .search{padding:6px!important;border-radius:14px!important;border:0!important;box-shadow:0 6px 24px rgba(20,27,45,.10)!important;gap:6px!important;margin-top:22px!important}
-  .hero .search input{height:52px!important;border:0!important;box-shadow:none!important;padding:0 12px!important;font:500 1.12rem "Nunito",system-ui,sans-serif!important;background:transparent!important}
+  .hero .search input{height:52px!important;border:0!important;box-shadow:none!important;padding:0 12px!important;font:500 1.12rem "Fira Sans",system-ui,sans-serif!important;background:transparent!important}
   .hero .search .btn{min-height:52px!important;height:52px;width:auto!important;padding:0 26px!important;border-radius:10px!important;font-size:1.12rem!important}
 }
 
 /* чат: аватар и имя у каждого сообщения (01.12.2026) */
 .crow{display:flex;align-items:flex-end;gap:10px;margin:10px 0;max-width:100%}
 .crow.me{flex-direction:row-reverse}
-.crow .cav{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#EAF6E5;color:#3E9726;font:800 17px/1 "Nunito",system-ui,sans-serif}
+.crow .cav{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#EAF6E5;color:#3E9726;font:800 17px/1 "Fira Sans",system-ui,sans-serif}
 .crow.me .cav{background:#E8EEF9;color:#3D6CC0}
 .crow .ccol{display:flex;flex-direction:column;min-width:0;max-width:78%}
 .crow.me .ccol{align-items:flex-end}
-.crow .cnm{font:700 .82rem/1.2 "Nunito",system-ui,sans-serif;color:#2C313A;margin:0 4px 4px}
+.crow .cnm{font:700 .82rem/1.2 "Fira Sans",system-ui,sans-serif;color:#2C313A;margin:0 4px 4px}
 .crow .cnm i{font-style:normal;font-weight:600;color:#8A909C}
 .crow .bub{margin:0!important;max-width:100%!important}
 
@@ -80,13 +80,13 @@
 
 /* заказ «в работе», баланс, расписание уведомлений (01.12.2026) */
 .callrow{display:flex;align-items:stretch;border:1px solid #C9CDD3;border-radius:6px;overflow:hidden;text-decoration:none;color:#2C313A;max-width:460px}
-.callrow span{flex:1;display:flex;align-items:center;justify-content:center;height:52px;font:600 1.15rem "Nunito",system-ui,sans-serif}
+.callrow span{flex:1;display:flex;align-items:center;justify-content:center;height:52px;font:600 1.15rem "Fira Sans",system-ui,sans-serif}
 .callrow i{width:64px;display:grid;place-items:center;background:#5DC08C;color:#fff;font-style:normal;font-size:1.3rem}
 .jobact{display:grid!important;gap:10px;max-width:460px}
 .jobact .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .jobact .two .btn{width:100%;border-radius:6px!important}
 details.jh{border-top:1px solid #EEF0F3;padding-top:10px}
-details.jh summary{font:800 1.05rem "Nunito",system-ui,sans-serif;cursor:pointer}
+details.jh summary{font:800 1.05rem "Fira Sans",system-ui,sans-serif;cursor:pointer}
 details.jh ol{list-style:none;margin:12px 0 0;padding:0 0 0 22px;border-left:2px solid #E3E6F5}
 details.jh li{position:relative;margin:0 0 14px;line-height:1.45}
 details.jh li:before{content:"";position:absolute;left:-30px;top:3px;width:10px;height:10px;border:3px solid #5B6FE0;border-radius:50%;background:#fff}
@@ -101,7 +101,27 @@ table.mv td{padding:12px 8px;border-bottom:1px solid #EEF0F3;vertical-align:top}
 @media(max-width:760px){.cat li.small{font-size:1.05rem!important}}
 
 /* кабинет исполнителя: шапка (комиссия, рейтинг, фото) и меню вкладок — почти до краёв экрана (01.12.2026) */
-@media(max-width:760px){
+@media(max-width:560px){
   .cab-bar,.mnav{margin-left:-14px!important;margin-right:-14px!important;width:auto!important;max-width:none!important}
   .cab-bar{padding-left:14px!important;padding-right:14px!important}
 }
+
+/* шрифт везде как у redsale — Fira Sans; компактный вид кабинета исполнителя (01.12.2026) */
+:root{--display:"BYN","Fira Sans",system-ui,sans-serif!important;--body:"BYN","Fira Sans",system-ui,sans-serif!important;--font:"BYN","Fira Sans",system-ui,sans-serif!important}
+html body,html body *:not(svg):not(path):not(i){font-family:"BYN","Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important}
+h1,h2,h3,.ml-n,.logo{font-weight:700!important}
+@media(min-width:561px) and (max-width:760px){
+  .mlay{grid-template-columns:92px 1fr!important;gap:12px!important}
+  .mnav{display:grid!important;position:sticky!important;top:70px;overflow:visible!important;padding:6px 2px!important}
+  .mnav button{min-width:0!important;white-space:normal!important;font-size:.74rem!important}
+}
+.jtabs{gap:6px 20px!important;margin:2px 0 4px}
+.jtabs button{font-size:.98rem!important}
+.jcard{gap:6px!important}
+.jmeta{color:#5B7FD0;font-size:.88rem}
+.jtitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jtitle b{color:#1F5FBF;font-size:1.15rem;font-weight:700}
+.jtitle .chip{font-size:.72rem!important;padding:1px 8px!important;font-weight:600!important;background:transparent!important;border:1px solid #CFE3F5;color:#7FA6CF!important}
+.jline{color:#3A4150;font-size:.95rem;line-height:1.45}
+.cab-bar{padding-top:8px!important;padding-bottom:8px!important}
+.cab-due b{font-size:1.15rem}
