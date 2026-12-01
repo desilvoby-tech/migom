@@ -260,3 +260,24 @@ header .nav .btn{display:inline-flex;align-items:center;justify-content:center;h
 }
 /* на телефоне внизу уже есть «Разместить заказ» — дубль в пустом списке не показываем (02.12.2026) */
 @media(max-width:760px){body.bb .empty .e-new{display:none!important}body.bb .empty .e-txt{margin:0!important}}
+/* меню ☰ на компьютере — для вошедших (02.12.2026): кнопка справа в шапке, выезжающее меню как на телефоне */
+@media(min-width:761px){
+  html.ds-in header .mh{display:flex;align-items:center;margin-left:10px;flex:none}
+  html.ds-in header .mh .mh-p,html.ds-in header .mh .mh-bal{display:none!important}
+  html.ds-in header .mh .mh-b{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:#141B2D;cursor:pointer;border-radius:10px;padding:0}
+  html.ds-in header .mh .mh-b:hover{background:#EEF1F5}
+  html.ds-in header .mh .mh-b svg{width:30px;height:30px}
+  .mh-ov{position:fixed;inset:0;background:rgba(10,15,30,.45);z-index:60}.mh-ov.on{display:block}
+  .mh-menu{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;width:340px;background:#fff;z-index:61;overflow:auto;transform:translateX(100%);transition:transform .22s ease;box-shadow:-8px 0 30px rgba(0,0,0,.12)}
+  .mh-menu.on{transform:none}
+  .mh-menu .mh-top{display:flex;align-items:center;padding:8px 12px 2px;font-size:0}
+  .mh-menu .mh-x{width:40px;height:40px;border:0;background:none;font-size:32px;line-height:1;color:#141B2D;cursor:pointer;font-weight:300}
+  .mh-menu>div:not(.mh-top){padding:4px 24px 10px!important;border-bottom:0!important;display:flex!important;align-items:center;gap:12px;margin:0!important}
+  .mh-menu>div:not(.mh-top) img,.mh-menu>div:not(.mh-top)>span{width:44px!important;height:44px!important;font-size:18px!important;flex:none}
+  .mh-menu>div:not(.mh-top)>div{margin-top:0!important;font-size:16px!important}
+  .mh-menu a,.mh-menu .mh-out{display:flex;align-items:center;min-height:38px;padding:0 24px;border:0;background:none;color:#2C313A;font:500 1rem "Fira Sans",system-ui,sans-serif;text-decoration:none;text-align:left;cursor:pointer;width:100%}
+  .mh-menu a:hover,.mh-menu .mh-out:hover{background:#F4F6F9}
+  .mh-menu a.mh-g{font-weight:700}
+  .mh-menu .mh-ph,.mh-menu a[target]{font-size:.9rem;color:#8A909C;min-height:32px}
+  body.mh-lock{overflow:hidden}
+}

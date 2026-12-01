@@ -35,7 +35,7 @@
   /* 01.12: у исполнителя рядом со значком профиля — баланс, как на oni.by; нажатие открывает «Баланс» */
   var bl=document.createElement("a");bl.className="mh-bal";bl.href="/app.html#pro/pay";bl.hidden=true;box.insertBefore(bl,box.firstChild);
   function bal(){var r="",v=null;try{r=localStorage.getItem("ds_role")||"";v=localStorage.getItem("ds_bal")}catch(e){}if(r==="master"&&v!==null&&v!==""){var n=+v;bl.textContent="("+n.toFixed(2)+")";bl.style.color=n<0?"#C23B2E":"#3E9726";bl.hidden=false}else bl.hidden=true}
-  bal();addEventListener("dsrole",bal);addEventListener("storage",function(e){if(e.key==="ds_bal"||e.key==="ds_role")bal()});
+  function inr(){var r="";try{r=localStorage.getItem("ds_role")||""}catch(e){}document.documentElement.classList.toggle("ds-in",!!r)}inr();addEventListener("dsrole",inr);bal();addEventListener("dsrole",bal);addEventListener("storage",function(e){if(e.key==="ds_bal"||e.key==="ds_role")bal()});
   var L=[["/app.html#new","Создать задание","mh-g"],["/app.html#tasks","Найти задания"],["/app.html#masters","Исполнители"],["/uslugi/","Все услуги"],["/ceny","Цены на услуги"],["/app.html#me","Кабинет клиента"],["/app.html#pro","Кабинет исполнителя"],["/app.html#reg","Стать исполнителем"],["/#how","Как это работает"],["/#faq","Поддержка для клиентов"],["/app.html#pro/help","Поддержка для исполнителей"],["/bezopasnost","Безопасность"],["tel:+375256160136","+375 (25) 616-01-36","mh-ph"],["https://t.me/desilvo_bot","Telegram @desilvo_bot","mh-ph"]];
   var ov=document.createElement("div");ov.className="mh-ov";
   var mn=document.createElement("nav");mn.className="mh-menu";mn.setAttribute("aria-label","Меню");
