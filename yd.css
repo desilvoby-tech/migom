@@ -166,3 +166,14 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
 .acc-i>.btn.s{background:#fff!important;border:1px solid #9FB3D9!important;color:#1F5FBF!important;border-radius:4px!important;width:auto!important}
 .acc-f{display:grid;gap:8px;width:100%;max-width:520px;padding:10px 0 4px}
 .acc-ok{color:var(--ok)!important}
+/* баланс: вкладки «Счета / История баланса» и счета как на redsale (01.12.2026) */
+.ptabs{display:flex;gap:28px;justify-content:center;border-bottom:1px solid #E6E8EC;margin-bottom:4px}
+.ptabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 4px;font-size:1.02rem;color:#5B6478;cursor:pointer}
+.ptabs button.on{color:#1F5FBF;border-bottom-color:#1F5FBF}
+.inv2{display:grid!important;grid-template-columns:1fr auto;gap:12px!important}
+.inv2-l{display:grid;gap:3px}.inv2-l h3{font-size:1.15rem;margin-bottom:2px}
+.inv2-r{display:grid;justify-items:end;align-content:start;gap:6px}
+.inv2-r b{font-size:1.4rem;color:#8A909C}
+.inv2-r .chip.g{background:#2E9E5B!important;color:#fff!important}
+.lnk{background:none;border:0;color:#1F5FBF;cursor:pointer;padding:0;font-size:.95rem}
+@media(max-width:560px){.inv2{grid-template-columns:1fr}.inv2-r{justify-items:start}}

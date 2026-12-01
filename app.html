@@ -452,13 +452,26 @@ async function mBalance(){
 }
 const accNo=()=>String(parseInt(uid().replace(/-/g,"").slice(0,8),16)%100000000).padStart(8,"0");
 async function tPay(){
+  /* 01.12: «Баланс» как на redsale — вкладки «Счета» (комиссия по каждому выполненному заказу) и «История баланса» */
   const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
-  const {bal,ops}=await mBalance();const f=v=>(v<0?"−":v>0?"+":"")+Math.abs(v).toFixed(2)+" ƃ";
-  T.innerHTML='<div class="card"><h2>Баланс</h2><div style="font:800 1.6rem var(--display);color:'+(bal<0?'var(--danger)':'var(--ok)')+'">'+bal.toFixed(2)+' BYN</div>'
-   +'<div class="small" style="line-height:1.6"><b>Пополнение через ЕРИП («Расчёт»)</b><br>Онлайн-оплата подключается. Сейчас пополнить можно переводом по <a href="/rekvizity" target="_blank">реквизитам ИП Купцов Д. И.</a> — в назначении платежа укажите номер вашего счёта <b style="user-select:all">'+accNo()+'</b>. Администратор зачислит платёж, он появится ниже.</div>'
-   +'<p class="small muted" style="margin:0">Комиссия списывается только с выполненных заказов.</p></div>'
-   +'<div class="card"><h2>Движение средств</h2>'+(ops.length?'<div class="tw" style="overflow:auto"><table class="mv" style="width:100%;border-collapse:collapse"><thead><tr><th>Дата и время</th><th>Номер</th><th style="text-align:right">Сумма</th></tr></thead><tbody>'
-   +ops.map(o=>'<tr><td>'+dt(o.t)+'</td><td>'+esc(o.n)+'<div class="small muted">'+esc(o.d)+'</div></td><td style="text-align:right;white-space:nowrap;font-weight:700;color:'+(o.a<0?'var(--danger)':'var(--ok)')+'">'+f(o.a)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Операций пока нет.</div>')+'</div>';
+  const [{bal,ops},rq]=await Promise.all([mBalance(),sb.from("requests").select("id,service,city,price_final,commission,commission_paid,contact_name,created_at").eq("master_id",uid()).eq("status","done").order("created_at",{ascending:false})]);
+  const bo=((await sb.from("balance_ops").select("ref,created_at").eq("master_id",uid())).data)||[];
+  const inv=(rq.data||[]).filter(r=>+r.commission>0);const paidAt=r=>{const b=bo.find(x=>x.ref==="Оплата комиссии по заявке №"+r.id);return b?b.created_at:null};
+  const unpaid=inv.filter(r=>!r.commission_paid),paid=inv.filter(r=>r.commission_paid);const tab=window.PTAB||"inv";const f=v=>(v<0?"−":v>0?"+":"")+Math.abs(v).toFixed(2)+" ƃ";
+  const row=r=>'<div class="card inv2"><div class="inv2-l"><h3>'+esc(r.service)+'</h3><div>Заявка № '+r.id+'</div><div>Выставлена комиссия: '+dt(r.created_at)+'</div>'+(r.commission_paid&&paidAt(r)?'<div>Оплачено: '+dt(paidAt(r))+'</div>':'')+(r.contact_name?'<div>Клиент: '+esc(r.contact_name)+'</div>':'')+'<div><b>Сумма заказа: '+(+r.price_final||0).toFixed(2)+' ƃ</b></div></div>'
+    +'<div class="inv2-r"><span class="chip '+(r.commission_paid?'g':'w')+'">'+(r.commission_paid?'Оплачено':'К оплате')+'</span><b>'+(+r.commission).toFixed(2)+' ƃ</b><button type="button" class="lnk" data-rcpt="'+r.id+'">Скачать квитанцию ⤓</button></div></div>';
+  T.innerHTML='<div class="ptabs"><button type="button" data-pt="inv" class="'+(tab==="inv"?"on":"")+'">Счета</button><button type="button" data-pt="hist" class="'+(tab==="hist"?"on":"")+'">История баланса</button></div>'
+   +'<div class="card"><div class="top"><div><h2>'+(unpaid.length?'К оплате: '+unpaid.reduce((a,r)=>a+(+r.commission),0).toFixed(2)+' ƃ':'Неоплаченных счетов нет')+'</h2><div>Баланс <b style="font-size:1.15rem;color:'+(bal<0?'var(--danger)':'inherit')+'">'+bal.toFixed(2)+' ƃ</b></div></div><button type="button" class="btn s" id="ptop">Пополнить баланс</button></div>'
+   +'<div id="ptopi" class="small" hidden style="line-height:1.6"><b>Пополнение через ЕРИП («Расчёт»)</b><br>Онлайн-оплата подключается. Сейчас пополнить можно переводом по <a href="/rekvizity" target="_blank">реквизитам ИП Купцов Д. И.</a> — в назначении платежа укажите номер вашего счёта <b style="user-select:all">'+accNo()+'</b>. Администратор зачислит платёж, он появится в «Истории баланса».</div></div>'
+   +(tab==="inv"?(unpaid.length?'<h3 class="subh">Неоплаченные счета</h3>'+unpaid.map(row).join(""):'')+(paid.length?'<h3 class="subh">Оплаченные и закрытые счета</h3>'+paid.map(row).join(""):'')+(inv.length?'':'<div class="empty">Счетов пока нет. Комиссия выставляется только за выполненные заказы.</div>')
+     :'<div class="card">'+(ops.length?'<div style="overflow:auto"><table class="mv" style="width:100%;border-collapse:collapse"><thead><tr><th>Дата и время</th><th>Номер</th><th style="text-align:right">Сумма</th></tr></thead><tbody>'+ops.map(o=>'<tr><td>'+dt(o.t)+'</td><td>'+esc(o.n)+'<div class="small muted">'+esc(o.d)+'</div></td><td style="text-align:right;white-space:nowrap;font-weight:700;color:'+(o.a<0?'var(--danger)':'var(--ok)')+'">'+f(o.a)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Операций пока нет.</div>')+'</div>');
+  T.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{window.PTAB=b.dataset.pt;tPay();});
+  $("#ptop").onclick=()=>{const x=$("#ptopi");x.hidden=!x.hidden;};
+  T.querySelectorAll("[data-rcpt]").forEach(b=>b.onclick=()=>{const r=inv.find(x=>x.id===+b.dataset.rcpt);if(!r)return;const pa=paidAt(r);
+    const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Квитанция по заявке №'+r.id+'</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:640px;margin:30px auto;color:#111}h1{font-size:20px}td{padding:6px 10px;border-bottom:1px solid #ddd}td:first-child{color:#555}</style></head><body onload="print()"><h1>Квитанция об оплате комиссии</h1><p>ИП Купцов Д. И., УНП 491544930 · desilvo.by</p><table>'
+      +[["Исполнитель",master.name],["Номер счёта",accNo()],["Заявка","№ "+r.id+" · "+r.service+(r.city?", "+r.city:"")],["Клиент",r.contact_name||"—"],["Сумма заказа",(+r.price_final||0).toFixed(2)+" BYN"],["Комиссия",(+r.commission).toFixed(2)+" BYN"],["Выставлена",dt(r.created_at)],["Статус",r.commission_paid?"Оплачено"+(pa?" "+dt(pa):""):"Не оплачено"]].map(([a,v])=>'<tr><td>'+a+'</td><td>'+esc(v)+'</td></tr>').join("")
+      +'</table><p style="color:#777;font-size:12px">Документ сформирован на сайте desilvo.by и не является кассовым чеком.</p></body></html>';
+    const u=URL.createObjectURL(new Blob([html],{type:"text/html"}));const w=window.open(u,"_blank");if(!w){const l=document.createElement("a");l.href=u;l.download="kvitanciya-"+r.id+".html";l.click();}});
 }
 async function tReq(){
   const T=$("#tab");T.innerHTML='<div class="empty">Загрузка…</div>';
