@@ -369,7 +369,7 @@ function bindPf(){
 async function vMe(){
   {let r="";try{r=sessionStorage.getItem("role")||"";sessionStorage.removeItem("role")}catch(e){}if(r==="m"){location.hash=master?"#pro":"#reg";return;}}
   const p=profile||{}, mst=meTab==="mst"&&master;
-  const sw=master?'<div class="cab-sw" role="tablist" aria-label="Кабинет"><a href="#me" class="'+(mst?"":"on")+'">Кабинет клиента</a><a href="#pro" class="'+(mst?"on":"")+'">Кабинет исполнителя</a></div>':'';
+  const sw=master?'<div class="cab-sw" role="tablist" aria-label="Кабинет"><a href="#pro" class="'+(mst?"on":"")+'">Я исполнитель</a><a href="#me" class="'+(mst?"":"on")+'">Я заказчик</a></div>':'';
   V.innerHTML=sw+(mst?'':'<div class="top"><h1>Кабинет клиента</h1><span class="muted small">'+esc(session.user.email||"")+'</span></div>'+pfFormHtml(p))
   +'<div id="tab"></div>'+(master||mst?'':'<div class="card"><div class="top"><div><h2>Вы мастер?</h2><p class="small muted" style="margin:4px 0 0">Получайте заказы по своим услугам — откройте кабинет исполнителя.</p></div><a class="btn s" href="#reg">Стать исполнителем</a></div></div>');
   bindPf();
