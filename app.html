@@ -723,7 +723,15 @@ const stem=w=>{w=w.replace(/ё/g,"е");return w.length<=5?w.slice(0,Math.max(2,w
 const toks=t=>String(t||"").toLowerCase().replace(/ё/g,"е").split(/[^a-zа-я0-9]+/).filter(w=>w.length>=3||w==="тв"||w==="пк");
 const syn=k=>{if(SYN[k])return SYN[k];for(const x in SYN)if(x.length>=4&&k.startsWith(x))return SYN[x];return null};
 let SIDX=null;function sIdx(){if(SIDX)return SIDX;SIDX=WCATS.flatMap(c=>c.s.map(x=>{const words=[...toks(x),...toks(c.t),...toks(c.sec),...(c.v[x]||[]).flatMap(toks)];const st=new Set();words.forEach(w=>{const k=stem(w);st.add(k);const y=syn(k);if(y)st.add(y);});return {s:x,c:c.t,sec:c.sec,st,name:new Set(toks(x).map(stem))};}));return SIDX;}
-function sFind(q,n){const qs=toks(q).map(stem);if(!qs.length)return [];const key=qs.map(k=>syn(k)||k);const res=[];sIdx().forEach(e=>{let sc=0,need=0;key.forEach((k,i)=>{const stop=STOP.has(qs[i]);if(!stop)need++;const hit=[...e.st].some(t=>t.startsWith(k)||k.startsWith(t)&&t.length>=3);if(hit)sc+=stop?.2:(e.name.has(k)||[...e.name].some(t=>t.startsWith(k))?2:1);});if(sc>=1&&(need===0||sc>=1))res.push({s:e.s,c:e.c,sc:sc+popOf(e.s)*.01});});return res.sort((a,b)=>b.sc-a.sc).slice(0,n||8);}
+function sFind(q,n){/* 01.12: подсказки с первых букв — «Ремонт те» → «Ремонт телефона»; совпадение с началом названия выше */
+  const L=x=>String(x||"").toLowerCase().replace(/ё/g,"е");const ql=L(q).replace(/\s+/g," ").trim();const raw=ql.split(/[^a-zа-я0-9]+/).filter(Boolean);if(!raw.length)return [];
+  const qs=toks(q).map(stem);const lr=raw[raw.length-1];if(lr&&!qs.some(k=>k&&(lr.startsWith(k)||k.startsWith(lr))))qs.push(lr);
+  const key=qs.map(k=>syn(k)||k);const res=[];
+  sIdx().forEach(e=>{const nm=L(e.s),words=nm.split(/[^a-zа-я0-9]+/).filter(Boolean);let sc=0,sig=0;
+    key.forEach((k,i)=>{const stop=STOP.has(qs[i]);const inName=words.some(w=>w.startsWith(k))||e.name.has(k)||[...e.name].some(t=>t.startsWith(k));const hit=inName||[...e.st].some(t=>t.startsWith(k)||k.startsWith(t)&&t.length>=3);if(!hit)return;if(stop){sc+=inName?.6:.2;}else{sig++;sc+=inName?2:1;}});
+    if(nm.startsWith(ql))sc+=5;else if(nm.includes(ql))sc+=3;else if(raw.every(r=>words.some(w=>w.startsWith(r))))sc+=2;
+    if(sc>=1)res.push({s:e.s,c:e.c,sc:sc+popOf(e.s)*.01});});
+  return res.sort((a,b)=>b.sc-a.sc).slice(0,n||8);}
 const POPK="ds-pop";let POP={};try{POP=JSON.parse(localStorage.getItem(POPK)||"{}")}catch(e){}
 let POPG={};let popLoaded=false;function loadPop(){if(popLoaded)return;popLoaded=true;sb.from("public_tasks").select("service").limit(1000).then(({data})=>{(data||[]).forEach(r=>{if(r.service)POPG[r.service]=(POPG[r.service]||0)+1;});if(location.hash.startsWith("#new")&&W&&W.step===0)drawNew();}).catch(()=>{});}
 function popOf(k){return (POP[k]||0)*3+(POPG[k]||0);}
