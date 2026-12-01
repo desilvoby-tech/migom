@@ -561,7 +561,7 @@ async function vTasks(){
 let chatSub=null;
 async function openChat(rid,mid,title){
   if(!session){location.hash="#me";return;}
-  const ov=document.createElement("div");ov.className="ov";ov.innerHTML='<div class="chat"><div class="top"><h3>Чат по заявке №'+rid+(title?' · '+esc(title):'')+'</h3><button class="btn s sm" id="cx">Закрыть</button></div><div class="msgs" id="cm"><div class="empty">Загрузка…</div></div><form class="acts" id="cf"><input name="b" placeholder="Сообщение" maxlength="2000" required style="flex:1"><button class="btn sm">Отправить</button></form></div>';
+  const ov=document.createElement("div");ov.className="ov";ov.innerHTML='<div class="chat"><div class="top"><h3>Чат по заявке №'+rid+(title?' · '+esc(title):'')+'</h3><button type="button" class="cx" id="cx" aria-label="Закрыть чат" title="Закрыть">×</button></div><div class="msgs" id="cm"><div class="empty">Загрузка…</div></div><form class="acts" id="cf"><input name="b" placeholder="Сообщение" maxlength="2000" required style="flex:1"><button class="btn sm">Отправить</button></form></div>';
   document.body.appendChild(ov);
   const close=()=>{ov.remove();if(chatSub){sb.removeChannel(chatSub);chatSub=null;}};
   $("#cx").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};

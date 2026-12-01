@@ -62,3 +62,17 @@
 .crow .cnm{font:700 .82rem/1.2 "Nunito",system-ui,sans-serif;color:#2C313A;margin:0 4px 4px}
 .crow .cnm i{font-style:normal;font-weight:600;color:#8A909C}
 .crow .bub{margin:0!important;max-width:100%!important}
+
+/* чат: заголовок в одну строку, крестик «×» справа; на телефоне — на весь экран (01.12.2026) */
+.chat>.top{display:flex!important;align-items:center;flex-wrap:nowrap!important;gap:10px}
+.chat>.top h3{flex:1;min-width:0;font-size:1.05rem;line-height:1.25}
+.chat .cx{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#EBECEE;color:#2C313A;font:400 30px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.chat .cx:active{background:#DCDEE2}
+@media(max-width:760px){
+  .ov{padding:0!important;align-items:stretch!important}
+  .ov .chat{width:100%!important;max-height:none!important;height:100%;height:100dvh;border-radius:0!important;padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important}
+  .chat>.top{border-bottom:1px solid #E6E8EC;padding-bottom:10px}
+  .chat #cf{display:flex!important;gap:8px;align-items:center}
+  .chat #cf input{flex:1;height:50px!important}
+  .chat #cf .btn{width:auto!important;min-height:50px;padding:0 16px!important}
+}
