@@ -258,3 +258,5 @@ header .nav .btn{display:inline-flex;align-items:center;justify-content:center;h
   .mh-menu a,.mh-menu .mh-out{min-height:36px!important;line-height:1.2!important;font-size:1rem!important}
   .mh-menu .mh-ph,.mh-menu a[target]{min-height:32px!important}
 }
+/* на телефоне внизу уже есть «Разместить заказ» — дубль в пустом списке не показываем (02.12.2026) */
+@media(max-width:760px){body.bb .empty .e-new{display:none!important}body.bb .empty .e-txt{margin:0!important}}
