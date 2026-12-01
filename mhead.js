@@ -45,7 +45,7 @@
     var adm=document.getElementById("navAdmin"),out=document.getElementById("logout");
     mn.innerHTML='<div class="mh-top">desilvo<button type="button" class="mh-x" aria-label="Закрыть">×</button></div>'
       +meHead()
-      +L.filter(function(x){var b=document.body.classList,rr="";try{rr=localStorage.getItem("ds_role")||""}catch(e){}if(rr&&/#(me|pro)$/.test(x[0]))return false;if(rr==="master"&&/#reg$/.test(x[0]))return false;return !(/#tasks$/.test(x[0])&&(b.contains("cl-mode")||!b.contains("is-master")))&&!(b.contains("pro-mode")&&/#(new|masters)$/.test(x[0]))}).map(function(x){return '<a href="'+x[0]+'"'+(x[2]?' class="'+x[2]+'"':'')+(/^https?:/.test(x[0])?' target="_blank" rel="noopener"':'')+'>'+x[1]+'</a>'}).join("")
+      +L.filter(function(x){var b=document.body.classList,rr="";try{rr=localStorage.getItem("ds_role")||""}catch(e){}if(rr&&/#(me|pro)$/.test(x[0]))return false;var pm=b.contains("pro-mode"),cm=b.contains("cl-mode");if(pm&&/#(new|masters|me|reg)$|\/#faq$/.test(x[0]))return false;if(cm&&/#(tasks|pro|pro\/help)$/.test(x[0]))return false;if(rr==="master"&&/#reg$/.test(x[0]))return false;return !(/#tasks$/.test(x[0])&&(b.contains("cl-mode")||!b.contains("is-master")))&&!(b.contains("pro-mode")&&/#(new|masters)$/.test(x[0]))}).map(function(x){return '<a href="'+x[0]+'"'+(x[2]?' class="'+x[2]+'"':'')+(/^https?:/.test(x[0])?' target="_blank" rel="noopener"':'')+'>'+x[1]+'</a>'}).join("")
       +(adm&&!adm.hidden?'<a href="/app.html#admin">Админка</a>':'')
       +(app&&out&&!out.hidden?'<button type="button" class="mh-out">Выйти</button>':'');
     mn.querySelector(".mh-x").onclick=close;
@@ -58,7 +58,7 @@
     var e=function(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
     var av=m.p?'<img src="'+e(m.p)+'" alt="" style="width:72px;height:72px;border-radius:12px;object-fit:cover;display:block">':'<span style="width:72px;height:72px;border-radius:12px;background:#EAF6E5;color:#3E9726;display:flex;align-items:center;justify-content:center;font:800 28px Nunito,sans-serif">'+e((m.n||"Я").trim().charAt(0).toUpperCase())+'</span>';
     return '<div style="padding:8px 16px 14px;border-bottom:1px solid #EEF0F3;margin-bottom:6px">'+av+'<div style="font:800 18px/1.3 Nunito,sans-serif;margin-top:10px;color:#1F2430">'+e(m.n||"Мой профиль")+'</div></div>'
-      +'<a href="/app.html#me" class="mh-g">Мои заказы</a>'+(r==="master"?'<a href="/app.html#pro">Кабинет исполнителя</a>':'')+'<a href="/app.html#settings">Настройки</a>';
+      +(function(){var bc=document.body.classList;if(bc.contains("pro-mode"))return '<a href="/app.html#pro" class="mh-g">Кабинет исполнителя</a>';if(bc.contains("cl-mode"))return '<a href="/app.html#me" class="mh-g">Мои заказы</a>';return '<a href="/app.html#me" class="mh-g">Мои заказы</a>'+(r==="master"?'<a href="/app.html#pro">Кабинет исполнителя</a>':'')})()+'<a href="/app.html#settings">Настройки</a>';
   }
   function open(){fill();ov.classList.add("on");requestAnimationFrame(function(){mn.classList.add("on")});document.body.classList.add("mh-lock");btn.setAttribute("aria-expanded","true")}
   function close(){mn.classList.remove("on");ov.classList.remove("on");document.body.classList.remove("mh-lock");btn.setAttribute("aria-expanded","false")}
