@@ -89,6 +89,7 @@ def page(m):
     if len(title) > 70:
         title = "%s — %s | desilvo" % (m.get("name") or "Исполнитель", city_txt)
     about = (m.get("about") or "").strip()
+    kw = ", ".join(x for x in [m.get("name"), "мастер " + svc_txt, svc_txt + " " + city_txt, "частный мастер " + city_txt, "вызвать мастера " + city_txt, "исполнитель", "отзывы", "desilvo"] if x)
     desc = ("%s: %s в %s. %s" % (m.get("name") or "Исполнитель", svc_txt, city_txt, re.sub(r"\s+", " ", about)))[:157].rstrip()
     if len(desc) == 157:
         desc += "…"
@@ -113,13 +114,14 @@ def page(m):
     ld["mainEntity"] = {k: v for k, v in ld["mainEntity"].items() if v}
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "desilvo", "item": SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": "Исполнителя", "item": SITE + "/mastera"},
+        {"@type": "ListItem", "position": 2, "name": "Мастера и исполнители", "item": SITE + "/mastera"},
         {"@type": "ListItem", "position": 3, "name": m.get("name") or "Исполнитель", "item": url}]}
     about_html = "<br>".join(E(l) for l in about.splitlines()) if about else ""
     photo = '<img src="%s" alt="%s" width="160" height="160" style="border-radius:12px;object-fit:cover">' % (E(m["photo_url"]), E(m.get("name"))) if m.get("photo_url") else ""
     return f"""<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
+<meta name="keywords" content="{E(kw)}">
 <link rel="canonical" href="{url}"><meta name="robots" content="{robots}">
 <meta property="og:type" content="profile"><meta property="og:site_name" content="desilvo"><meta property="og:locale" content="ru_BY">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
@@ -149,8 +151,9 @@ def index_page(ms):
         (", " + E(", ".join(lst(m.get("cities"))))) if lst(m.get("cities")) else "") for m in ms)
     return f"""<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Исполнители в Беларуси — анкеты исполнителей | desilvo</title>
-<meta name="description" content="Анкеты исполнителей desilvo по всей Беларуси: услуги, города, цены и рейтинги. Выберите исполнителя или создайте задание бесплатно.">
+<title>Мастера и исполнители в Беларуси — анкеты, отзывы, цены | desilvo</title>
+<meta name="description" content="Анкеты мастеров и исполнителей desilvo по всей Беларуси: услуги, города, цены и рейтинги. Выберите мастера или создайте задание бесплатно.">
+<meta name="keywords" content="мастера Беларусь, частные мастера, анкеты мастеров, исполнители, мастер на дом, отзывы о мастерах, desilvo">
 <link rel="canonical" href="{SITE}/mastera"><meta name="robots" content="index,follow">
 <link rel="stylesheet" href="/uslugi/s.css"></head><body>
 <header><div class="w"><a class="logo" href="/">desilvo</a></div></header>
