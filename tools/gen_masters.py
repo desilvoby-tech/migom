@@ -141,7 +141,7 @@ def page(m):
 <p><a class="btn" href="/app.html#m-{E(m["id"])}">Открыть анкету и связаться</a></p>
 <p class="muted">Создайте задание бесплатно — исполнители откликнутся с ценами: <a href="/app.html#new">разместить задание</a>.</p>
 {('<p class="muted" style="font-size:12px;opacity:.7;margin-top:40px">' + E(m.get("ext_note")) + '</p>') if m.get("ext_note") else ""}
-</main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=11" defer></script></body></html>
+</main><script src="/bbar.js?v=6" defer></script><script src="/mhead.js?v=11" defer></script></body></html>
 """
 
 
@@ -158,7 +158,7 @@ def index_page(ms):
 <link rel="stylesheet" href="/uslugi/s.css"></head><body>
 <header><div class="w"><a class="logo" href="/">desilvo</a></div></header>
 <main class="w"><h1>Исполнители desilvo</h1><p>Проверенные анкеты исполнителей. Чтобы получить предложения с ценами, <a href="/app.html#new">создайте задание</a>.</p>
-<ul>{rows}</ul></main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=11" defer></script></body></html>
+<ul>{rows}</ul></main><script src="/bbar.js?v=6" defer></script><script src="/mhead.js?v=11" defer></script></body></html>
 """
 
 

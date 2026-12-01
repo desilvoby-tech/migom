@@ -10,7 +10,7 @@
    +'#bbar a{flex:1 1 0;display:flex;align-items:center;justify-content:center;height:44px;border-radius:4px;font:700 15px/1 "Nunito",system-ui,sans-serif;text-decoration:none;white-space:nowrap;padding:0 8px;box-shadow:0 1px 3px rgba(0,0,0,.12)}'
    +'#bbar .b1{background:#4BAE2F;color:#fff}#bbar .b1:active{background:#3E9726}'
    +'#bbar .b2{background:#EBECEE;color:#4A505C}#bbar .b2:active{background:#DCDEE2}'
-   +'body.bb{padding-bottom:62px}'
+   +'#bbar.one{justify-content:center}#bbar.one a.b1{flex:0 0 calc(50% - 9px)}'+'body.bb{padding-bottom:62px}'
    +'.pf-sticky{display:none!important}'
    +'body.bb header a.btn[href$="#new"],body.bb .hero .become{display:none!important}'
    +'}';
@@ -25,7 +25,10 @@
     /* 01.12: вошёл исполнитель — нижние кнопки не нужны; вошёл клиент — только «Разместить заказ» */
     var role="";try{role=localStorage.getItem("ds_role")||""}catch(e){}
     var b2=bar.querySelector(".b2");b2.hidden=!!role;b2.style.display=role?"none":"";
-    var hide=role==="master"||app&&(h===""||/^#(me|pro|admin|reg|new)/.test(h));
+    /* 01.12 (поздно): клиент — одна кнопка «Разместить заказ» по центру, тоже прячется при прокрутке; на вкладке «Я исполнитель» — нет */
+    var pro=document.body.classList.contains("pro-mode")||app&&/^#(pro|admin|reg)/.test(h);
+    var hide=role==="master"&&!document.body.classList.contains("cl-mode")||pro||app&&/^#(new|login)/.test(h)||app&&h===""&&!role;
+    bar.classList.toggle("one",!!role);
     bar.hidden=hide;document.body.classList.toggle("bb",!hide);
     if(app&&/^#m-/.test(h)){
       var s=document.querySelector(".pf-sticky");
@@ -34,7 +37,7 @@
     bar.classList.remove("off");
   }
   addEventListener("hashchange",function(){setTimeout(sync,50)});
-  addEventListener("dsrole",sync);addEventListener("storage",function(e){if(e.key==="ds_role")sync()});
+  addEventListener("dsrole",sync);new MutationObserver(function(){sync()}).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("storage",function(e){if(e.key==="ds_role")sync()});
   if(app){var v=document.getElementById("view");if(v)new MutationObserver(function(){if(/^#m-/.test(location.hash))sync()}).observe(v,{childList:true});}
   sync();
   var last=scrollY,tick=false;
