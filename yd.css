@@ -231,3 +231,12 @@ header .nav .btn{display:inline-flex;align-items:center;justify-content:center;h
 .fcnt b{color:var(--fg,#13213b)}
 #mt .tabs{margin-bottom:6px!important}
 #mt .card.task{margin-top:8px!important}
+/* шапка кабинета на телефоне — как на главной, ☰ не вылезает за край (01.12.2026) */
+@media(max-width:760px){
+  header .mh-row{padding:10px 16px!important;gap:6px!important;max-width:100%!important;overflow:hidden}
+  header .mh-row .logo{font-size:1.3rem!important;gap:9px!important;flex:0 1 auto;min-width:0;white-space:nowrap}
+  header .mh-row .logo img{width:32px!important;height:32px!important}
+  header .mh{gap:0!important;flex:none}
+  header .mh a,header .mh button{width:44px!important;height:44px!important}
+  header .mh a.mh-bal{font-size:.95rem!important;padding:0 2px!important}
+}
