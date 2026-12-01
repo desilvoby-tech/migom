@@ -214,3 +214,7 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
   #feed .task{border-radius:12px!important}
   .ml{border-radius:12px!important;border-left:1px solid var(--line,#DDE2EB)!important;border-right:1px solid var(--line,#DDE2EB)!important}
 }
+/* поиск на главной: без кнопки «Найти», значок лупы в поле, шрифт меньше (01.12.2026) */
+.hero .search .btn,.hero .search button[type=submit]{display:none!important}
+.hero .search input#heroQuery{padding-left:44px!important;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A909C' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 12px center/22px no-repeat!important;font-size:1rem!important}
+@media(max-width:760px){.hero .search input#heroQuery{height:48px!important}}

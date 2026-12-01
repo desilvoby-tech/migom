@@ -67,4 +67,8 @@
     if(!MQ.matches)return;var sm=e.target.closest(".cat summary");if(!sm)return;e.preventDefault();
     var all=[].slice.call(box.querySelectorAll(".cat"));var i=all.indexOf(sm.parentElement);if(i>=0&&D[i])open(i);
   },true);
+  /* 01.12: поле поиска на главной при наборе поднимается вверх, чтобы варианты не прятались под клавиатурой */
+  var hq=document.getElementById("heroQuery");
+  if(hq){var lift=function(){if(innerWidth>760)return;setTimeout(function(){var hd=document.querySelector("header"),hh=hd?hd.getBoundingClientRect().bottom:0;var r=hq.getBoundingClientRect();var y=scrollY+r.top-Math.max(hh,0)-12;if(Math.abs(r.top-hh-12)>8)scrollTo({top:y,behavior:"smooth"});},250)};
+    hq.addEventListener("focus",lift);hq.addEventListener("input",function(){var r=hq.getBoundingClientRect();if(r.top>innerHeight*0.35)lift()});hq.enterKeyHint="search";}
 })();
