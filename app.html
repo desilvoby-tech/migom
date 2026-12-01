@@ -566,7 +566,7 @@ async function openChat(rid,mid,title){
   const mi=((await sb.from("masters").select("name,photo_url").eq("id",mid).maybeSingle()).data)||{};
   let cn="";if(uid()!==mid)cn=(profile&&profile.name)||"Вы";else{const rq=(await sb.from("requests").select("contact_name").eq("id",rid).maybeSingle()).data;cn=(rq&&rq.contact_name)||"Клиент";}
   const who=id=>id===mid?{n:mi.name||title||"Мастер",p:mi.photo_url||"",r:"исполнитель"}:{n:cn,p:"",r:"заказчик"};
-  const ava=w=>w.p?'<img class="cav" src="'+esc(w.p)+'" alt="">':'<span class="cav">'+esc((w.n||"?").trim().charAt(0).toUpperCase())+'</span>';
+  const ava=w=>w.p?'<img class="cav" src="'+esc(w.p)+'" alt="" data-l="'+esc((w.n||"?").trim().charAt(0).toUpperCase())+'" onerror="const s=document.createElement(\'span\');s.className=\'cav\';s.textContent=this.dataset.l;this.replaceWith(s)">':'<span class="cav">'+esc((w.n||"?").trim().charAt(0).toUpperCase())+'</span>';
   const draw=list=>{box.innerHTML=list.length?list.map(m=>{const w=who(m.sender_id),me=m.sender_id===uid();return '<div class="crow'+(me?' me':'')+'">'+ava(w)+'<div class="ccol"><div class="cnm">'+esc(me?"Вы":w.n)+' <i>· '+w.r+'</i></div><div class="bub'+(me?' me':'')+'">'+esc(m.body)+'<span>'+dt(m.created_at)+'</span></div></div></div>';}).join(""):'<div class="empty">Сообщений пока нет. Напишите первым.</div>';box.scrollTop=box.scrollHeight;};
   const list=((await sb.from("messages").select("*").eq("request_id",rid).eq("master_id",mid).order("created_at")).data)||[];draw(list);
   chatSub=sb.channel("chat-"+rid+"-"+mid).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"request_id=eq."+rid},p=>{const m=p.new;if(m.master_id!==mid||list.some(x=>x.id===m.id))return;list.push(m);draw(list);}).subscribe();
