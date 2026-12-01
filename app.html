@@ -318,7 +318,7 @@ async function load(){
 function route(){
   const h=decodeURIComponent((location.hash||"#me").slice(1)), h0=h.split(/[-\/]/)[0];
   document.querySelectorAll(".nav a.l").forEach(a=>a.classList.toggle("on",a.dataset.v===h0));
-  document.title=({me:"Кабинет клиента",pro:"Кабинет исполнителя",masters:"Исполнители",tasks:"Найти задания",reg:"Регистрация исполнителя",new:"Создать задание",admin:"Админка",m:"Анкета исполнителя"}[h0]||"Кабинет")+" — desilvo";
+  document.title=({me:"Кабинет клиента",pro:"Кабинет исполнителя",masters:"Исполнители",tasks:"Найти задания",reg:"Регистрация исполнителя",settings:"Настройки",new:"Создать задание",admin:"Админка",m:"Анкета исполнителя"}[h0]||"Кабинет")+" — desilvo";
   if(h.startsWith("masters/")){const p=h.split("/");fSvc=p[1]||"";fCity=p[2]||"";return vMasters();}
   if(h.startsWith("m-")) return vMaster(h.slice(2));
   if(h.startsWith("new-")) document.title=h.slice(4)+": создать задание — desilvo";
@@ -327,6 +327,7 @@ function route(){
   if(h==="reg"){if(!session){try{sessionStorage.setItem("role","m")}catch(e){}return vLogin();}return vReg();}
   if(h==="new"||h.startsWith("new-")) return vNew(h.startsWith("new-")?decodeURIComponent(h.slice(4)):"");
   if(h==="admin") return vAdmin();
+  if(h==="settings"){if(!session)return vLogin();return vSettings();}
   if(h==="pro"||h.startsWith("pro/")){
     if(!session){try{sessionStorage.setItem("role","m")}catch(e){}return vLogin();}
     if(!master){location.hash="#reg";return;}
@@ -370,15 +371,19 @@ function bindPf(){
   f.onsubmit=async e=>{e.preventDefault();const pr=$("#pphone").value.trim();if(pr&&window.dsPhone&&!dsPhone.check($("#pphone"),true))return;const row={name:$("#pname").value.trim()||null,phone:pr||null,city:$("#pcity").value||null};let {data,error}=await sb.from("profiles").update(row).eq("id",uid()).select("id");if(!error&&(!data||!data.length))({data,error}=await sb.from("profiles").insert({id:uid(),...row}).select("id"));if(error)return fail(error);if(!data||!data.length)return fail({message:"Данные не сохранились. Обновите страницу и попробуйте ещё раз."});await load();$("#pok").textContent="✓ Сохранено";};
   $("#tgoff")&&($("#tgoff").onclick=async()=>{await sb.from("profiles").update({tg_chat_id:null}).eq("id",uid());await load();vMe();});
 }
+function vSettings(){
+  const p=profile||{};
+  V.innerHTML='<div class="top"><h1>Настройки</h1><a class="btn s sm" href="#me">← Мои заказы</a></div><div class="muted small" style="margin:-4px 0 8px">'+esc(session.user.email||"")+'</div>'+pfFormHtml(p)+(master?'<div class="card"><div class="top"><div><h2>Анкета исполнителя</h2><p class="small muted" style="margin:4px 0 0">Услуги, цены, фото работ, документы.</p></div><a class="btn s" href="#pro">Открыть</a></div></div>':'');
+  bindPf();autoCheck(p);
+}
 async function vMe(){
   {let r="";try{r=sessionStorage.getItem("role")||"";sessionStorage.removeItem("role")}catch(e){}if(r==="m"){location.hash=master?"#pro":"#reg";return;}}
   const p=profile||{}, mst=meTab==="mst"&&master;
   const sw=master?'<div class="cab-sw" role="tablist" aria-label="Кабинет"><a href="#pro" class="'+(mst?"on":"")+'">Я исполнитель</a><a href="#me" class="'+(mst?"":"on")+'">Я заказчик</a></div>':'';
-  V.innerHTML=sw+(mst?'':'<div class="top"><h1>Кабинет клиента</h1><span class="muted small">'+esc(session.user.email||"")+'</span></div>'+pfFormHtml(p))
+  /* 01.12: в кабинете клиента — только задания и их статус; имя, телефон, город и вход — в «Настройках» (#settings) */
+  V.innerHTML=sw+(mst?'':'<div class="top"><h1>Мои заказы</h1><a class="btn s sm" href="#settings">⚙ Настройки</a></div>')
   +'<div id="tab"></div>'+(master||mst?'':'<div class="card"><div class="top"><div><h2>Вы мастер?</h2><p class="small muted" style="margin:4px 0 0">Получайте заказы по своим услугам — откройте кабинет исполнителя.</p></div><a class="btn s" href="#reg">Стать исполнителем</a></div></div>');
-  bindPf();
   mst?tMaster():tReq();
-  autoCheck(p);
   if(!mst&&(!p.phone||!p.name||!p.city))sb.from("requests").select("contact_name,contact_phone,city").eq("client_id",uid()).order("created_at",{ascending:false}).limit(1).then(async({data})=>{const r=(data||[])[0];if(!r)return;const up={};if(!p.phone&&r.contact_phone)up.phone=window.dsPhone&&dsPhone.normalize(r.contact_phone)||r.contact_phone;if(!p.name&&r.contact_name)up.name=r.contact_name;if(!p.city&&r.city)up.city=r.city;if(!Object.keys(up).length)return;const {error}=await sb.from("profiles").update(up).eq("id",uid());if(error)return;await load();if(/^#(me)?$/.test(location.hash||"#me")){if(up.phone&&$("#pphone"))$("#pphone").value=up.phone;if(up.name&&$("#pname"))$("#pname").value=up.name;if(up.city&&$("#pcity")){$("#pcity").value=up.city;$("#pcity").dispatchEvent(new Event("change",{bubbles:true}));}}});
 }
 let acT=null;function autoCheck(p){/* 30.11: способы входа и Telegram проверяются сами, без кнопки «Я подключил» */

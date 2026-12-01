@@ -53,7 +53,7 @@
     var e=function(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
     var av=m.p?'<img src="'+e(m.p)+'" alt="" style="width:72px;height:72px;border-radius:12px;object-fit:cover;display:block">':'<span style="width:72px;height:72px;border-radius:12px;background:#EAF6E5;color:#3E9726;display:flex;align-items:center;justify-content:center;font:800 28px Nunito,sans-serif">'+e((m.n||"Я").trim().charAt(0).toUpperCase())+'</span>';
     return '<div style="padding:8px 16px 14px;border-bottom:1px solid #EEF0F3;margin-bottom:6px">'+av+'<div style="font:800 18px/1.3 Nunito,sans-serif;margin-top:10px;color:#1F2430">'+e(m.n||"Мой профиль")+'</div></div>'
-      +'<a href="/app.html#me" class="mh-g">Мои заказы</a>'+(r==="master"?'<a href="/app.html#pro">Кабинет исполнителя</a>':'');
+      +'<a href="/app.html#me" class="mh-g">Мои заказы</a>'+(r==="master"?'<a href="/app.html#pro">Кабинет исполнителя</a>':'')+'<a href="/app.html#settings">Настройки</a>';
   }
   function open(){fill();ov.classList.add("on");requestAnimationFrame(function(){mn.classList.add("on")});document.body.classList.add("mh-lock");btn.setAttribute("aria-expanded","true")}
   function close(){mn.classList.remove("on");ov.classList.remove("on");document.body.classList.remove("mh-lock");btn.setAttribute("aria-expanded","false")}
