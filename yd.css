@@ -239,3 +239,15 @@ header .nav .btn{display:inline-flex;align-items:center;justify-content:center;h
   header .mh a,header .mh button{width:44px!important;height:44px!important}
   header .mh a.mh-bal{font-size:.95rem!important;padding:0 2px!important}
 }
+/* меню ☰ компактнее: прежний шрифт, всё видно без прокрутки (01.12.2026) */
+@media(max-width:760px){
+  .mh-menu{width:min(340px,86vw)!important}
+  .mh-menu .mh-top{padding:8px 12px 2px!important}
+  .mh-menu .mh-x{font-size:32px!important;width:40px!important;height:40px!important}
+  .mh-menu>div:not(.mh-top){padding:4px 20px 10px!important;display:flex!important;align-items:center;gap:12px}
+  .mh-menu>div:not(.mh-top) img,.mh-menu>div:not(.mh-top)>span{width:44px!important;height:44px!important;font-size:18px!important;flex:none}
+  .mh-menu>div:not(.mh-top)>div{margin-top:0!important;font-size:16px!important}
+  .mh-menu a,.mh-menu .mh-out{min-height:42px!important;padding:0 20px!important;font:500 1rem "Fira Sans",system-ui,sans-serif!important}
+  .mh-menu a.mh-g{font-weight:700!important}
+  .mh-menu .mh-ph,.mh-menu a[target]{font-size:.9rem!important;min-height:36px!important}
+}
