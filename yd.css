@@ -194,3 +194,7 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
 .tabs.flat button,.tabs.jtabs button{background:#EEF0F3!important;border:0!important;border-bottom:0!important;border-radius:4px!important;padding:8px 14px!important;color:#2C313A!important;font-weight:500!important;font-size:.98rem!important;cursor:pointer}
 .tabs.flat button.on,.tabs.jtabs button.on{background:#DDE5F2!important;color:#1F5FBF!important;font-weight:500!important}
 .tabs.flat button:hover:not(.on),.tabs.jtabs button:hover:not(.on){background:#E3E6EB!important}
+/* «Что заказывают прямо сейчас»: картинка категории, статус прижат к низу карточки (01.12.2026) */
+#feed .task{display:flex!important;flex-direction:column;gap:6px;position:relative}
+#feed .task .task-ic{width:56px;height:56px;object-fit:contain;flex:none;margin-bottom:2px}
+#feed .task .task-st{margin-top:auto;padding-top:8px}
