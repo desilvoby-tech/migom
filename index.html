@@ -308,7 +308,13 @@ function attachSuggest(inp,getItems,onPick){
   const box=document.createElement("div");box.className="sugg";box.hidden=true;box.setAttribute("role","listbox");host.appendChild(box);
   inp.setAttribute("autocomplete","off");inp.setAttribute("aria-autocomplete","list");
   let items=[],act=-1,tok=0,tm;
-  const paint=()=>{box.innerHTML=items.map((it,i)=>'<div class="sg'+(i===act?' on':'')+'" role="option" data-i="'+i+'">'+it.html+'</div>').join("");box.hidden=!items.length};
+  /* 01.12.2026: список сразу под полем (а не под подсказкой), на телефоне поле поднимается вверх, список — до клавиатуры */
+  const place=()=>{box.style.top=(inp.offsetTop+inp.offsetHeight+4)+"px"};
+  const fit=()=>{const vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight,b=inp.getBoundingClientRect().bottom;box.style.maxHeight=Math.max(150,Math.min(420,vh-b-12))+"px"};
+  let lt=0;const lift=()=>{if(innerWidth>760)return;clearTimeout(lt);lt=setTimeout(()=>{const hd=document.querySelector("header"),hh=hd&&/sticky|fixed/.test(getComputedStyle(hd).position)?hd.getBoundingClientRect().bottom:0;const r=inp.getBoundingClientRect();if(Math.abs(r.top-hh-12)>8)scrollTo({top:scrollY+r.top-hh-12,behavior:"smooth"});setTimeout(fit,350)},250)};
+  inp.addEventListener("focus",lift);inp.addEventListener("input",()=>{if(inp.getBoundingClientRect().top>innerHeight*0.3)lift()});
+  if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(!box.hidden)fit()});
+  const paint=()=>{box.innerHTML=items.map((it,i)=>'<div class="sg'+(i===act?' on':'')+'" role="option" data-i="'+i+'">'+it.html+'</div>').join("");box.hidden=!items.length;if(items.length){place();fit()}};
   const close=()=>{items=[];act=-1;paint()};
   const hl=(t,q)=>{const s=String(t),i=s.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(s):esc(s.slice(0,i))+"<b>"+esc(s.slice(i,i+q.length))+"</b>"+esc(s.slice(i+q.length))};
   const run=()=>{clearTimeout(tm);const q=inp.value.trim();if(!q){close();return}tm=setTimeout(async()=>{const my=++tok;let r=[];try{r=await getItems(q,hl)}catch(e){}if(my!==tok||document.activeElement!==inp)return;items=r.slice(0,10);act=-1;paint()},120)};
