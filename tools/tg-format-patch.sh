@@ -8,7 +8,7 @@ set -e
 F=/opt/sb-desilvo/volumes/functions/tg/index.ts
 B=$F.bak_$(date +%Y%m%d_%H%M%S)
 cp "$F" "$B"
-docker exec desilvo-db psql -U postgres -d postgres -q -c "create table if not exists public.tg_sent(id bigserial primary key, request_id bigint not null, chat_id bigint not null, message_id bigint not null, master_id uuid, closed boolean not null default false, created_at timestamptz default now()); create index if not exists tg_sent_req on public.tg_sent(request_id); alter table public.tg_sent enable row level security; create table if not exists public.tg_remind(id bigserial primary key, request_id bigint not null, chat_id bigint not null, due_at timestamptz not null, done boolean not null default false); alter table public.tg_remind enable row level security;"
+docker exec desilvo-db psql -U postgres -d postgres -q -c "create table if not exists public.tg_sent(id bigserial primary key, request_id bigint not null, chat_id bigint not null, message_id bigint not null, master_id uuid, closed boolean not null default false, created_at timestamptz default now()); create index if not exists tg_sent_req on public.tg_sent(request_id); alter table public.tg_sent enable row level security; create table if not exists public.tg_remind(id bigserial primary key, request_id bigint not null, chat_id bigint not null, due_at timestamptz not null, done boolean not null default false); alter table public.tg_remind enable row level security; notify pgrst, 'reload schema';"
 echo "таблицы готовы"
 BASE=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://api.desilvo.by/functions/v1/tg)
 echo "до изменений функция отвечает: $BASE"
