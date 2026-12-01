@@ -200,3 +200,9 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
 #feed .task .task-st{margin-top:auto;padding-top:8px}
 /* пометка о переносе анкеты — мелко и незаметно внизу профиля (01.12.2026) */
 .ext-note{font-size:.72rem!important;color:#A3A8B2!important;margin:28px 0 8px!important;line-height:1.4;word-break:break-word}
+/* главная на телефоне: подзаголовок меньше; нижние кнопки на белой подложке (01.12.2026) */
+@media(max-width:760px){
+  .hero .sub{font-size:1rem!important;line-height:1.45!important;max-width:36ch;margin-left:auto;margin-right:auto}
+  .hero h1{font-size:1.6rem!important}
+  #bbar{background:#fff!important;box-shadow:0 -2px 12px rgba(20,27,45,.10)}
+}
