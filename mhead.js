@@ -16,6 +16,7 @@
    +'.mh a,.mh button{display:grid;place-items:center;width:48px;height:48px;border:0;background:none;color:#141B2D;cursor:pointer;border-radius:10px;padding:0;text-decoration:none}'
    +'.mh a:active,.mh button:active{background:#EEF1F5}'
    +'.mh .mh-b svg{width:34px;height:34px}'
+   +'.mh a.mh-bal{width:auto!important;padding:0 4px!important;font:700 1rem "Nunito",system-ui,sans-serif;white-space:nowrap}.mh a.mh-bal[hidden]{display:none!important}'
    +'.mh-ov{position:fixed;inset:0;background:rgba(10,15,30,.45);z-index:60}.mh-ov.on{display:block}'
    +'.mh-menu{position:fixed;top:0;right:0;bottom:0;width:min(320px,86vw);background:#fff;z-index:61;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column}'
    +'.mh-menu.on{transform:none}'
@@ -31,6 +32,10 @@
   box.innerHTML='<a class="mh-p" href="/app.html#me" aria-label="Вход и кабинет">'+ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')+'</a>'
    +'<button type="button" class="mh-b" aria-label="Меню" aria-expanded="false">'+ic('<path d="M4 6h16M4 12h16M4 18h16"/>')+'</button>';
   row.appendChild(box);
+  /* 01.12: у исполнителя рядом со значком профиля — баланс, как на oni.by; нажатие открывает «Баланс» */
+  var bl=document.createElement("a");bl.className="mh-bal";bl.href="/app.html#pro/pay";bl.hidden=true;box.insertBefore(bl,box.firstChild);
+  function bal(){var r="",v=null;try{r=localStorage.getItem("ds_role")||"";v=localStorage.getItem("ds_bal")}catch(e){}if(r==="master"&&v!==null&&v!==""){var n=+v;bl.textContent="("+n.toFixed(2)+")";bl.style.color=n<0?"#C23B2E":"#3E9726";bl.hidden=false}else bl.hidden=true}
+  bal();addEventListener("dsrole",bal);addEventListener("storage",function(e){if(e.key==="ds_bal"||e.key==="ds_role")bal()});
   var L=[["/app.html#new","Создать задание","mh-g"],["/app.html#tasks","Найти задания"],["/app.html#masters","Исполнители"],["/uslugi/","Все услуги"],["/ceny","Цены на услуги"],["/app.html#me","Кабинет клиента"],["/app.html#pro","Кабинет исполнителя"],["/app.html#reg","Стать исполнителем"],["/#how","Как это работает"],["/#faq","Поддержка для клиентов"],["/app.html#pro/help","Поддержка для исполнителей"],["/bezopasnost","Безопасность"],["tel:+375256160136","+375 (25) 616-01-36","mh-ph"],["https://t.me/desilvo_bot","Telegram @desilvo_bot","mh-ph"]];
   var ov=document.createElement("div");ov.className="mh-ov";
   var mn=document.createElement("nav");mn.className="mh-menu";mn.setAttribute("aria-label","Меню");

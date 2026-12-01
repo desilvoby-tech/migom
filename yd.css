@@ -76,3 +76,20 @@
   .chat #cf input{flex:1;height:50px!important}
   .chat #cf .btn{width:auto!important;min-height:50px;padding:0 16px!important}
 }
+
+/* заказ «в работе», баланс, расписание уведомлений (01.12.2026) */
+.callrow{display:flex;align-items:stretch;border:1px solid #C9CDD3;border-radius:6px;overflow:hidden;text-decoration:none;color:#2C313A;max-width:460px}
+.callrow span{flex:1;display:flex;align-items:center;justify-content:center;height:52px;font:600 1.15rem "Nunito",system-ui,sans-serif}
+.callrow i{width:64px;display:grid;place-items:center;background:#5DC08C;color:#fff;font-style:normal;font-size:1.3rem}
+.jobact{display:grid!important;gap:10px;max-width:460px}
+.jobact .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jobact .two .btn{width:100%;border-radius:6px!important}
+details.jh{border-top:1px solid #EEF0F3;padding-top:10px}
+details.jh summary{font:800 1.05rem "Nunito",system-ui,sans-serif;cursor:pointer}
+details.jh ol{list-style:none;margin:12px 0 0;padding:0 0 0 22px;border-left:2px solid #E3E6F5}
+details.jh li{position:relative;margin:0 0 14px;line-height:1.45}
+details.jh li:before{content:"";position:absolute;left:-30px;top:3px;width:10px;height:10px;border:3px solid #5B6FE0;border-radius:50%;background:#fff}
+table.mv th{text-align:left;color:#5B6FE0;font-weight:700;padding:10px 8px;border-bottom:1px solid #E6E8EC}
+table.mv td{padding:12px 8px;border-bottom:1px solid #EEF0F3;vertical-align:top}
+.sday{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid #F0F2F5}
+.sft{display:flex;gap:8px;align-items:center}.sft select{max-width:130px}

@@ -309,10 +309,11 @@ async function load(){
     if(!profile){const r=await sb.from("profiles").insert({id:uid()}).select("*").maybeSingle();if(!r.error&&r.data)profile=r.data;else console.warn("profile create",r.error);}
     master=(await sb.from("masters").select(MCOLS).eq("id",uid()).maybeSingle()).data;
     await dsClaim();
+    if(master)mBalance().catch(()=>{});
   }
   $("#logout").hidden=!session; $("#navAdmin").hidden=!(profile&&profile.role==="admin");
   document.body.classList.toggle("is-master",!!master);
-  try{if(session){localStorage.setItem("ds_role",master?"master":"client");localStorage.setItem("ds_me",JSON.stringify({n:(master&&master.name)||(profile&&profile.name)||"",p:(master&&master.photo_url)||""}));}else{localStorage.removeItem("ds_role");localStorage.removeItem("ds_me");}}catch(e){}
+  try{if(session){localStorage.setItem("ds_role",master?"master":"client");if(!master)localStorage.removeItem("ds_bal");localStorage.setItem("ds_me",JSON.stringify({n:(master&&master.name)||(profile&&profile.name)||"",p:(master&&master.photo_url)||""}));}else{localStorage.removeItem("ds_role");localStorage.removeItem("ds_me");localStorage.removeItem("ds_bal");}}catch(e){}
   dispatchEvent(new Event("dsrole"));
 }
 function route(){
@@ -440,15 +441,24 @@ async function tStat(){
     +'<div class="card st"><h2>Рейтинг по отзывам клиентов</h2><div class="st-big"><div><b class="r">'+(master.reviews_count>0?(+master.rating).toFixed(1):'—')+' ★</b><span>Средняя оценка</span></div><div><b>'+(master.reviews_count||0)+'</b><span>Отзывов</span></div></div></div>';
   T.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{statDays=+b.dataset.sd;tStat();});
 }
+/* 01.12: «Баланс» как на oni.by — сумма, пополнение, движение средств (пополнения + / комиссии −) */
+async function mBalance(){
+  const [rq,bo]=await Promise.all([sb.from("requests").select("id,service,price_final,commission,status,created_at").eq("master_id",uid()).eq("status","done"),sb.from("balance_ops").select("*").eq("master_id",uid())]);
+  const ops=[];(rq.data||[]).forEach(r=>{if(+r.commission>0)ops.push({t:r.created_at,n:"Заявка №"+r.id,d:"Комиссия · "+r.service,a:-(+r.commission)})});
+  (bo.data||[]).forEach(b=>ops.push({t:b.created_at,n:b.ref||("Платёж №"+b.id),d:b.kind==="topup"?"Пополнение"+(b.method==="erip"?" через ЕРИП":b.method==="card"?" картой":""):"Корректировка",a:+b.amount}));
+  ops.sort((a,b)=>new Date(b.t)-new Date(a.t));const bal=Math.round(ops.reduce((x,o)=>x+o.a,0)*100)/100;
+  try{localStorage.setItem("ds_bal",String(bal));dispatchEvent(new Event("dsrole"))}catch(e){}
+  return {bal,ops,noTable:!!bo.error};
+}
+const accNo=()=>String(parseInt(uid().replace(/-/g,"").slice(0,8),16)%100000000).padStart(8,"0");
 async function tPay(){
   const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
-  const {data,error}=await sb.from("requests").select("id,service,city,price_final,commission,commission_paid,status,created_at").eq("master_id",uid()).eq("status","done").order("created_at",{ascending:false});
-  if(error)return fail(error);
-  const unpaid=data.filter(r=>!r.commission_paid&&+r.commission>0),paid=data.filter(r=>r.commission_paid);
-  const sum=a=>a.reduce((s,r)=>s+(+r.commission||0),0).toFixed(2)+' ƃ';
-  const row=r=>'<div class="card inv"><div class="inv-l"><h3>'+esc(r.service)+'</h3><div><b>Заявка № '+r.id+'</b></div><div class="small">Выставлена комиссия: '+dt(r.created_at)+(r.city?' · '+esc(r.city):'')+'</div><div>Сумма заказа: <b>'+(+r.price_final||0).toFixed(2)+' ƃ</b></div></div><div class="inv-r"><span class="chip '+(r.commission_paid?'g':'w')+'">'+(r.commission_paid?'Оплачено':'К оплате')+'</span><b>'+(+r.commission||0).toFixed(2)+' ƃ</b></div></div>';
-  T.innerHTML='<div class="card"><div class="top"><div><h2>'+(unpaid.length?'К оплате: '+sum(unpaid):'Неоплаченных счетов нет')+'</h2><div class="small">Оплачено за всё время: <b>'+sum(paid)+'</b></div></div></div><p class="small muted" style="margin:0">Комиссия начисляется только с выполненных заказов. Онлайн-оплата картой скоро появится — пока оплата по реквизитам, администратор отмечает её вручную.</p></div>'
-    +(unpaid.length?'<h3 class="subh">Неоплаченные счета</h3>'+unpaid.map(row).join(""):'')+(paid.length?'<h3 class="subh">Оплаченные и закрытые счета</h3>'+paid.map(row).join(""):'');
+  const {bal,ops}=await mBalance();const f=v=>(v<0?"−":v>0?"+":"")+Math.abs(v).toFixed(2)+" ƃ";
+  T.innerHTML='<div class="card"><h2>Баланс</h2><div style="font:800 1.6rem var(--display);color:'+(bal<0?'var(--danger)':'var(--ok)')+'">'+bal.toFixed(2)+' BYN</div>'
+   +'<div class="small" style="line-height:1.6"><b>Пополнение через ЕРИП («Расчёт»)</b><br>Онлайн-оплата подключается. Сейчас пополнить можно переводом по <a href="/rekvizity" target="_blank">реквизитам ИП Купцов Д. И.</a> — в назначении платежа укажите номер вашего счёта <b style="user-select:all">'+accNo()+'</b>. Администратор зачислит платёж, он появится ниже.</div>'
+   +'<p class="small muted" style="margin:0">Комиссия списывается только с выполненных заказов.</p></div>'
+   +'<div class="card"><h2>Движение средств</h2>'+(ops.length?'<div class="tw" style="overflow:auto"><table class="mv" style="width:100%;border-collapse:collapse"><thead><tr><th>Дата и время</th><th>Номер</th><th style="text-align:right">Сумма</th></tr></thead><tbody>'
+   +ops.map(o=>'<tr><td>'+dt(o.t)+'</td><td>'+esc(o.n)+'<div class="small muted">'+esc(o.d)+'</div></td><td style="text-align:right;white-space:nowrap;font-weight:700;color:'+(o.a<0?'var(--danger)':'var(--ok)')+'">'+f(o.a)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Операций пока нет.</div>')+'</div>';
 }
 async function tReq(){
   const T=$("#tab");T.innerHTML='<div class="empty">Загрузка…</div>';
@@ -485,19 +495,29 @@ function masterForm(m){
   +'<label>О себе<textarea name="ab" placeholder="Чем занимаетесь, инструмент, гарантия">'+esc(m.about)+'</textarea></label>'
   +(master?photosBlock():'')+'<p class="small muted">Укажите телефон в блоке «Ваши данные» выше — по нему мы свяжемся для проверки.</p><div class="acts"><button class="btn sm">'+(master?"Сохранить анкету":"Отправить на проверку")+'</button><span id="mok" class="small muted"></span></div></form>';
 }
-const MMENU=[["feed","Новые"],["jobs","Мои заказы"],["offers","Мои отклики"],["msgs","Сообщения"],["form","Анкета"],["set","Настройки"],["pay","Оплата"],["revs","Отзывы"],["stat","Статистика"],["help","Поддержка"]];
+const MMENU=[["feed","Новые"],["jobs","Мои заказы"],["offers","Мои отклики"],["msgs","Сообщения"],["form","Анкета"],["set","Настройки"],["pay","Баланс"],["revs","Отзывы"],["stat","Статистика"],["help","Поддержка"]];
 let MSET=null;
 async function loadMset(){if(MSET)return MSET;const {data}=await sb.from("master_settings").select("*").eq("id",uid()).maybeSingle();MSET=data||{id:uid(),paused:false,notify_new:true,notify_chat:true,notify_reviews:true,templates:[]};return MSET;}
 async function saveMset(patch){Object.assign(MSET,patch);const {error}=await sb.from("master_settings").upsert({id:uid(),paused:MSET.paused,notify_new:MSET.notify_new,notify_chat:MSET.notify_chat,notify_reviews:MSET.notify_reviews,templates:MSET.templates,updated_at:new Date().toISOString()});if(error)fail(error);}
+/* 01.12: когда присылать уведомления — в любое время или по дням недели (как на oni.by) */
+const WD=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],HRS=[...Array(25).keys()].map(h=>String(h).padStart(2,"0")+":00");
+function schedHtml(m){const sc=m.schedule,any=!sc;const d=sc&&sc.days||{};const sel=(i,k,v)=>'<select data-sd="'+i+'|'+k+'" data-nocombo>'+HRS.map(h=>'<option'+(h===v?' selected':'')+'>'+h+'</option>').join("")+'</select>';
+  return '<div class="card" id="sched"><h2>Когда присылать уведомления</h2><label class="small" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="sany" '+(any?"checked":"")+' style="width:auto"> <b>В любое время</b></label>'
+   +'<div id="sdays"'+(any?' hidden':'')+'>'+WD.map((w,i)=>{const x=d[i]||{on:true,from:"08:00",to:"23:00"};return '<div class="sday"><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-sd="'+i+'|on" '+(x.on?"checked":"")+' style="width:auto"><b>'+w+'</b></label><div class="sft">'+sel(i,"from",x.from)+'<span>—</span>'+sel(i,"to",x.to)+'</div></div>';}).join("")+'<p class="small muted">В остальное время уведомления в Telegram не присылаются; заявки и сообщения ждут вас в кабинете.</p></div></div>';}
+function bindSched(){const a=$("#sany");if(!a)return;const read=()=>{const days={};WD.forEach((_,i)=>{days[i]={on:!!document.querySelector('[data-sd="'+i+'|on"]').checked,from:document.querySelector('[data-sd="'+i+'|from"]').value,to:document.querySelector('[data-sd="'+i+'|to"]').value}});return {tz:"Europe/Minsk",days};};
+  const save=async()=>{const patch={schedule:a.checked?null:read()};Object.assign(MSET,patch);const {error}=await sb.from("master_settings").upsert({id:uid(),schedule:patch.schedule,updated_at:new Date().toISOString()});if(error)fail(error);};
+  a.onchange=()=>{$("#sdays").hidden=a.checked;save();};document.querySelectorAll("[data-sd]").forEach(e=>e.onchange=save);}
 async function tSet(){
   const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';await loadMset();const m=MSET;
   const sw=(k,t,d)=>'<label class="small" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-ms="'+k+'" '+(m[k]?"checked":"")+' style="width:auto;margin-top:3px"><span><b>'+t+'</b>'+(d?'<br><span class="muted">'+d+'</span>':'')+'</span></label>';
   T.innerHTML=pfFormHtml(profile||{})+'<div class="card"><h2>Приём заявок</h2>'+sw("paused","Временно не брать заявки","Новые заявки не будут приходить в Telegram. Анкета остаётся в каталоге.")+'</div>'
    +'<div class="card"><h2>Уведомления в Telegram</h2>'+(master.telegram_chat_id?'<p class="small">Telegram подключён ✓</p>':'<p class="small">Telegram не подключён. <a href="https://t.me/desilvo_bot?start=master" target="_blank" rel="noopener">Подключить @desilvo_bot</a></p>')
    +sw("notify_new","Новые заявки по моим услугам и городам")+sw("notify_chat","Сообщения от клиентов")+sw("notify_reviews","Новые отзывы")+'</div>'
+   +schedHtml(m)
    +'<div class="card"><h2>Шаблоны сообщений</h2><p class="small muted">Сохраните частые ответы об услуге, цене и сроках — они подставляются в поле «Комментарий клиенту» при отклике.</p><div id="tpl">'+(m.templates||[]).map((t,i)=>'<div class="top" style="gap:8px"><span class="small" style="flex:1">'+esc(t)+'</span><button class="btn s sm" data-tdel="'+i+'">Удалить</button></div>').join("")+'</div><form id="tpf" class="acts"><input name="t" maxlength="300" placeholder="Например: Выезд по Гомелю бесплатно, диагностика 0\u00a0ƃ" style="flex:1"><button class="btn sm">Добавить</button></form></div>'
    +'<div class="card"><h2>Аккаунт</h2><p class="small">Сменить ФИО или удалить аккаунт можно через администратора: напишите в <a href="https://t.me/desilvo_bot" target="_blank" rel="noopener">@desilvo_bot</a> или позвоните +375 (25) 616-01-36. ФИО меняется после проверки документов.</p></div>';
   T.querySelectorAll("[data-ms]").forEach(c=>c.onchange=()=>saveMset({[c.dataset.ms]:c.checked}));
+  bindSched();
   T.querySelectorAll("[data-tdel]").forEach(b=>b.onclick=async()=>{const t=[...MSET.templates];t.splice(+b.dataset.tdel,1);await saveMset({templates:t});tSet();});
   bindPf();$("#tpf").onsubmit=async e=>{e.preventDefault();const v=e.target.t.value.trim();if(!v)return;if((MSET.templates||[]).length>=10)return fail({message:"Не больше 10 шаблонов"});await saveMset({templates:[...(MSET.templates||[]),v]});tSet();};
 }
@@ -541,15 +561,24 @@ async function tFeedOld(){
   $("#om").onchange=e=>{onlyMine=e.target.checked;tFeed();};
   T.querySelectorAll("[data-of]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("offers").insert({request_id:+f.dataset.of,price:f.pr.value.trim()||null,message:f.ms.value.trim()||null});if(error)return fail(error);tFeed();});
 }
+let JOFF={};
+/* история заказа: создан → ваш отклик → вы выбраны → выполнен */
+function jobHist(r){const o=JOFF[r.id],L=[[r.created_at,'Заказ создан · '+esc(r.city||"")+(r.when_text?' · '+esc(r.when_text):'')]];
+  if(o)L.push([o.created_at,'Ваш отклик'+(o.price?' · '+esc(o.price):'')]);
+  L.push([null,'Исполнитель: '+esc((master&&master.name)||"вы")+'<br>Статус: '+esc(ST[r.status][0])]);if(r.status==="done")L.push([null,'Итоговая цена: '+esc(r.price_final)+'\u00a0ƃ'+(+r.commission>0?' · комиссия '+(+r.commission).toFixed(2)+'\u00a0ƃ':'')]);
+  return '<details class="jh"><summary>Информация по заказу</summary><ol>'+L.reverse().map(x=>'<li>'+(x[0]?'<span class="small muted">'+dt(x[0])+'</span><br>':'')+x[1]+'</li>').join("")+'</ol></details>';}
 async function tJobs(){
   const T=$("#mt");T.innerHTML='<div class="empty">Загрузка…</div>';
   const {data,error}=await sb.from("requests").select("*").eq("master_id",uid()).order("created_at",{ascending:false});
   if(error)return fail(error);
+  JOFF={};((await sb.from("offers").select("request_id,created_at,price").eq("master_id",uid()).in("request_id",data.map(r=>r.id))).data||[]).forEach(o=>JOFF[o.request_id]=o);
   const done=data.filter(r=>r.status==="done"),earned=done.reduce((a,r)=>a+(+r.price_final||0),0),due=done.filter(r=>!r.commission_paid).reduce((a,r)=>a+(+r.commission||0),0);
   T.innerHTML='<div class="card"><div class="top"><span>Выполнено: <b>'+done.length+'</b> · в работе: <b>'+data.filter(r=>r.status==="assigned").length+'</b></span><span>Заработано: <b>'+earned.toFixed(2)+'\u00a0ƃ</b>'+(due?' · комиссия к оплате: <b>'+due.toFixed(2)+'\u00a0ƃ</b>':'')+'</span></div></div>'+(data.length?data.map(r=>{const s=ST[r.status];return '<div class="card"><div class="top"><h2>'+esc(r.service)+'</h2><span class="chip '+s[1]+'">'+s[0]+'</span></div><div class="muted small">№'+r.id+' · '+esc(r.city)+(r.address?', '+esc(r.address):'')+' · '+dt(r.created_at)+'</div>'+(r.description?'<div>'+esc(r.description)+'</div>':'')
-    +(r.status==="assigned"?'<div class="msg">Клиент: <b>'+esc(r.contact_name||"без имени")+'</b>, <b style="user-select:all">'+esc(r.contact_phone)+'</b>. Позвоните и договоритесь.</div><button class="btn s sm" data-chat="'+r.id+'|'+uid()+'|Клиент">Чат с клиентом</button><form class="acts" data-dn="'+r.id+'"><input name="pr" type="number" min="0" step="0.01" placeholder="Итоговая цена, ƃ" style="max-width:220px" required><button class="btn sm">Работа выполнена</button></form>':'')
+    +(r.status==="assigned"?'<div class="small">Клиент: <b>'+esc(r.contact_name||"без имени")+'</b></div><a class="callrow" href="tel:'+esc((r.contact_phone||"").replace(/[^\d+]/g,""))+'"><span>'+esc(r.contact_phone)+'</span><i aria-hidden="true">📞</i></a><button class="btn s sm" data-chat="'+r.id+'|'+uid()+'|Клиент">Чат с клиентом</button><form class="acts jobact" data-dn="'+r.id+'"><input name="pr" type="number" min="0" step="0.01" placeholder="Итоговая цена, ƃ" required><div class="two"><button type="button" class="btn s" data-mcancel="'+r.id+'">Отменить</button><button class="btn" style="background:#5B6FE0">Выполнить</button></div></form>':'')
+    +jobHist(r)
     +(r.status==="done"?'<div class="small muted">Итоговая цена: '+esc(r.price_final)+'\u00a0ƃ</div>':'')+'</div>';}).join(""):'<div class="empty">Здесь появятся заказы, где клиент выбрал вас.</div>');
   T.querySelectorAll("[data-dn]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc("mark_done",{p_request:+f.dataset.dn,p_price:+f.pr.value});if(error)return fail(error);tJobs();});
+  T.querySelectorAll("[data-mcancel]").forEach(b=>b.onclick=async()=>{if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Точно отказаться?";return;}const {error}=await sb.rpc("master_cancel",{p_request:+b.dataset.mcancel});if(error)return fail(error);tJobs();});
 }
 
 const bd=r=>(r.budget||r.deadline)?'<div class="small"><b>'+(r.budget?'Бюджет до '+r.budget+'\u00a0ƃ':'Бюджет по договорённости')+'</b>'+(r.deadline?' · срок до '+new Date(r.deadline).toLocaleDateString("ru-RU"):'')+'</div>':'';
