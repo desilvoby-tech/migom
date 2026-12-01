@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded",function(){var s=document.createEle
 /* mhead (30.11.2026): шапка на телефоне — значок профиля и ☰ меню. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/mhead.js?v=5";document.head.appendChild(s)});
 /* combo (30.11.2026): списки — подсказки при наборе и выбор из всего списка. Чтобы отключить — удалить этот блок. */
-document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/combo.js?v=1";document.head.appendChild(s)});
+document.addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="/combo.js?v=2";document.head.appendChild(s)});
 /* phone + addr (30.11.2026): телефон приводится к +375 (XX) XXX-XX-XX с проверкой; подсказки района и улицы под город. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){["/phone.js?v=2","/addr.js?v=1"].forEach(function(u){var s=document.createElement("script");s.src=u;document.head.appendChild(s)})});
 /* yd (01.12.2026): ровный вид кабинета как у youdo.com / s.onliner.by. Чтобы отключить — удалить этот блок. */

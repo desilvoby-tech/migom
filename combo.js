@@ -41,16 +41,23 @@
       act=-1;
       ls.innerHTML=items.length?items.slice(0,300).map(function(o,i){var t=escH(o.text);if(nq){var k=norm(o.text).indexOf(nq);if(k>=0)t=escH(o.text.slice(0,k))+"<b>"+escH(o.text.slice(k,k+nq.length))+"</b>"+escH(o.text.slice(k+nq.length))}return '<div role="option" data-i="'+i+'" class="'+(o.index===S.selectedIndex?"sel":"")+'">'+t+'</div>'}).join(""):'<div class="cb-no">Ничего не найдено — проверьте написание или нажмите ▾</div>';
     }
-    function open(q){render(q);wrap.classList.add("open");inp.setAttribute("aria-expanded","true");var s=ls.querySelector(".sel");if(s&&!q)ls.scrollTop=s.offsetTop-40;}
+    /* 01.12: на телефоне список не прячется под клавиатурой — поле поднимается вверх, высота списка = свободное место над клавиатурой */
+    function fit(){var vv=window.visualViewport,vh=vv?vv.height:innerHeight,r=inp.getBoundingClientRect(),top=vv?r.bottom-vv.offsetTop:r.bottom;ls.style.maxHeight=Math.max(140,Math.min(320,vh-top-12))+"px"}
+    function lift(){if(innerWidth>760)return;var hd=document.querySelector("header"),hh=hd&&getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0;var r=inp.getBoundingClientRect();var y=scrollY+r.top-hh-14;if(Math.abs(r.top-hh-14)>8)window.scrollTo({top:y,behavior:"smooth"});setTimeout(fit,320)}
+    function open(q){render(q);wrap.classList.add("open");inp.setAttribute("aria-expanded","true");fit();var s=ls.querySelector(".sel");if(s&&!q)ls.scrollTop=s.offsetTop-40;}
     function close(){wrap.classList.remove("open");inp.setAttribute("aria-expanded","false")}
-    function pick(o){if(!o)return;var ch=S.value!==o.value;S.value=o.value;inp.value=o.value===""?"":o.text;close();if(ch)S.dispatchEvent(new Event("change",{bubbles:true}));}
+    function pick(o,go){if(!o)return;var ch=S.value!==o.value;S.value=o.value;inp.value=o.value===""?"":o.text;close();if(ch)S.dispatchEvent(new Event("change",{bubbles:true}));if(go)setTimeout(next,60);}
+    /* после выбора — сразу следующее поле формы (например «Район, улица») */
+    function next(){var all=[].filter.call(document.querySelectorAll("input,textarea,select"),function(e){return !e.disabled&&e.type!=="hidden"&&e.type!=="checkbox"&&e.type!=="radio"&&e.offsetParent!==null});var i=all.indexOf(inp);var n=i>=0?all[i+1]:null;if(n&&(!inp.form||n.form===inp.form||inp.closest(".card")===n.closest(".card")))n.focus();else inp.blur();}
     function hl(i){var d=ls.querySelectorAll("[data-i]");if(!d.length)return;act=(i+d.length)%d.length;d.forEach(function(x,k){x.classList.toggle("on",k===act)});d[act].scrollIntoView({block:"nearest"})}
-    inp.addEventListener("focus",function(){inp.select();open("")});
+    inp.enterKeyHint="next";
+    inp.addEventListener("focus",function(){inp.select();open("");lift()});
+    if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(wrap.classList.contains("open"))fit()});
     inp.addEventListener("input",function(){open(inp.value)});
     inp.addEventListener("keydown",function(e){
       if(e.key==="ArrowDown"){e.preventDefault();if(!wrap.classList.contains("open"))open(inp.value);hl(act+1)}
       else if(e.key==="ArrowUp"){e.preventDefault();hl(act-1)}
-      else if(e.key==="Enter"){if(wrap.classList.contains("open")){e.preventDefault();pick(items[act>=0?act:0])}}
+      else if(e.key==="Enter"){e.preventDefault();if(wrap.classList.contains("open"))pick(items[act>=0?act:0],1);else next()}
       else if(e.key==="Escape"){close();inp.value=cur()}
     });
     inp.addEventListener("blur",function(){setTimeout(function(){
@@ -61,7 +68,7 @@
       if(ex)pick(ex);else{inp.value=cur();close()}
     },150)});
     ls.addEventListener("mousedown",function(e){e.preventDefault()});
-    ls.addEventListener("click",function(e){var d=e.target.closest("[data-i]");if(d)pick(items[+d.dataset.i])});
+    ls.addEventListener("click",function(e){var d=e.target.closest("[data-i]");if(d)pick(items[+d.dataset.i],1)});
     tg.addEventListener("mousedown",function(e){e.preventDefault()});
     tg.addEventListener("click",function(){if(wrap.classList.contains("open")){close()}else{inp.focus();open("")}});
     S.addEventListener("change",sync);
