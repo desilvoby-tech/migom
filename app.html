@@ -1011,7 +1011,7 @@ async function vMaster(id){
   +(ok.length?'<ul class="pf-ok">'+ok.map(([t,v])=>'<li class="'+(v?'':'no')+'">'+esc(t)+(v?'':' <span class="small muted">(не проверено)</span>')+'</li>').join("")+'</ul>':'')
   +(m.tax_status==="none"&&!m.legal_status?'<div class="small muted">Специалист не предъявил номер налогоплательщика</div>':'')+'</div>'
   +'<div class="pf-cta"><a class="btn pf-btn" href="'+go+'">Связаться</a><div class="small muted">Опишите задачу — мастер ответит с ценой. Контакты откроются, когда вы выберете исполнителя.</div></div></div>'
-  +sec("pf-about","О себе",(m.about?'<div class="pf-clamp" id="pfAb">'+esc(m.about)+'</div><button type="button" class="link" id="pfAbM" hidden>Читать далее</button>':'<div class="muted small">Мастер пока не рассказал о себе.</div>')+(m.hobby?'<div class="small muted">Увлечения: '+esc(m.hobby)+'</div>':'')+(m.video_url&&/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(m.video_url)?'<div><a href="'+esc(m.video_url)+'" target="_blank" rel="noopener">▶ Видеоприветствие</a></div>':''))
+  +sec("pf-about","О себе",((m.about=cutNote(m.about))?'<div class="pf-clamp" id="pfAb">'+esc(m.about)+'</div><button type="button" class="link" id="pfAbM" hidden>Читать далее</button>':'<div class="muted small">Мастер пока не рассказал о себе.</div>')+(m.hobby?'<div class="small muted">Увлечения: '+esc(m.hobby)+'</div>':'')+(m.video_url&&/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(m.video_url)?'<div><a href="'+esc(m.video_url)+'" target="_blank" rel="noopener">▶ Видеоприветствие</a></div>':''))
   +sec("pf-svc","Услуги и стоимость",'<div class="pf-list">'+svc+'</div>'+(m.services.length>5?'<button type="button" class="link" id="pfSvcAll">Все услуги ('+m.services.length+')</button>':''))
   +'<section class="pf-sec" id="pf-place">'
     +(m.work_address?'<h3 class="pf-h3">'+IC.home+' Работаю по адресу</h3><div class="pf-addr">'+esc(m.work_address)+'</div>':'')
@@ -1031,11 +1031,14 @@ async function vMaster(id){
   $("#pfRvAll")&&($("#pfRvAll").onclick=e=>{V.querySelectorAll(".pf-rev[hidden]").forEach(x=>x.hidden=false);e.target.remove()});
   V.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.go);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-80,behavior:"smooth"})});
   V.insertAdjacentHTML("beforeend",cmpBlock());wireFavCmp("master",id);
+  /* 01.12: откуда перенесена анкета — мелко в самом низу профиля */
+  sb.from("masters").select("ext_note").eq("id",id).maybeSingle().then(({data})=>{if(data&&data.ext_note){const p=document.createElement("p");p.className="ext-note";p.textContent=data.ext_note;V.appendChild(p);}}).catch(()=>{});
 }
 /* каталог мастеров */
 let fCity="",fSvc="",fSort="rating",fFav=false;
 const plr=(n,f)=>n+" "+f[(n%10===1&&n%100!==11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
-const mlItem=(m,href,rt,nr,dn)=>{const sv=m.services||[],ini=(m.name||"?").trim().charAt(0).toUpperCase();
+const cutNote=t=>String(t||"").replace(/\s*Анкета перенесена[\s\S]*$/i,"").trim();
+const mlItem=(m,href,rt,nr,dn)=>{m=Object.assign({},m,{about:cutNote(m.about)});const sv=m.services||[],ini=(m.name||"?").trim().charAt(0).toUpperCase();
   return '<a class="ml-it" href="'+href+'"><div class="ml-h">'+(m.photo_url?'<img class="ml-av" src="'+esc(m.photo_url)+'" alt="" loading="lazy">':'<span class="ml-av">'+esc(ini)+'</span>')+'<span class="ml-n">'+esc(m.name)+'</span></div>'
   +(m.about?'<div class="ml-a">'+esc(m.about)+'</div>':'')
   +'<div class="ml-r">'+(nr>0?'<span class="ml-s">'+"★★★★★".slice(0,Math.round(rt))+'<span style="color:#D9DCE1">'+"★★★★★".slice(0,5-Math.round(rt))+'</span></span>':'<span class="ml-new">Новый мастер</span>')+'<span>'+[nr>0?plr(nr,["отзыв","отзыва","отзывов"]):"",dn>0?"выполнил "+plr(dn,["заказ","заказа","заказов"]):""].filter(Boolean).join(", ")+'</span></div>'

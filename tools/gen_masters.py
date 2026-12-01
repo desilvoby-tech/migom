@@ -27,7 +27,22 @@ def fetch_masters(url, key):
     q = "%s/rest/v1/masters?select=%s&approved=eq.true&blocked=eq.false&is_demo=eq.false&order=created_at.asc" % (url, COLS)
     req = urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key})
     with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))
+        rows = json.loads(r.read().decode("utf-8"))
+    # 01.12.2026: пометка «Анкета перенесена…» — не в «О себе», а мелко внизу страницы
+    try:
+        q2 = "%s/rest/v1/masters?select=id,ext_note&ext_note=not.is.null" % url
+        with urllib.request.urlopen(urllib.request.Request(q2, headers={"apikey": key, "Authorization": "Bearer " + key}), timeout=60) as r2:
+            notes = {x["id"]: x["ext_note"] for x in json.loads(r2.read().decode("utf-8"))}
+    except Exception:
+        notes = {}
+    for m in rows:
+        ab = m.get("about") or ""
+        mm = re.search(r"\s*(Анкета перенесена[\s\S]*)$", ab, re.I)
+        if mm:
+            m["about"] = ab[:mm.start()].strip()
+            notes.setdefault(m["id"], mm.group(1).strip())
+        m["ext_note"] = notes.get(m["id"])
+    return rows
 
 
 def lst(x):
@@ -123,6 +138,7 @@ def page(m):
 {"<h2>Цены</h2><table>" + "".join("<tr><td>%s</td><td>%s</td></tr>" % (E(a), E(b)) for a, b in pr) + "</table>" if pr else ""}
 <p><a class="btn" href="/app.html#m-{E(m["id"])}">Открыть анкету и связаться</a></p>
 <p class="muted">Создайте задание бесплатно — мастера откликнутся с ценами: <a href="/app.html#new">разместить задание</a>.</p>
+{('<p class="muted" style="font-size:12px;opacity:.7;margin-top:40px">' + E(m.get("ext_note")) + '</p>') if m.get("ext_note") else ""}
 </main><script src="/bbar.js?v=4" defer></script><script src="/mhead.js?v=4" defer></script></body></html>
 """
 

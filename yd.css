@@ -198,3 +198,5 @@ table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
 #feed .task{display:flex!important;flex-direction:column;gap:6px;position:relative}
 #feed .task .task-ic{width:56px;height:56px;object-fit:contain;flex:none;margin-bottom:2px}
 #feed .task .task-st{margin-top:auto;padding-top:8px}
+/* пометка о переносе анкеты — мелко и незаметно внизу профиля (01.12.2026) */
+.ext-note{font-size:.72rem!important;color:#A3A8B2!important;margin:28px 0 8px!important;line-height:1.4;word-break:break-word}
