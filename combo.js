@@ -36,7 +36,7 @@
     function sync(){if(document.activeElement!==inp)inp.value=cur()}
     sync();
     function render(q){
-      var nq=norm(q);items=[].filter.call(S.options,function(o){return !o.disabled&&(!nq||norm(o.text).indexOf(nq)>=0)});
+      var nq=norm(q);items=[].filter.call(S.options,function(o){return !o.disabled&&o.value!==""&&(!nq||norm(o.text).indexOf(nq)>=0)}); /* 01.12: подсказка «Введите город» в список не попадает */
       if(nq){items.sort(function(a,b){return (norm(a.text).indexOf(nq)===0?0:1)-(norm(b.text).indexOf(nq)===0?0:1)})}
       act=-1;
       ls.innerHTML=items.length?items.slice(0,300).map(function(o,i){var t=escH(o.text);if(nq){var k=norm(o.text).indexOf(nq);if(k>=0)t=escH(o.text.slice(0,k))+"<b>"+escH(o.text.slice(k,k+nq.length))+"</b>"+escH(o.text.slice(k+nq.length))}return '<div role="option" data-i="'+i+'" class="'+(o.index===S.selectedIndex?"sel":"")+'">'+t+'</div>'}).join(""):'<div class="cb-no">Ничего не найдено — проверьте написание или нажмите ▾</div>';
