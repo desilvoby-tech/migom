@@ -4,12 +4,13 @@
 # Исправление: для входа через Telegram (почта <id>@telegram.desilvo.by) tg_chat_id = id Telegram,
 # сейчас для всех и автоматически для новых (только при создании профиля — кнопка «Отключить» продолжает работать).
 # Запуск: curl -sL https://raw.githubusercontent.com/desilvoby-tech/migom/main/tools/tg-client-fix.sh | bash
-PSQL="docker exec -i desilvo-db psql -U postgres -d postgres -v ON_ERROR_STOP=1"
+PSQL="docker exec desilvo-db psql -U postgres -d postgres"          # без -i: иначе psql съедает остаток скрипта при запуске через curl | bash
+PSQLI="docker exec -i desilvo-db psql -U postgres -d postgres -v ON_ERROR_STOP=1"
 echo "=== ДО: заявка №19 — клиент и его Telegram"
-$PSQL -c "select r.id, r.status, u.email, p.tg_chat_id, p.notify_chat from public.requests r left join auth.users u on u.id=r.client_id left join public.profiles p on p.id=r.client_id where r.id=19"
+$PSQL -c "select r.id, r.status, u.email, p.tg_chat_id from public.requests r left join auth.users u on u.id=r.client_id left join public.profiles p on p.id=r.client_id where r.id=19"
 echo "=== триггеры на сообщениях"
 $PSQL -tA -c "select tgname||' -> '||p.proname from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid='public.messages'::regclass and not t.tgisinternal"
-$PSQL <<'SQL'
+$PSQLI <<'SQL'
 do $$
 declare t text;
 begin
@@ -39,5 +40,5 @@ done
 echo "=== последние ответы Telegram/функций (ошибки доставки)"
 $PSQL -tA -c "select id, status_code, left(regexp_replace(coalesce(content,''),'\s+',' ','g'),140) from net._http_response order by id desc limit 8" 2>/dev/null || echo "(pg_net ответов нет)"
 echo "=== ПОСЛЕ: заявка №19"
-$PSQL -c "select r.id, u.email, p.tg_chat_id, p.notify_chat from public.requests r left join auth.users u on u.id=r.client_id left join public.profiles p on p.id=r.client_id where r.id=19"
+$PSQL -c "select r.id, u.email, p.tg_chat_id from public.requests r left join auth.users u on u.id=r.client_id left join public.profiles p on p.id=r.client_id where r.id=19"
 echo "ГОТОВО"

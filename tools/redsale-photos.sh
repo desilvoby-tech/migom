@@ -10,7 +10,7 @@ for f in /opt/sb-desilvo/.env /opt/sb-desilvo/docker/.env /opt/sb-desilvo/supaba
   [ -f "$f" ] && KEY=$(grep -E '^SERVICE_ROLE_KEY=' "$f" | head -1 | cut -d= -f2- | tr -d '"'"'"' ') && [ -n "$KEY" ] && break
 done
 [ -z "$KEY" ] && { echo "Не нашёл SERVICE_ROLE_KEY в /opt/sb-desilvo/.env"; exit 1; }
-PSQL="docker exec -i desilvo-db psql -U postgres -d postgres -tA -v ON_ERROR_STOP=1"
+PSQL="docker exec desilvo-db psql -U postgres -d postgres -tA -v ON_ERROR_STOP=1"
 PT=$($PSQL -c "select data_type from information_schema.columns where table_schema='public' and table_name='masters' and column_name='photos'")
 TMP=$(mktemp -d); ok=0; bad=0
 LIST=$($PSQL -F'|' -c "select id, photo_url from public.masters where photo_url ilike '%redsale.by%'
