@@ -147,3 +147,16 @@ h1,h2,h3,.ml-n,.logo{font-weight:700!important}
 .pfph-r li{position:relative;padding-left:28px;line-height:1.35}
 .pfph-r li:before{content:"✓";position:absolute;left:4px;top:0;color:#2E9E5B;font-weight:700}
 @media(max-width:560px){.pfph{grid-template-columns:1fr;gap:16px}.pfph-l{justify-items:center;width:100%}.pfph-l img,.pfph-ph{width:min(240px,70vw);height:auto;aspect-ratio:200/244}.pfph-l .btn{width:min(240px,70vw)}}
+/* настройки уведомлений — таблица с переключателями, как на redsale (01.12.2026) */
+table.ntf{width:100%;border-collapse:collapse;margin:4px 0}
+table.ntf th{background:#DDE5F2;text-align:left;font-weight:600;padding:12px 14px}
+table.ntf th:not(:first-child),table.ntf td:not(:first-child){text-align:center;width:96px}
+table.ntf td{padding:12px 14px;border-bottom:1px solid #E6E8EC}
+.tgl{display:inline-block;position:relative;width:46px;height:26px;cursor:pointer;vertical-align:middle}
+.tgl input{position:absolute;opacity:0;width:0;height:0}
+.tgl span{position:absolute;inset:0;border-radius:13px;background:#E3E5EA;transition:background .15s}
+.tgl span:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.tgl input:checked+span{background:#1F8A4C}
+.tgl input:checked+span:after{transform:translateX(20px)}
+.tgl.dis{cursor:default;opacity:.55}
+@media(max-width:560px){table.ntf th,table.ntf td{padding:10px 6px}table.ntf th:not(:first-child),table.ntf td:not(:first-child){width:70px}}
