@@ -15,16 +15,16 @@ declare t text;
 begin
   select format_type(a.atttypid, a.atttypmod) into t from pg_attribute a where a.attrelid='public.profiles'::regclass and a.attname='tg_chat_id';
   execute format($f$
-    update public.profiles p set tg_chat_id = split_part(u.email,'@',1)::%s
+    update public.profiles p set tg_chat_id = regexp_replace(split_part(u.email,'@',1),'^tg','')::%s
       from auth.users u
-     where u.id=p.id and p.tg_chat_id is null and u.email ~ '^[0-9]+@telegram\.desilvo\.by$'$f$, t);
+     where u.id=p.id and p.tg_chat_id is null and u.email ~ '^(tg)?[0-9]+@telegram\.desilvo\.by$'$f$, t);
   execute format($f$
     create or replace function public.ds_tg_from_login() returns trigger language plpgsql security definer set search_path=public as $b$
     declare e text;
     begin
       if new.tg_chat_id is null then
         select email into e from auth.users where id=new.id;
-        if e ~ '^[0-9]+@telegram\.desilvo\.by$' then new.tg_chat_id := split_part(e,'@',1)::%s; end if;
+        if e ~ '^(tg)?[0-9]+@telegram\.desilvo\.by$' then new.tg_chat_id := regexp_replace(split_part(e,'@',1),'^tg','')::%s; end if;
       end if;
       return new;
     end $b$;$f$, t);
@@ -32,6 +32,12 @@ end $$;
 drop trigger if exists ds_tg_from_login on public.profiles;
 create trigger ds_tg_from_login before insert on public.profiles for each row execute function public.ds_tg_from_login();
 SQL
+echo "=== как сообщение доходит до клиента (строки функций триггеров с client/tg_chat_id)"
+for f in $($PSQL -tA -c "select distinct p.oid from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid='public.messages'::regclass and not t.tgisinternal"); do
+  $PSQL -tA -c "select pg_get_functiondef($f)" | grep -n -i -E "function|client|tg_chat|notify|net\.http|functions/v1" | cut -c1-160
+done
+echo "=== последние ответы Telegram/функций (ошибки доставки)"
+$PSQL -tA -c "select id, status_code, left(regexp_replace(coalesce(content,''),'\s+',' ','g'),140) from net._http_response order by id desc limit 8" 2>/dev/null || echo "(pg_net ответов нет)"
 echo "=== ПОСЛЕ: заявка №19"
 $PSQL -c "select r.id, u.email, p.tg_chat_id, p.notify_chat from public.requests r left join auth.users u on u.id=r.client_id left join public.profiles p on p.id=r.client_id where r.id=19"
 echo "ГОТОВО"
