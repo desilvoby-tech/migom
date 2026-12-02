@@ -4,7 +4,7 @@
 # Запуск: curl -sL https://raw.githubusercontent.com/desilvoby-tech/migom/main/tools/abisto-snapshot.sh | bash
 echo "--- контейнеры:"; docker ps --format '{{.Names}}' | grep -i -E 'abisto|zis|baraholk' || echo "(нет контейнеров abisto)"
 echo "--- папки функций:"; find / -xdev -path '*functions/tg/index.ts' 2>/dev/null | grep -v desilvo | head
-F=$(find / -xdev -path '*functions/tg/index.ts' 2>/dev/null | grep -v desilvo | head -1)
+F=$(ls /opt/sb-abisto/volumes/functions/tg/index.ts 2>/dev/null || find / -xdev -path '*functions/tg/index.ts' 2>/dev/null | grep -v desilvo | head -1)
 DB=$(docker ps --format '{{.Names}}' | grep -i -E 'abisto|zis' | grep -i db | head -1)
 echo "--- api.abisto.by указывает на: $(getent ahostsv4 api.abisto.by | awk 'NR==1{print $1}'), этот сервер: $(curl -s4 --max-time 5 https://api.ipify.org)"
 [ -z "$F" ] && { echo "Код бота abisto на этом сервере не найден — пришлите этот вывод."; exit 0; }
@@ -17,7 +17,8 @@ cp "$(dirname "$F")"/*.ts tg/ 2>/dev/null
 echo "$F" > tg/path.txt; echo "$DB" > tg/db.txt
 if [ -n "$DB" ]; then
   docker exec "$DB" psql -U postgres -d postgres -tAc "select table_name||'.'||column_name from information_schema.columns where table_schema='public' and table_name in ('profiles','messages','conversations','login_codes') order by 1" > tg/columns.txt
-  docker exec "$DB" psql -U postgres -d postgres -tAc "select tgrelid::regclass||' '||tgname from pg_trigger where not tgisinternal and tgrelid::regclass::text like 'public.%'" > tg/triggers.txt
+  docker exec "$DB" psql -U postgres -d postgres -tAc "select c.relname||' '||t.tgname||' -> '||p.proname from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace join pg_proc p on p.oid=t.tgfoid where not t.tgisinternal and n.nspname='public'" > tg/triggers.txt
+  docker exec "$DB" psql -U postgres -d postgres -tAc "select pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname ilike '%notify%' or p.proname ilike '%tg%' or p.proname ilike '%msg%' or p.proname ilike '%chat%')" > tg/sql_functions.sql
 fi
 python3 - tg <<'PY'
 import re,sys,glob
