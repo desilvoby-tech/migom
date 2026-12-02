@@ -126,7 +126,7 @@ def data_paragraph(key, svc, city, ms):
     return "<p>" + E(" ".join(parts)) + "</p>"
 
 
-def block(texts, svc, city, group, tasks, ms, key):
+def block(texts, svc, city, group, tasks, ms, key, idx=None):
     g = texts.get("groups", {}).get(group, {})
     st = texts.get("services", {}).get(svc, {})
     out = []
@@ -144,7 +144,8 @@ def block(texts, svc, city, group, tasks, ms, key):
         # на городских страницах — только короткий совет, чтобы не повторять основную страницу услуги
         ask = st.get("ask") or g.get("ask")
         if ask and st.get("city_tips"):   # варианты совета, чтобы городские страницы одной услуги не совпадали
-            ask = pick(key + "|a", [ask] + st["city_tips"])
+            vs = [ask] + st["city_tips"]
+            ask = vs[idx % len(vs)] if idx is not None else pick(key + "|a", vs)
         if ask:
             out.append(f"<p><b>{E(g.get('ask_title', 'Что спросить у исполнителя.'))}</b> {E(ask)}</p>")
     else:
@@ -176,6 +177,7 @@ def main():
     ms_all = fetch_masters()
     st = {"pages": 0, "text": 0, "changed": 0}
     indexed = []
+    city_n = {}   # порядковый номер индексируемой городской страницы услуги — соседние получают разные советы
     for f in sorted(os.listdir(UDIR)):
         if not f.endswith(".html"):
             continue
@@ -190,7 +192,10 @@ def main():
         t2 = BLOCK_RE.sub("", t)
         if group in enabled and ANCHOR in t2:
             ms = [x for x in ms_all if svc in (x.get("services") or []) and (not city or city in (x.get("cities") or []))]
-            blk = block(texts, svc, city, group, tasks, ms, f)
+            idx = None
+            if city and "noindex" not in "".join(re.findall(r'<meta name="robots" content="([^"]*)"', t2)):
+                idx = city_n[svc] = city_n.get(svc, -1) + 1
+            blk = block(texts, svc, city, group, tasks, ms, f, idx)
             t2 = t2.replace(ANCHOR, "<!--seo-text-->" + blk + "<!--/seo-text--> " + ANCHOR, 1)
             st["text"] += 1
             if "noindex" not in "".join(re.findall(r'<meta name="robots" content="([^"]*)"', t2)):
