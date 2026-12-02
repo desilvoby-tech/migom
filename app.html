@@ -650,7 +650,22 @@ async function openChat(rid,mid,title){
   const draw=list=>{box.innerHTML=list.length?list.map(m=>{const w=who(m.sender_id),me=m.sender_id===uid();return '<div class="crow'+(me?' me':'')+'">'+ava(w)+'<div class="ccol"><div class="cnm">'+esc(me?"Вы":w.n)+' <i>· '+w.r+'</i></div><div class="bub'+(me?' me':'')+'">'+esc(m.body)+'<span>'+dt(m.created_at)+'</span></div></div></div>';}).join(""):'<div class="empty">Сообщений пока нет. Напишите первым.</div>';box.scrollTop=box.scrollHeight;};
   const list=((await sb.from("messages").select("*").eq("request_id",rid).eq("master_id",mid).order("created_at")).data)||[];draw(list);
   chatSub=sb.channel("chat-"+rid+"-"+mid).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"request_id=eq."+rid},p=>{const m=p.new;if(m.master_id!==mid||list.some(x=>x.id===m.id))return;list.push(m);draw(list);}).subscribe();
-  $("#cf").onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.b.value.trim();if(!b)return;f.b.value="";const {data,error}=await sb.from("messages").insert({request_id:rid,master_id:mid,body:b}).select().single();if(error){f.b.value=b;return fail(error);}if(!list.some(x=>x.id===data.id)){list.push(data);draw(list);}if(data.body!==b){const w=document.createElement("div");w.className="small";w.style.cssText="color:#b45309;margin:6px 0";w.textContent="⚠️ Номер телефона скрыт: обмен контактами в чате запрещён. Контакты откроются, когда клиент выберет исполнителя.";f.before(w);setTimeout(()=>w.remove(),8000);}};
+  phoneGate($("#cf"));
+  $("#cf").onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.b.value.trim();if(!b)return;f.b.value="";const {data,error}=await sb.from("messages").insert({request_id:rid,master_id:mid,body:b}).select().single();if(error){f.b.value=b;if(/PHONE_NOT_VERIFIED/.test(error.message||""))return phoneGate(f,true);return fail(error);}if(!list.some(x=>x.id===data.id)){list.push(data);draw(list);}if(data.body!==b){const w=document.createElement("div");w.className="small";w.style.cssText="color:#b45309;margin:6px 0";w.textContent="⚠️ Номер телефона скрыт: обмен контактами в чате запрещён. Контакты откроются, когда клиент выберет исполнителя.";f.before(w);setTimeout(()=>w.remove(),8000);}};
+}
+/* 02.12.2026: писать сообщения могут только с подтверждённым номером — подтверждение через Telegram-бота (кнопка «Поделиться номером») */
+async function phoneOk(){try{const {data,error}=await sb.rpc("my_phone_ok");if(error)return true;return !!data}catch(e){return true}}
+async function phoneGate(form,force){
+  if(!form||(!force&&await phoneOk()))return;
+  let g=form.parentNode.querySelector(".pgate");if(!g){g=document.createElement("div");g.className="pgate";form.before(g)}
+  form.hidden=true;
+  g.innerHTML='<b>📱 Подтвердите номер телефона</b><p>Писать сообщения могут только пользователи с подтверждённым номером — так мы защищаем от мошенников. Это займёт 10 секунд: бот попросит поделиться номером.</p><button type="button" class="btn" id="pgGo" style="background:#2AABEE">Подтвердить через Telegram</button><p class="small muted" id="pgMsg"></p>';
+  g.querySelector("#pgGo").onclick=async()=>{const m=g.querySelector("#pgMsg");m.textContent="Готовим ссылку…";let r={};
+    try{const {data:{session:ss}}=await sb.auth.getSession();r=await (await fetch(MIGOM.url+"/functions/v1/tg",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(ss&&ss.access_token)},body:JSON.stringify({action:"verify_start"})})).json()}catch(e){}
+    if(r.status==="ok"){g.remove();form.hidden=false;return}
+    if(!r.link){m.textContent="Не получилось. Попробуйте ещё раз через минуту.";return}
+    window.open(r.link,"_blank");m.innerHTML='Откройте бота, нажмите «Старт», затем «📱 Поделиться номером». <a href="'+esc(r.link)+'" target="_blank" rel="noopener">Открыть бота</a><br>Ждём подтверждения…';
+    const t0=Date.now();const tick=async()=>{if(!g.isConnected)return;if(await phoneOk()){g.remove();form.hidden=false;const i=form.querySelector("input,textarea");if(i)i.focus();return}if(Date.now()-t0<5*60e3)setTimeout(tick,3000);else m.textContent="Время вышло — нажмите кнопку ещё раз."};setTimeout(tick,3000)};
 }
 function authMethods(p){const u=(session&&session.user)||{};const ids=(u.identities||[]).map(i=>i.provider);const em=u.email&&!/@telegram\.desilvo\.by$/.test(u.email)?u.email:"";const tgLogin=/@telegram\.desilvo\.by$/.test(u.email||"");
   const row=(ok,t,h)=>ok?'<span class="chip g" title="'+esc(h||"")+'">✓ '+esc(t)+'</span>':''; /* 01.12: неподключённые способы входа не показываем */

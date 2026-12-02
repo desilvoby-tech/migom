@@ -281,3 +281,6 @@ header .nav .btn{display:inline-flex;align-items:center;justify-content:center;h
   .mh-menu .mh-ph,.mh-menu a[target]{font-size:.9rem;color:#8A909C;min-height:32px}
   body.mh-lock{overflow:hidden}
 }
+/* подтверждение номера перед сообщениями (02.12.2026) */
+.pgate{margin:8px;padding:14px;border-radius:14px;background:#EAF6FD;border:1px solid #BFE6F8}
+.pgate b{font-size:15px}.pgate p{margin:6px 0 10px;font-size:14px;line-height:1.4}.pgate .btn{width:100%;justify-content:center;color:#fff}
