@@ -143,6 +143,8 @@ def block(texts, svc, city, group, tasks, ms, key):
     if city:
         # на городских страницах — только короткий совет, чтобы не повторять основную страницу услуги
         ask = st.get("ask") or g.get("ask")
+        if ask and st.get("city_tips"):   # варианты совета, чтобы городские страницы одной услуги не совпадали
+            ask = pick(key + "|a", [ask] + st["city_tips"])
         if ask:
             out.append(f"<p><b>{E(g.get('ask_title', 'Что спросить у исполнителя.'))}</b> {E(ask)}</p>")
     else:
