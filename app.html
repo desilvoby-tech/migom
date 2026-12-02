@@ -283,6 +283,9 @@ let sb=null,session=null,profile=null,master=null;
 const uid=()=>session&&session.user.id;
 
 let alertErr="";
+/* 02.12: после входа возвращаем на страницу, с которой попросили войти */
+const dsBack=()=>{let to="";try{to=sessionStorage.getItem("ds-after-login")||"";sessionStorage.removeItem("ds-after-login")}catch(e){}if(to&&to!=="#me"&&to!==location.hash){location.hash=to;return true}return false};
+addEventListener("hashchange",e=>{try{if(session)return;const o=new URL(e.oldURL).hash;if(location.hash==="#me"&&o&&o!=="#me"&&o!=="#")sessionStorage.setItem("ds-after-login",o)}catch(_){}});
 const oauthGo=p=>{location.href=MIGOM.url+"/functions/v1/oauth?p="+p+"&to="+encodeURIComponent(location.origin+"/app.html")};
 async function init(){
   if(!window.MIGOM||!MIGOM.key){V.innerHTML='<div class="card"><h2>Кабинет ещё не подключён</h2><p class="muted">Владельцу сайта: вставьте ключ Supabase в файл config.js.</p></div>';return;}
@@ -291,8 +294,9 @@ async function init(){
     if(th){history.replaceState(null,"",location.pathname+"#me");const {error}=await sb.auth.verifyOtp({token_hash:decodeURIComponent(th[1]),type:"magiclink"});if(error)alertErr="Ошибка входа: "+error.message}
     else if(oe){alertErr=decodeURIComponent(oe[1]);history.replaceState(null,"",location.pathname+"#me")}}
   session=(await sb.auth.getSession()).data.session;
-  sb.auth.onAuthStateChange(async(ev,s)=>{const changed=(s&&s.user.id)!==uid();session=s;if(changed){await load();route();}});
+  sb.auth.onAuthStateChange(async(ev,s)=>{const changed=(s&&s.user.id)!==uid();session=s;if(changed){await load();if(s&&dsBack())return;route();}});
   await load();
+  if(session&&(!location.hash||location.hash==="#me"))dsBack();
   if(window.GEO){window.GEO_COLOR="#4BAE2F";window.GEO_CITIES=CITIES.filter(c=>c!=="Другой город");window.GEO_R=80;const gs=g=>{if(g&&g.city&&CITIES.includes(g.city)){if(!fCity)fCity=g.city;if(!tCity)tCity=g.city;return true}};window.GEO_SILENT=gs;window.GEO_APPLY=g=>{if(g&&g.city&&CITIES.includes(g.city)){fCity=tCity=g.city;if(W&&!W.city){W.city=g.city;wSave();}const pc=$("#pcity");if(pc&&!pc.value)pc.value=g.city;const wc=$("#wcity");if(wc&&!wc.value){wc.value=g.city;wc.dispatchEvent(new Event("change",{bubbles:true}));}if(!/^#(new|me|pro)/.test(location.hash||"#me"))route()}};window.GEO_OTHER=()=>{const s=$("#fc")||$("#tc");if(s){s.focus();try{s.showPicker()}catch(_){}}};GEO.start()}
   addEventListener("hashchange",route); route();
   $("#logout").onclick=async()=>{await sb.auth.signOut();location.hash="#masters";};
@@ -770,7 +774,7 @@ function vLogin(){
     else if(r.status==="bad_phone")say("Проверьте номер телефона.",true);
     else say("Не удалось отправить код. Попробуйте позже или войдите по e-mail.",true);};
   $("#pf2").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;const r=await call({action:"phone_verify",code:codeId,otp:$("#lotp").value});b.disabled=false;
-    if(r.status==="ok"){const {error}=await sb.auth.verifyOtp({token_hash:r.token_hash,type:"magiclink"});if(error)return say("Ошибка входа: "+esc(error.message),true);location.hash="#me";}
+    if(r.status==="ok"){const {error}=await sb.auth.verifyOtp({token_hash:r.token_hash,type:"magiclink"});if(error)return say("Ошибка входа: "+esc(error.message),true);if(!dsBack()&&(!location.hash||location.hash==="#me"||location.hash==="#"))location.hash="#me";}
     else if(r.status==="wrong")say("Неверный код. Проверьте и введите ещё раз.",true);
     else say("Код устарел. Запросите новый.",true);};
   $("#lback").onclick=()=>{$("#pf2").hidden=true;$("#pf1").hidden=false;pm.hidden=true;};
