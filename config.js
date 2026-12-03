@@ -79,3 +79,44 @@ document.addEventListener("DOMContentLoaded",function(){["/phone.js?v=2","/addr.
 document.addEventListener("DOMContentLoaded",function(){if(!document.getElementById("cats"))return;var s=document.createElement("script");s.src="/ydcat.js?v=2";document.head.appendChild(s)});
 /* шрифт Fira Sans (01.12.2026) — как у redsale. Чтобы вернуть прежний — удалить этот блок и правило «шрифт везде» в yd.css */
 (function(){var p=document.createElement("link");p.rel="preconnect";p.href="https://fonts.gstatic.com";p.crossOrigin="";document.head.appendChild(p);var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap";document.head.appendChild(l)})();
+
+/* email-kod (03.12.2026, ЗАМ): в письме входа desilvo приходит код — под формой «По e-mail» появляется поле для кода (как на abisto.by).
+   Ссылка из письма тоже работает. Чтобы отключить — удалить этот блок. */
+(function(){try{
+  function client(){try{if(typeof sb!=="undefined"&&sb&&sb.auth)return sb}catch(e){}
+    return window.supabase&&window.MIGOM?window.supabase.createClient(window.MIGOM.url,window.MIGOM.key):null}
+  function show(f,m,email,keep){
+    if(!keep)m.textContent="Письмо отправлено на "+email+". Введите код из письма или нажмите на ссылку в нём. Письмо может попасть в «Спам».";
+    var old=document.getElementById("lcodeBox");if(old)old.remove();
+    var box=document.createElement("div");box.id="lcodeBox";box.style.cssText="margin-top:10px";
+    box.innerHTML='<div style="display:flex;gap:8px"><input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Код из письма" aria-label="Код из письма" style="flex:1;min-width:0"><button type="button" class="btn">Войти</button></div><p class="small err" hidden style="margin-top:6px"></p>';
+    f.insertAdjacentElement("afterend",box);
+    var inp=box.querySelector("input"),btn=box.querySelector("button"),p=box.querySelector("p");
+    function err(t){p.textContent=t;p.hidden=false;btn.disabled=false}
+    async function go(){
+      var code=inp.value.replace(/\D/g,"");if(code.length<6)return err("Введите код из письма (6 цифр).");
+      btn.disabled=true;p.hidden=true;
+      try{var c=client();if(!c)return err("Не удалось войти. Обновите страницу.");
+        var r=await c.auth.verifyOtp({email:email,token:code,type:"email"});
+        if(r.error){var r2=await c.auth.verifyOtp({email:email,token:code,type:"magiclink"});if(!r2.error)r=r2}
+        if(r.error)return err(/expired|invalid/i.test(r.error.message)?"Код неверный или устарел. Запросите новый.":"Не удалось войти: "+r.error.message);
+        location.hash="#me";location.reload();
+      }catch(x){err("Не удалось войти. Попробуйте ещё раз.")}
+    }
+    btn.onclick=go;inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
+    try{inp.focus()}catch(e){}
+  }
+  document.addEventListener("submit",function(e){
+    var f=e.target;if(!f||f.id!=="lf")return;
+    var em=f.querySelector("input[type=email]"),email=em?em.value.trim():"",n=0;
+    var old=document.getElementById("lcodeBox");if(old)old.remove();
+    var t=setInterval(function(){
+      var m=document.getElementById("lmsg");if(++n>240){clearInterval(t);return}
+      if(!m||m.hidden||!m.textContent)return;
+      clearInterval(t);
+      if(/err/.test(m.className)){var s=/after (\d+) second/i.exec(m.textContent);
+        if(s){m.textContent="Письмо уже отправлено — введите код из него. Новое можно запросить через "+s[1]+" сек.";if(email)show(f,m,email,true)}return}
+      if(email)show(f,m,email);
+    },250);
+  },true);
+}catch(e){}})();
