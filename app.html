@@ -663,7 +663,7 @@ async function phoneGate(form,force){
   if(!form||(!force&&await phoneOk()))return;
   let g=form.parentNode.querySelector(".pgate");if(!g){g=document.createElement("div");g.className="pgate";form.before(g)}
   form.hidden=true;
-  g.innerHTML='<b>📱 Подтвердите номер телефона</b><p>Писать сообщения могут только пользователи с подтверждённым номером — так мы защищаем от мошенников. Это займёт 10 секунд: бот попросит поделиться номером.</p><button type="button" class="btn" id="pgGo" style="background:#2AABEE">Подтвердить через Telegram</button><p class="small muted" id="pgMsg"></p>';
+  g.innerHTML='<b>📱 Подтвердите номер телефона</b><p>Писать сообщения могут пользователи с подтверждённым номером телефона или подтверждённой почтой — так мы защищаем от мошенников. Подтвердите номер через Telegram (10 секунд: бот попросит поделиться номером) или войдите на сайт по e-mail с кодом из письма.</p><button type="button" class="btn" id="pgGo" style="background:#2AABEE">Подтвердить через Telegram</button><p class="small muted" id="pgMsg"></p>';
   g.querySelector("#pgGo").onclick=async()=>{const m=g.querySelector("#pgMsg");m.textContent="Готовим ссылку…";let r={};
     try{const {data:{session:ss}}=await sb.auth.getSession();r=await (await fetch(MIGOM.url+"/functions/v1/tg",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(ss&&ss.access_token)},body:JSON.stringify({action:"verify_start"})})).json()}catch(e){}
     if(r.status==="ok"){g.remove();form.hidden=false;return}
