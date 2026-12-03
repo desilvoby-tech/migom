@@ -7,13 +7,14 @@ window.MIGOM = {
   mailru: true
 };
 /* antibot — ОБЩИЙ для abisto.by, desilvo.by, kepler.by (03.12.2026, ЗАМ). Один и тот же блок на всех сайтах.
-   Cloudflare Turnstile, виджет «antibot-obshchij» (аккаунт primerakc), один ключ на все сайты.
+   Cloudflare Turnstile (аккаунт primerakc), у каждого сайта свой виджет и ключ: abisto-vhod, desilvo-vhod, kepler-zayavki — ключ выбирается по адресу сайта.
    window.Antibot.token() — окно «Проверка, что вы не робот», возвращает токен.
    Вход Supabase (письма и коды входа, регистрация, сброс пароля) защищается автоматически: токен уходит как captchaToken.
    Нужен https://challenges.cloudflare.com в CSP (script-src, frame-src). Чтобы отключить — удалить этот блок. */
 (function(){try{
   if(window.Antibot)return;
-  var SITEKEY="0x4AAAAAAGd9vNIbAqrGE_V6", apiP=null;
+  var KEYS={"abisto.by":"0x4AAAAAAGd9vNIbAqrGE_V6","desilvo.by":"0x4AAAAAAGeAQ-_j-b5CbPJj","kepler.by":"0x4AAAAAAGeAY8V02OSyeGqv"};
+  var SITEKEY=KEYS[location.hostname.replace(/^www\./,"")]||KEYS["abisto.by"], apiP=null;
   function loadApi(){
     if(window.turnstile)return Promise.resolve();
     if(apiP)return apiP;
