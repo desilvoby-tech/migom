@@ -97,10 +97,11 @@
     box.innerHTML = '<div><b>Уведомления</b> <span class="muted">— отклики исполнителей, сообщения в чате, статус заявки</span></div>'
       + '<table class="ntf" style="margin-top:6px"><tbody>'
       + '<tr><td>📧 На почту' + (em ? ' <span class="muted">' + escH(em) + '</span>' : ' <span class="muted">— почта не указана</span>') + '</td><td>' + tgl('data-np-mail="1"', em && p.enabled, !em || p.missing) + '</td></tr>'
-      + '<tr><td>✈️ В Telegram <span class="muted">' + (tg ? "подключён" : "— не подключён (кнопка «Подключить Telegram» на этой странице)") + '</span></td><td>' + tgl("", tg, true) + '</td></tr>'
+      + '<tr><td>✈️ В Telegram <span class="muted">' + (tg ? "подключён" : "— не подключён (кнопка «Подключить Telegram» выше)") + '</span></td><td>' + tgl("", tg, true) + '</td></tr>'
       + '</tbody></table>'
       + '<p class="small muted" style="margin:6px 0 0">' + (tg ? "Telegram подключён — уведомления приходят и в Telegram, и на почту. Письма можно выключить переключателем; Telegram отключается кнопкой «Отключить» в блоке Telegram." : "Telegram не подключён — уведомления приходят на почту.") + '</p>';
-    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    var nx = anchor.nextElementSibling, ref = nx && /Telegram/.test(nx.textContent) ? nx : anchor; // после блока Telegram
+    ref.parentNode.insertBefore(box, ref.nextSibling);
     var c = box.querySelector("[data-np-mail]");
     if (c) c.onchange = async function () {
       if (!c.checked && !tg && !confirmOff()) { c.checked = true; return; }
@@ -109,7 +110,28 @@
   }
   function confirmOff() { return window.confirm("Telegram не подключён. Если выключить письма, об откликах и сообщениях вы узнаете только на сайте. Выключить?"); }
 
+  // ---------- подтверждение номера: одна кнопка «Подключить Telegram и подтвердить номер» + подсказка ----------
+  function fixVerify() {
+    var am = document.getElementById("am"); if (!am || am.hasAttribute("data-npv")) return;
+    am.setAttribute("data-npv", "1");
+    var pr = g("profile") || {}, b = am.querySelector("#pvGo");
+    var green = document.querySelector('a.btn[href^="https://t.me/desilvo_bot?start="]');
+    if (green) {
+      var hint = green.parentNode.querySelector("span.small.muted");
+      if (hint && !hint.hasAttribute("data-npv")) { hint.setAttribute("data-npv", "1"); hint.textContent = "Откроется бот @desilvo_bot: нажмите в нём «Старт», затем «📱 Поделиться номером». Номер подтвердится, уведомления начнут приходить в Telegram, а статус здесь обновится сам."; }
+      if (/start=$/.test(green.getAttribute("href")) && client() && me()) // нет кода привязки — берём из профиля
+        client().from("profiles").select("tg_code").eq("id", me().id).maybeSingle().then(function (r) { if (r && r.data && r.data.tg_code) green.href = "https://t.me/desilvo_bot?start=" + encodeURIComponent(r.data.tg_code); });
+    }
+    if (!b || pr.tg_chat_id || !green) return; // Telegram уже подключён — синяя кнопка нужна
+    b.style.display = "none";
+    var d = document.createElement("div"); d.className = "small"; d.style.cssText = "margin-top:6px;width:100%";
+    d.innerHTML = '📱 Номер подтверждается через Telegram: нажмите <a href="#" data-npv-go="1"><b>«Подключить Telegram и подтвердить номер»</b></a> ниже — бот попросит «Поделиться номером». Заодно включатся уведомления в Telegram.';
+    b.parentNode.appendChild(d);
+    d.querySelector("[data-npv-go]").onclick = function (e) { e.preventDefault(); green.scrollIntoView({ behavior: "smooth", block: "center" }); green.style.outline = "3px solid #F2A93B"; setTimeout(function () { green.style.outline = ""; }, 2500); };
+  }
+
   function scan() {
+    try { fixVerify(); } catch (e) { console.warn("notify-prefs", e); }
     if (busy || !client() || !me()) return;
     var t = document.querySelector("table.ntf:not([data-np]):not([style])");
     if (t && /Почта/.test(t.textContent)) { busy = true; master(t).catch(function (e) { console.warn("notify-prefs", e); }).finally(function () { busy = false; }); return; }
