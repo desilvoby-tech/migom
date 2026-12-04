@@ -1,5 +1,5 @@
 /* hero-pic (04.12.2026, ЗАМ): картинка в первом блоке главной desilvo.by.
-   Компьютер (от 900 px): текст слева, картинка /img/hero.svg справа. Телефон и планшет — без картинки, как было.
+   Компьютер (от 900 px): текст слева (по центру своей половины), картинка /img/hero.svg справа. Телефон и планшет — без картинки, как было.
    Чтобы убрать — удалить блок hero-pic в config.js. */
 (function(){try{
   var w=document.querySelector(".hero .wrap");
@@ -7,10 +7,10 @@
   var st=document.createElement("style");
   st.textContent=".hero-pic{display:none}"+
     "@media(min-width:900px){"+
-    ".hero .wrap.hp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;text-align:left}"+
-    ".hero .wrap.hp .sub{margin-left:0;margin-right:0}"+
-    ".hero .wrap.hp .search{margin-left:0;margin-right:0;max-width:none}"+
-    ".hero .wrap.hp .tags{justify-content:flex-start}"+
+    ".hero .wrap.hp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;text-align:center}"+
+    ".hero .wrap.hp .sub{margin-left:auto;margin-right:auto}"+
+    ".hero .wrap.hp .search{margin-left:auto;margin-right:auto;max-width:none}"+
+    ".hero .wrap.hp .tags{justify-content:center}"+
     ".hero-pic{display:block}"+
     ".hero-pic img{display:block;width:100%;height:auto;max-width:520px;margin-left:auto}}";
   document.head.appendChild(st);
