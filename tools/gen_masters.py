@@ -49,6 +49,26 @@ def lst(x):
     return [str(v) for v in (x or []) if v and str(v) != "Другой город"]
 
 
+# предложный падеж для описаний; города не из списка выводятся без предлога
+CITY_IN = {
+    "Минск": "Минске", "Брест": "Бресте", "Барановичи": "Барановичах", "Пинск": "Пинске", "Витебск": "Витебске",
+    "Орша": "Орше", "Новополоцк": "Новополоцке", "Полоцк": "Полоцке", "Гомель": "Гомеле", "Мозырь": "Мозыре",
+    "Жлобин": "Жлобине", "Светлогорск": "Светлогорске", "Речица": "Речице", "Калинковичи": "Калинковичах",
+    "Рогачёв": "Рогачёве", "Гродно": "Гродно", "Лида": "Лиде", "Слоним": "Слониме", "Волковыск": "Волковыске",
+    "Могилёв": "Могилёве", "Бобруйск": "Бобруйске", "Горки": "Горках", "Осиповичи": "Осиповичах",
+    "Борисов": "Борисове", "Молодечно": "Молодечно", "Солигорск": "Солигорске", "Жодино": "Жодино",
+    "Слуцк": "Слуцке", "Дзержинск": "Дзержинске",
+}
+
+
+def where(cities):
+    if not cities:
+        return " в Беларуси"
+    if all(c in CITY_IN for c in cities):
+        return " в " + ", ".join(CITY_IN[c] for c in cities)
+    return " — " + ", ".join(cities)
+
+
 def price_rows(m):
     rows = []
     for p in m.get("prices") or []:
@@ -90,7 +110,7 @@ def page(m):
         title = "%s — %s | desilvo" % (m.get("name") or "Исполнитель", city_txt)
     about = (m.get("about") or "").strip()
     kw = ", ".join(x for x in [m.get("name"), "мастер " + svc_txt, svc_txt + " " + city_txt, "частный мастер " + city_txt, "вызвать мастера " + city_txt, "исполнитель", "отзывы", "desilvo"] if x)
-    desc = ("%s: %s в %s. %s" % (m.get("name") or "Исполнитель", svc_txt, city_txt, re.sub(r"\s+", " ", about)))[:157].rstrip()
+    desc = ("%s: %s%s. %s" % (m.get("name") or "Исполнитель", svc_txt, where(cities), re.sub(r"\s+", " ", about)))[:157].rstrip()
     if len(desc) == 157:
         desc += "…"
     robots = "noindex,follow" if is_thin(m) else "index,follow"
@@ -99,13 +119,16 @@ def page(m):
     if m.get("legal_status"): facts.append(("Статус", m["legal_status"]))
     if cities: facts.append(("Города", city_txt))
     if m.get("districts"): facts.append(("Районы", ", ".join(lst(m["districts"]))))
-    if m.get("price_from"): facts.append(("Цены", "от %s BYN" % m["price_from"]))
-    rt = rating_html(m)
-    if rt: facts.append(("Рейтинг", rt))
-    if (m.get("done_count") or 0) > 0: facts.append(("Выполнено заказов", str(m["done_count"])))
     pr = price_rows(m)
     priced = {s for s, _ in pr}
     pr += [(s, "договорная") for s in svcs if s not in priced]
+    if m.get("price_from"):
+        # если в таблице все цены договорные, «от N» вверху ей противоречит
+        all_deal = bool(pr) and all(v == "договорная" for _, v in pr)
+        facts.append(("Цены", "договорная" if all_deal else "от %s BYN" % m["price_from"]))
+    rt = rating_html(m)
+    if rt: facts.append(("Рейтинг", rt))
+    if (m.get("done_count") or 0) > 0: facts.append(("Выполнено заказов", str(m["done_count"])))
     svc_links = "".join('<li><a href="/uslugi/">%s</a></li>' % E(s) for s in svcs) if False else "".join("<li>%s</li>" % E(s) for s in svcs)
     ld = {"@context": "https://schema.org", "@type": "ProfilePage", "url": url, "name": title,
           "mainEntity": {"@type": "Person", "name": m.get("name") or "Исполнитель", "jobTitle": ", ".join(svcs[:3]) or None,
