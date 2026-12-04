@@ -21,3 +21,5 @@
     return rest.length&&rest.length<qs.length?orig(rest,fuzzy):r;
   };
 })();
+/* notify-prefs (04.12.2026, ЗАМ): в настройках кабинета выбор, куда приходят уведомления — почта и/или Telegram. Чтобы отключить — удалить эту строку. */
+(function(){if(!/\/app(\.html)?$/.test(location.pathname))return;var s=document.createElement("script");s.src="/notify-prefs.js?v=1";document.head.appendChild(s)})();
