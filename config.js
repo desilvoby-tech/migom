@@ -120,3 +120,5 @@ document.addEventListener("DOMContentLoaded",function(){if(!document.getElementB
     },250);
   },true);
 }catch(e){}})();
+/* hero-pic (04.12.2026, ЗАМ): картинка справа в первом блоке главной на компьютере. Чтобы отключить — удалить этот блок. */
+document.addEventListener("DOMContentLoaded",function(){if(!document.getElementById("heroSearch"))return;var s=document.createElement("script");s.src="/hero-pic.js?v=1";document.head.appendChild(s)});
