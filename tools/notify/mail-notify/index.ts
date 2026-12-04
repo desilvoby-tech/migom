@@ -1,4 +1,7 @@
-// Edge Function "mail-notify" v3 (04.12.2026, ЗАМ) — уведомления desilvo.by на почту.
+// Edge Function "mail-notify" v3.1 (04.12.2026, ЗАМ) — уведомления desilvo.by и abisto.by на почту.
+// v3.1 (решение владельца 04.12.2026, 14:30): Telegram не подключён → уведомления на почту;
+//   Telegram подключён → на почту только важное (urgent): «Вас выбрали исполнителем» с контактами клиента.
+//   MAIL_ALWAYS="1" — вернуть v3 (писать на почту всем, и с Telegram тоже).
 // Основа — v2 (Nout-4 / Nout-5, 03.12.2026). Что нового в v3 (решение владельца 04.12.2026):
 //   • Telegram не подключён → уведомления приходят на почту.
 //   • Telegram подключён → и на почту, и в Telegram (раньше почта таким не писалась).
@@ -11,7 +14,7 @@
 //
 // Переменные окружения контейнера functions (скрипт вписывает их сам):
 //   MAIL_SITE=desilvo, SMTP_HOST/PORT/USER/PASS (Brevo), MAIL_FROM, SMTP_SENDER_NAME, MAIL_NOTIFY_SECRET, MAIL_FN_URL
-//   MAIL_SKIP_IF_TG="1" — вернуть старое поведение (не писать на почту тем, у кого есть Telegram)
+//   MAIL_SKIP_IF_TG="1" — не писать тем, у кого есть Telegram, даже важное
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY — уже есть в контейнере.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
@@ -37,6 +40,7 @@ const FROM_NAME = env("SMTP_SENDER_NAME") || env("MAIL_FROM_NAME") || SITE_NAME;
 const SECRET = env("MAIL_NOTIFY_SECRET") || env("NOTIFY_SECRET");
 const FN_URL = env("MAIL_FN_URL") || env("PUBLIC_FN_URL");
 const SKIP_IF_TG = env("MAIL_SKIP_IF_TG") === "1";
+const MAIL_ALWAYS = env("MAIL_ALWAYS") === "1";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -53,13 +57,13 @@ const tel = (ph: unknown) => {
 };
 
 // Почта получателя, если ему можно и нужно писать; иначе null.
-async function recipient(userId: string | null | undefined) {
+async function recipient(userId: string | null | undefined, urgent = false) {
   if (!userId) return null;
   const { data, error } = await sb.auth.admin.getUserById(userId);
   const u = data?.user;
   if (error || !u?.email || !(u.email_confirmed_at || (u as { confirmed_at?: string }).confirmed_at)) return null;
   if (/@telegram\./i.test(u.email)) return null; // технический адрес входа через Telegram — писать некуда
-  if (SKIP_IF_TG) {
+  if (SKIP_IF_TG || (!MAIL_ALWAYS && !urgent)) { // есть Telegram → письмо только важное
     const { data: p } = await sb.from("profiles").select("*").eq("id", userId).maybeSingle();
     if (p && (p.tg_chat_id || p.notify_chat_id)) return null;
     if (SITE === "desilvo") {
@@ -99,7 +103,7 @@ async function send(to: string, token: string | null, subject: string, lines: st
   const htmlContent = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:560px">
 ${lines.filter(Boolean).map((l) => `<p style="margin:0 0 12px">${l}</p>`).join("\n")}
 <p style="margin:20px 0"><a href="${btnUrl}" style="background:#4BAE2F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">${esc(btnText)}</a></p>
-<p style="font-size:12px;color:#888;margin-top:28px">Письмо отправлено автоматически сайтом ${esc(SITE_NAME)} (${SITE_URL.replace("https://", "")}). Куда присылать уведомления — на почту, в Telegram или туда и туда — можно выбрать в настройках на сайте.${unsub ? `<br>
+<p style="font-size:12px;color:#888;margin-top:28px">Письмо отправлено автоматически сайтом ${esc(SITE_NAME)} (${SITE_URL.replace("https://", "")}).${SITE === "desilvo" ? " Если подключить Telegram, уведомления будут приходить туда, а на почту — только важные." : ""}${unsub ? `<br>
 Не хотите получать письма? <a href="${unsub}" style="color:#888">Отписаться</a>.` : ""}</p></div>`;
   const text = htmlContent.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, "")
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
@@ -203,7 +207,7 @@ async function desilvoAssigned(id: number) {
   if (!r) return "no request";
   if (!r.master_id || (r.status && r.status !== "assigned")) return "not assigned";
   const mid = r.master_id as string;
-  const rc = await recipient(mid);
+  const rc = await recipient(mid, true); // важное: письмо и при подключённом Telegram
   if (!rc) return "skip recipient";
   const th = `asg:${r.id}:${mid}`;
   if (!(await claim(mid, th, 60 * 24 * 365))) return "already sent";
@@ -283,11 +287,11 @@ Deno.serve(async (req) => {
   let p: { table?: string; op?: string; id?: number; ping?: unknown; test?: string };
   try { p = await req.json(); } catch { return json({ result: "bad json" }, 400); }
 
-  if (p.ping) return json({ result: "pong", site: SITE, v: 3 });
+  if (p.ping) return json({ result: "pong", site: SITE, v: 3, tg: MAIL_ALWAYS ? "always" : "urgent" });
   if (typeof p.test === "string") {
     if (!/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(p.test)) return json({ result: "bad address" }, 400);
     const err = await send(p.test, null, `Тест: уведомления ${SITE_NAME} на почту работают`,
-      [`Это тестовое письмо сайта ${esc(SITE_NAME)}.`, `Если вы его видите — уведомления будут приходить на почту: всем, у кого не подключён Telegram, и вместе с Telegram тем, у кого он подключён (отправитель ${esc(FROM_EMAIL)}).`],
+      [`Это тестовое письмо сайта ${esc(SITE_NAME)}.`, `Если вы его видите — уведомления будут приходить на почту тем, у кого не подключён Telegram; тем, у кого подключён, — только важные (отправитель ${esc(FROM_EMAIL)}).`],
       "Открыть сайт", SITE_URL);
     return json({ result: err ? "send failed: " + err : "sent", from: FROM_EMAIL });
   }
