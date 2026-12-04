@@ -66,6 +66,32 @@ else
   [ -n "$NU" ] && [ -n "$NK" ] || die "логин или ключ не введены. Ничего не изменено."
 fi
 
+# ---------- 1б. проверка логина и ключа ДО изменений (ошибка — ничего не меняем, остаётся как было) ----------
+if [ -n "$NU" ]; then
+  NU=$(printf '%s' "$NU" | tr -d '[:space:][:cntrl:]')
+  NK=$(printf '%s' "$NK" | tr -cd 'A-Za-z0-9_-')   # убираем пробелы, переносы и невидимые символы от вставки
+  echo "  ключ: вставлено ${#NK} символов, начало: ${NK:0:9}…"
+  case "$NK" in
+    xsmtpsib-*) ;;
+    xkeysib-*) die "это ключ API (xkeysib-), а нужен SMTP key (xsmtpsib-): Brevo → SMTP & API → вкладка SMTP → Generate SMTP key. Ничего не изменено." ;;
+    *) die "ключ должен начинаться с xsmtpsib- (вставлено ${#NK} символов). Вставляйте правой кнопкой мыши. Ничего не изменено." ;;
+  esac
+  export NU NK
+  R=$(python3 - <<'PY2'
+import os, smtplib, ssl
+try:
+    s = smtplib.SMTP("smtp-relay.brevo.com", 587, timeout=20); s.ehlo(); s.starttls(context=ssl.create_default_context()); s.ehlo()
+    s.login(os.environ["NU"], os.environ["NK"]); s.quit(); print("OK")
+except smtplib.SMTPAuthenticationError as e:
+    print("AUTH " + str(e.smtp_code) + " " + e.smtp_error.decode("utf-8", "ignore")[:200])
+except Exception as e:
+    print("ERR " + str(e)[:200])
+PY2
+)
+  echo "  проверка входа в Brevo: $R"
+  [ "$R" = "OK" ] || die "Brevo не принял логин/ключ ($R). Проверьте Login на вкладке SMTP и создайте новый SMTP key. Почта осталась как была. Ничего не изменено."
+fi
+
 # ---------- 2. копии ----------
 mkdir -p "$BK"; chmod 700 "$BK"
 cp -p "$ENVF" "$BK/env"; cp -p "$DCF" "$BK/docker-compose.yml"
