@@ -122,3 +122,37 @@ document.addEventListener("DOMContentLoaded",function(){if(!document.getElementB
 }catch(e){}})();
 /* hero-pic (04.12.2026, ЗАМ): картинка справа в первом блоке главной на компьютере. Чтобы отключить — удалить этот блок. */
 document.addEventListener("DOMContentLoaded",function(){if(!document.getElementById("heroSearch"))return;var s=document.createElement("script");s.src="/hero-pic.js?v=1";document.head.appendChild(s)});
+/* tasks-city (05.12.2026, ЗАМ, P2-1): в кабинете «Задания» (#tasks) по умолчанию «Все города» — город из геолокации больше не подставляется;
+   город фильтра берётся только из явного выбора в списке «Город» (localStorage "tasks_city"). Если в выбранном городе пусто —
+   «В городе X пока нет заданий — есть N в других городах» + кнопка «Показать все города». Чтобы отключить — удалить этот блок. */
+(function(){try{
+  if(!/^\/app(\.html)?$/.test(location.pathname))return;
+  var K="tasks_city";
+  function chosen(){try{var c=localStorage.getItem(K)||"";return (typeof CITIES!=="undefined"&&CITIES.indexOf(c)>=0)?c:""}catch(e){return ""}}
+  function wrap(){
+    if(typeof window.vTasks!=="function"||window.vTasks.__tc)return;
+    var orig=window.vTasks;
+    var w=async function(){
+      try{tCity=chosen()}catch(e){}
+      await orig.apply(this,arguments);
+      try{
+        var el=document.querySelector("#tl .empty");
+        if(!tCity||!el||!/Открытых заданий пока нет/.test(el.textContent))return;
+        var city=tCity,q=sb.from("public_tasks").select("*",{count:"exact",head:true});if(tSvc)q=q.eq("service",tSvc);
+        var r=await q,n=r&&r.count;
+        if(!(n>0)||!el.isConnected||tCity!==city)return;
+        el.textContent="В городе "+city+" пока нет заданий — есть "+n+" в других городах.";
+        var d=document.createElement("div");d.style.marginTop="10px";
+        var b=document.createElement("button");b.type="button";b.className="btn sm";b.textContent="Показать все города";
+        b.onclick=function(){try{localStorage.removeItem(K)}catch(_){}window.vTasks()};
+        d.appendChild(b);el.appendChild(d);
+      }catch(e){}
+    };
+    w.__tc=1;window.vTasks=w;
+  }
+  document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="tc"){try{t.value?localStorage.setItem(K,t.value):localStorage.removeItem(K)}catch(_){}}},true);
+  /* обёртку ставим в момент GEO.start() — app.html вызывает его прямо перед первым route() */
+  var g0;Object.defineProperty(window,"GEO",{configurable:true,enumerable:true,get:function(){return g0},
+    set:function(v){g0=v;if(v&&typeof v.start==="function"&&!v.start.__tc){var s=v.start;v.start=function(){wrap();return s.apply(this,arguments)};v.start.__tc=1}}});
+  document.addEventListener("DOMContentLoaded",wrap);
+}catch(e){}})();
