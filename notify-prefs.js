@@ -1,4 +1,4 @@
-/* notify-prefs.js (04.12.2026, ЗАМ) — выбор каналов уведомлений desilvo: почта и/или Telegram.
+/* notify-prefs.js (04.12.2026, ЗАМ; v2 14:40 — с Telegram на почту только важное) — каналы уведомлений desilvo: почта и/или Telegram.
    Исполнитель: в таблице «Уведомления» (Настройки) оживает столбец «Почта» — master_settings.email_new / email_chat / email_reviews.
    Клиент: в настройках появляется блок «Уведомления» с переключателем «На почту» — mail_prefs.enabled.
    Письма отправляет функция mail-notify на сервере (tools/notify-channels.sh). Отключить: убрать строку загрузки в config.js. */
@@ -76,7 +76,7 @@
     else if (!p.enabled) info.innerHTML = '📧 Письма на <b>' + escH(em) + '</b> выключены. <a href="#" data-np-on="1">Включить письма</a>';
     else {
       var pr0 = g("profile") || {}, M0 = g("master") || {}, tg0 = !!(pr0.tg_chat_id || M0.telegram_chat_id);
-      info.innerHTML = "📧 Письма приходят на <b>" + escH(em) + "</b>. " + (tg0 ? "Telegram подключён — уведомления приходят и на почту, и в Telegram." : "Telegram не подключён — уведомления приходят на почту.") + " Выберите, что куда присылать:";
+      info.innerHTML = "📧 Письма приходят на <b>" + escH(em) + "</b>. " + (tg0 ? "Telegram подключён — уведомления приходят в Telegram, а на почту только важные (вас выбрали исполнителем — с контактами клиента)." : "Telegram не подключён — уведомления приходят на почту.") + " Выберите, что куда присылать:";
     }
     table.parentNode.insertBefore(info, table);
     var on = info.querySelector("[data-np-on]");
@@ -99,7 +99,7 @@
       + '<tr><td>📧 На почту' + (em ? ' <span class="muted">' + escH(em) + '</span>' : ' <span class="muted">— почта не указана</span>') + '</td><td>' + tgl('data-np-mail="1"', em && p.enabled, !em || p.missing) + '</td></tr>'
       + '<tr><td>✈️ В Telegram <span class="muted">' + (tg ? "подключён" : "— не подключён (кнопка «Подключить Telegram» выше)") + '</span></td><td>' + tgl("", tg, true) + '</td></tr>'
       + '</tbody></table>'
-      + '<p class="small muted" style="margin:6px 0 0">' + (tg ? "Telegram подключён — уведомления приходят и в Telegram, и на почту. Письма можно выключить переключателем; Telegram отключается кнопкой «Отключить» в блоке Telegram." : "Telegram не подключён — уведомления приходят на почту.") + '</p>';
+      + '<p class="small muted" style="margin:6px 0 0">' + (tg ? "Telegram подключён — уведомления приходят в Telegram и на почту не дублируются. Если отключить Telegram, они снова будут приходить на почту (если переключатель включён)." : "Telegram не подключён — уведомления приходят на почту.") + '</p>';
     var nx = anchor.nextElementSibling, ref = nx && /Telegram/.test(nx.textContent) ? nx : anchor; // после блока Telegram
     ref.parentNode.insertBefore(box, ref.nextSibling);
     var c = box.querySelector("[data-np-mail]");
