@@ -4,7 +4,7 @@
 -- Новым исполнителям бонус начисляется автоматически при создании анкеты. Повторный запуск безопасен.
 -- Размер бонуса: поменять число в ds_bonus_amount() и запустить скрипт ещё раз (новым — новая сумма, старым не добавляется).
 create or replace function public.ds_bonus_amount() returns numeric
-language sql immutable as $$ select 100.00::numeric $$;
+language sql immutable as $$ select 50.00::numeric $$;
 
 -- Исполнители, у которых бонуса ещё не было (демо-анкеты пропускаются).
 insert into public.balance_ops(master_id, amount, kind, method, ref)
