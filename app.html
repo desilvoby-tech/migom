@@ -1020,7 +1020,7 @@ function candidateRating(m){
   const count=m.ext_reviews_count;
   return [
     score>0?'<span class="pf-r">'+score.toLocaleString("ru-RU",{maximumFractionDigits:1})+' ★</span>':"",
-    count!=null?'<span class="small">'+plr(count,["отзыв","отзыва","отзывов"])+'</span>':""
+    count!=null?'<span class="small">'+plr(count,["оценка","оценки","оценок"])+'</span>':""
   ].filter(Boolean).join(" ");
 }
 function renderCandidate(m){
@@ -1035,7 +1035,7 @@ function renderCandidate(m){
     +section(0,about?'<p>'+esc(about)+'</p>':'<p class="muted">Уточним детали работы по заявке.</p>')
     +section(1,'<div class="pf-list">'+m.services.map(value=>'<div class="item pf-row"><span>'+esc(value)+'</span><span class="small muted">Стоимость уточняется</span></div>').join("")+'</div>')
     +section(2,'<div class="pf-dots">'+m.cities.map(value=>'<span>'+esc(value)+'</span>').join("")+'</div>'+((m.work_modes||[]).length?'<div class="tags" style="margin-top:8px">'+m.work_modes.map(value=>'<span class="chip">'+esc(value)+'</span>').join(" ")+'</div>':''))
-    +section(3,rating?'<div class="pf-rt">'+rating+'</div><p class="small muted">Источник — '+CANDIDATE_RATING_SOURCE+'.</p>':'<p class="muted">Рейтинг и число отзывов пока не добавлены.</p>')
+    +section(3,rating?'<div class="pf-rt">'+rating+'</div><p class="small muted">Источник — '+CANDIDATE_RATING_SOURCE+'.</p>':'<p class="muted">Рейтинг и число оценок пока не добавлены.</p>')
     +'</div></div>';
   bindProfileNavigation();
 }
