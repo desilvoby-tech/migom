@@ -261,6 +261,8 @@ h1,h2,h3{font-weight:900}
 const CITIES=["Минск","Брест","Витебск","Гомель","Гродно","Могилёв","Барановичи","Бобруйск","Борисов","Пинск","Орша","Мозырь","Солигорск","Новополоцк","Лида","Молодечно","Полоцк","Жлобин","Светлогорск","Речица","Слуцк","Жодино",...(window.GEO&&GEO.cities?GEO.cities.filter(c=>!["Минск","Брест","Витебск","Гомель","Гродно","Могилёв","Барановичи","Бобруйск","Борисов","Пинск","Орша","Мозырь","Солигорск","Новополоцк","Лида","Молодечно","Полоцк","Жлобин","Светлогорск","Речица","Слуцк","Жодино"].includes(c)).sort((a,b)=>a.localeCompare(b,"ru")):[]),"Другой город"];
 let SERVICES=["Мастер на час","Электрик","Сантехник","Плиточник","Ремонт квартиры","Установка дверей","Ремонт телефона","Ремонт ноутбука","Ремонт компьютера","Ремонт телевизора","Ремонт холодильника","Ремонт стиральной машины","Сборка мебели","Перетяжка мебели","Мебель на заказ","Генеральная уборка","Мойка окон","Химчистка мебели","Маникюр","Парикмахер","Массаж","Визажист","Наращивание ресниц","Репетитор по математике","Репетитор по английскому","Подготовка к ЦЭ","Автоэлектрик","Шиномонтаж","Ремонт авто","Фотограф","Видеограф","Ведущий","Аниматор","Няня","Сиделка","Грузчики","Переезд","Психолог","Другое"];
 const MCOLS="id,name,services,cities,about,experience,legal_status,price_from,photo_url,verified_passport,verified_phone,approved,blocked,rating,reviews_count,done_count,created_at,photos,tax_status,verified_tax,districts,work_address,hobby,video_url,work_start,education,work_history,achievements,prices,works,is_demo,work_modes,ext_source,ext_url,ext_rating,ext_reviews_count,ext_done_count,ext_since,ext_reviews,imported";
+const CANDIDATE_NAME="Участие не подтверждено";
+const isCandidate=m=>m.name===CANDIDATE_NAME;
 const WMODES=["Выезжаю к клиенту","Работаю у себя","На объекте заказчика","Онлайн"];
 let fQ="",fMode="";
 const ST={new:["Ищем исполнителя","w"],assigned:["Исполнитель выбран","g"],done:["Выполнена",""],cancelled:["Отменена","r"]};
@@ -332,6 +334,7 @@ function route(){
   if(h==="masters") return vMasters();
   if(h==="tasks") return vTasks();
   if(h==="reg"){if(!session){try{sessionStorage.setItem("role","m")}catch(e){}return vLogin();}return vReg();}
+  if(h.startsWith("new/")){const [service,city]=location.hash.slice(5).split("/").map(decodeURIComponent);return vNew(service,CITIES.includes(city)?city:"");}
   if(h==="new"||h.startsWith("new-")) return vNew(h.startsWith("new-")?decodeURIComponent(h.slice(4)):"");
   if(h==="admin") return vAdmin();
   if(h==="settings"){if(!session)return vLogin();return vSettings();}
@@ -810,10 +813,11 @@ function againFill(){let t="";try{t=sessionStorage.getItem("ds_again")||""}catch
 addEventListener("hashchange",()=>{if(/^#new/.test(location.hash))againFill()});
 const WKEY="desilvo-draft";
 function wSave(){try{sessionStorage.setItem(WKEY,JSON.stringify(W))}catch(e){}}
-function vNew(pre){
+function vNew(pre,city){
   const p=profile||{};
   let saved=null;try{saved=JSON.parse(sessionStorage.getItem(WKEY)||"null")}catch(e){}
   W=saved&&!pre?saved:{cat:null,svc:"",ans:{},other:{},day:null,slot:"В любое время",city:((window.GEO&&GEO.get()||{}).city)||p.city||(typeof fCity!=="undefined"&&fCity)||"",step:0};
+  if(city){W.city=city;wSave();}
   if(!W.other)W.other={};if(W.step==null)W.step=0;
   loadPop();
   if(pre){const c=WCATS.find(c=>c.s.includes(pre));if(c)W.cat=c.t;W.svc=pre;W.step=c?1:1;}
@@ -1010,6 +1014,14 @@ async function vMaster(id){
   V.innerHTML='<div class="empty">Загрузка…</div>';
   const m=(await sb.from("masters").select(MCOLS).eq("id",id).maybeSingle()).data;
   if(!m||(m.is_demo&&!(profile&&profile.role==="admin"))){V.innerHTML='<div class="empty">Исполнитель не найден или анкета ещё на проверке.</div>';return;}
+  if(isCandidate(m)){
+    if(location.hash!=="#m-"+id)return;
+    if(m.blocked||!m.approved){V.innerHTML='<div class="empty">Карточка снята с публикации.</div>';return;}
+    const [service]=m.services,[city]=m.cities;
+    document.title=service+" — "+city+" — desilvo";
+    V.innerHTML='<div class="card"><h1>'+esc(service)+'</h1><p>'+esc(city)+'</p><p><strong>'+CANDIDATE_NAME+'</strong></p><p>Оставьте заявку. Desilvo уточнит у кандидата, готов ли он принять заказ.</p><a class="btn" href="#new/'+encodeURIComponent(service)+'/'+encodeURIComponent(city)+'">Оставить заявку</a></div>';
+    return;
+  }
   const rv=(await sb.from("reviews").select("rating,text,master_reply,created_at").eq("master_id",id).eq("hidden",false).order("created_at",{ascending:false})).data||[];
   if(location.hash!=="#m-"+id)return;
   document.title=m.name+" — "+(m.services[0]||"исполнитель")+(m.cities[0]?", "+m.cities[0]:"")+" — desilvo";
@@ -1065,6 +1077,7 @@ let fCity="",fSvc="",fSort="rating",fFav=false;
 const plr=(n,f)=>n+" "+f[(n%10===1&&n%100!==11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
 const cutNote=t=>String(t||"").replace(/\s*Анкета перенесена[\s\S]*$/i,"").trim();
 const mlItem=(m,href,rt,nr,dn)=>{m=Object.assign({},m,{about:cutNote(m.about)});const sv=m.services||[],ini=(m.name||"?").trim().charAt(0).toUpperCase();
+  if(isCandidate(m))return '<a class="ml-it" href="'+href+'"><strong>'+esc(sv[0])+'</strong><span>'+esc(m.cities[0])+'</span><span class="chip w">'+CANDIDATE_NAME+'</span></a>';
   return '<a class="ml-it" href="'+href+'"><div class="ml-h">'+(m.photo_url?'<img class="ml-av" src="'+esc(m.photo_url)+'" alt="" loading="lazy">':'<span class="ml-av">'+esc(ini)+'</span>')+'<span class="ml-n">'+esc(m.name)+'</span></div>'
   +(m.about?'<div class="ml-a">'+esc(m.about)+'</div>':'')
   +'<div class="ml-r">'+(nr>0?'<span class="ml-s">'+"★★★★★".slice(0,Math.round(rt))+'<span style="color:#D9DCE1">'+"★★★★★".slice(0,5-Math.round(rt))+'</span></span>':'<span class="ml-new">Новый исполнитель</span>')+'<span>'+[nr>0?plr(nr,["отзыв","отзыва","отзывов"]):"",dn>0?"выполнил "+plr(dn,["заказ","заказа","заказов"]):""].filter(Boolean).join(", ")+'</span></div>'
@@ -1079,6 +1092,7 @@ async function vMasters(){
   let {data,error}=await q;if(error)return fail(error);
   if(fSort!=="price"){const f={rating:effRating,reviews:effReviews,done:effDone}[fSort]||effRating;data.sort((a,b)=>(a.is_demo?1:0)-(b.is_demo?1:0)||f(b)-f(a)||effReviews(b)-effReviews(a));}
   if(fQ.trim()){const w=fQ.toLowerCase().replace(/ё/g,"е").split(/\s+/).filter(Boolean);data=data.filter(m=>{const t=[m.name,(m.services||[]).join(" "),m.about,(m.districts||[]).join(" "),m.work_address].join(" ").toLowerCase().replace(/ё/g,"е");return w.every(x=>t.includes(x));});}
+  data.sort((a,b)=>Number(isCandidate(a))-Number(isCandidate(b)));
   $("#ml").className=data.length?"ml":"grid";$("#ml").innerHTML=data.length?data.map(m=>mlItem(m,"#m-"+m.id,effRating(m),effReviews(m),effDone(m))).join(""):'<div class="empty">Исполнителей по этому фильтру пока нет.</div>';
 }
 async function vMasterOld(id){
@@ -1092,11 +1106,66 @@ async function vMasterOld(id){
 
 /* админка */
 let aTab="sum";
+function candidateSource(value){
+  try{
+    const url=new URL(value);
+    if(url.origin!=="https://uslugi.yandex.ru"||!/^\/profile\/[a-z0-9_-]+\/?$/i.test(url.pathname))return "";
+    return url.origin+url.pathname.replace(/\/$/,"");
+  }catch(e){return "";}
+}
+async function adminCandidates(container){
+  const [cards,imports]=await Promise.all([
+    sb.from("masters").select("id,services,cities,approved,blocked").eq("name",CANDIDATE_NAME).eq("imported",true).order("created_at",{ascending:false}),
+    sb.rpc("admin_imported_masters")
+  ]);
+  if(!container.isConnected)return;
+  if(cards.error||imports.error){container.textContent=(cards.error||imports.error).message;return;}
+  const rows=cards.data||[],sources=Array.isArray(imports.data)?imports.data:[];
+  const sourceFor=id=>sources.find(row=>(row.master_id||row.id)===id)||{};
+  const active=row=>row.approved&&!row.blocked;
+  container.innerHTML='<form class="card" id="candidate-form"><h2>Предварительная карточка</h2><p class="small muted">На сайте появятся город, услуга и статус «Участие не подтверждено». Ссылка останется в админке.</p><div class="row"><label>Город<select name="city" required><option value="">Выберите город</option>'+opts(CITIES.filter(city=>city!=="Другой город"))+'</select></label><label>Услуга<select name="service" required><option value="">Выберите услугу</option>'+opts(SERVICES)+'</select></label></div><label>Профиль на Яндекс Исполнителях<input type="url" name="source" required></label><button class="btn sm">Разместить карточку</button><p class="small" role="status"></p></form>'
+    +rows.map(row=>{
+      const source=sourceFor(row.id),url=candidateSource(source.source_url||source._source_url||"");
+      return '<div class="card"><h3>'+esc(row.services[0])+' · '+esc(row.cities[0])+'</h3><div class="acts">'+(active(row)?'<a href="#m-'+row.id+'">Карточка на сайте</a><button type="button" class="btn s sm" data-refused="'+row.id+'">Отказался — снять с сайта</button>':'<span class="chip">Снята с сайта</span>')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Профиль на Яндексе</a>':'')+'</div></div>';
+    }).join("");
+  const form=container.querySelector("form"),status=form.querySelector("[role=status]");
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const {city,service,source}=Object.fromEntries(new FormData(form));
+    const url=candidateSource(source);
+    if(!url){status.textContent="Укажите ссылку на профиль Яндекс Исполнителей.";return;}
+    const same=rows.filter(row=>active(row)&&row.cities.includes(city)&&row.services.includes(service));
+    if(same.length>=2){status.textContent="Для этого города и услуги уже есть две карточки.";return;}
+    if(same.some(row=>candidateSource(sourceFor(row.id).source_url||sourceFor(row.id)._source_url||"")===url)){status.textContent="Этот профиль уже добавлен.";return;}
+    const button=form.querySelector("button");
+    button.disabled=true;
+    status.textContent="Сохраняем…";
+    const {data,error}=await sb.rpc("admin_import_master",{p:{name:CANDIDATE_NAME,cities:[city],services:[service],approved:true,blocked:false,is_demo:false,_source:"yandex",_source_url:url,_chat_url:url}});
+    if(error){button.disabled=false;status.textContent=error.message;return;}
+    const id=typeof data==="string"?data:data?.id;
+    if(!id){button.disabled=false;status.textContent="Сервер не подтвердил создание карточки. Обновите список перед повторной попыткой.";return;}
+    const result=await sb.from("masters").select("approved,blocked").eq("id",id).single();
+    if(result.error||!active(result.data)){button.disabled=false;status.textContent=result.error?.message||"Карточка сохранена и ожидает одобрения в разделе «Исполнители».";return;}
+    await adminCandidates(container);
+  };
+  container.querySelectorAll("[data-refused]").forEach(button=>button.onclick=async()=>{
+    button.disabled=true;
+    const {data,error}=await sb.from("masters").update({approved:false,blocked:true}).eq("id",button.dataset.refused).eq("name",CANDIDATE_NAME).eq("imported",true).select("id").maybeSingle();
+    if(error||!data){button.disabled=false;return fail(error||"Карточка уже изменилась. Обновите список.");}
+    await adminCandidates(container);
+  });
+}
 async function vAdmin(){
   if(!profile||profile.role!=="admin"){V.innerHTML='<div class="empty">Раздел только для администратора.</div>';return;}
   V.innerHTML='<h1>Админка</h1><div class="tabs"><button data-a="sum" class="'+(aTab==="sum"?"on":"")+'">Сводка</button><button data-a="req" class="'+(aTab==="req"?"on":"")+'">Заявки</button><button data-a="mst" class="'+(aTab==="mst"?"on":"")+'">Исполнители</button><button data-a="rev" class="'+(aTab==="rev"?"on":"")+'">Отзывы</button><button data-a="cmp" class="'+(aTab==="cmp"?"on":"")+'">Жалобы</button><button data-a="imp" class="'+(aTab==="imp"?"on":"")+'">Переносы анкет</button><button data-a="out" class="'+(aTab==="out"?"on":"")+'">Сообщить исполнителям</button></div><div id="at"><div class="empty">Загрузка…</div></div>';
   V.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{aTab=b.dataset.a;vAdmin();});
   const A=$("#at");
+  const candidateTab=document.createElement("button");
+  candidateTab.textContent="Предварительные карточки";
+  candidateTab.classList.toggle("on",aTab==="candidate");
+  candidateTab.onclick=()=>{aTab="candidate";vAdmin();};
+  V.querySelector(".tabs").append(candidateTab);
+  if(aTab==="candidate")return adminCandidates(A);
   if(aTab==="req"){
     const {data,error}=await sb.from("requests").select("*").order("created_at",{ascending:false}).limit(300);if(error)return fail(error);
     const ms=(await sb.from("masters").select("id,name")).data||[];const nw=data.filter(r=>r.status==="new").map(r=>r.id);const offs=nw.length?((await sb.from("offers").select("request_id,price,master_id,masters(name)").in("request_id",nw)).data||[]):[];const mn=id=>(ms.find(m=>m.id===id)||{}).name||"—";
@@ -1131,12 +1200,12 @@ async function vAdmin(){
      что пришла заявка и что посмотреть её можно в кабинете (код для входа в анкету) */
   if(aTab==="out"){
     const since=new Date(Date.now()-14*864e5).toISOString();
-    const [{data:rq},{data:ms},{data:im}]=await Promise.all([sb.from("requests").select("id,service,city,description,created_at,status").eq("status","new").gte("created_at",since).order("created_at",{ascending:false}),sb.from("masters").select(MCOLS).eq("blocked",false),sb.from("rs_imports").select("slug,master_id")]);
+    const [{data:rq},{data:ms},{data:im},{data:privateImports}]=await Promise.all([sb.from("requests").select("id,service,city,description,created_at,status").eq("status","new").gte("created_at",since).order("created_at",{ascending:false}),sb.from("masters").select(MCOLS).eq("blocked",false),sb.from("rs_imports").select("slug,master_id"),sb.rpc("admin_imported_masters")]);
     const imp=(ms||[]).filter(m=>m.imported&&!m.is_demo);const ps=imp.length?((await sb.from("profiles").select("id,phone").in("id",imp.map(m=>m.id))).data||[]):[];
-    const srcOf=id=>{const r=(im||[]).find(x=>x.master_id===id);if(!r)return ["объявлении на другом сайте",""];const i=r.slug.indexOf(":"),k=i>0?r.slug.slice(0,i):"redsale",x=i>0?r.slug.slice(i+1):r.slug;return k==="onliner"?["объявлении на onliner.by","https://s.onliner.by/profiles/"+x]:k==="kufar"?["объявлении на kufar.by","https://www.kufar.by/item/"+x]:["анкете на redsale.by","https://redsale.by/profile/"+x];};
+    const srcOf=id=>{const candidate=(Array.isArray(privateImports)?privateImports:[]).find(row=>(row.master_id||row.id)===id);const url=candidateSource(candidate?.source_url||candidate?._source_url||"");if(url)return ["профиле Яндекс Исполнителей",url];const r=(im||[]).find(x=>x.master_id===id);if(!r)return ["объявлении на другом сайте",""];const i=r.slug.indexOf(":"),k=i>0?r.slug.slice(0,i):"redsale",x=i>0?r.slug.slice(i+1):r.slug;return k==="onliner"?["объявлении на onliner.by","https://s.onliner.by/profiles/"+x]:k==="kufar"?["объявлении на kufar.by","https://www.kufar.by/item/"+x]:["анкете на redsale.by","https://redsale.by/profile/"+x];};
     let sent={};try{sent=JSON.parse(localStorage.getItem("ds_out_sent")||"{}")}catch(e){}
     const pairs=[];(rq||[]).forEach(r=>imp.forEach(m=>{if((m.services||[]).includes(r.service)&&(!(m.cities||[]).length||(m.cities||[]).includes(r.city)))pairs.push([r,m]);}));
-    const txt=(r,m,code)=>{const [sn]=srcOf(m.id);return 'Здравствуйте'+(m.name?', '+m.name:'')+'! Это desilvo.by — сервис заказа услуг по Беларуси. Ваш контакт мы взяли из вашего '+sn+'. Пришла заявка: «'+r.service+'», '+r.city+(r.description?' — '+String(r.description).replace(/\s+/g," ").slice(0,120):'')+'. Посмотреть заявку и ответить клиенту можно в кабинете: https://desilvo.by/app.html#me — войдите (Telegram, Google или почта)'+(code?' и введите код '+code:'')+', ваша анкета уже создана, это бесплатно. Если не интересно — ответьте «нет», больше не напишем.';};
+    const txt=(r,m,code)=>{if(isCandidate(m))return 'Здравствуйте! Это Desilvo.by. Есть открытая заявка: «'+r.service+'», '+r.city+'. Готовы её рассмотреть? После ответа «да» вы сможете войти, заполнить и подтвердить анкету.'+(code?' Ваш код для получения карточки: '+code+'.':'')+' Если заказ не интересует, ответьте «нет», и мы снимем предварительную карточку.';const [sn]=srcOf(m.id);return 'Здравствуйте'+(m.name?', '+m.name:'')+'! Это desilvo.by — сервис заказа услуг по Беларуси. Ваш контакт мы взяли из вашего '+sn+'. Пришла заявка: «'+r.service+'», '+r.city+(r.description?' — '+String(r.description).replace(/\s+/g," ").slice(0,120):'')+'. Посмотреть заявку и ответить клиенту можно в кабинете: https://desilvo.by/app.html#me — войдите (Telegram, Google или почта)'+(code?' и введите код '+code:'')+', ваша анкета уже создана, это бесплатно. Если не интересно — ответьте «нет», больше не напишем.';};
     A.innerHTML='<div class="card small">Открытые заявки за 14 дней, подходящие перенесённым анкетам, которые исполнители ещё не забрали: <b>'+pairs.length+'</b>. Напишите исполнителю туда, откуда взят контакт, — текст готов.</div>'
      +(pairs.length?pairs.map(([r,m],i)=>{const [sn,su]=srcOf(m.id),ph=(ps.find(p=>p.id===m.id)||{}).phone||"",k=r.id+"|"+m.id;return '<div class="card" data-oi="'+i+'"><div class="top"><span><b>Заявка №'+r.id+'</b> · '+esc(r.service)+' · '+esc(r.city)+' · '+dt(r.created_at)+'</span>'+(sent[k]?'<span class="chip g">Написали '+dt(sent[k])+'</span>':'<span class="chip w">Не писали</span>')+'</div>'
        +'<div class="small">Исполнитель: <a href="#m-'+m.id+'"><b>'+esc(m.name)+'</b></a> · телефон: <b style="user-select:all">'+esc(ph||"не указан")+'</b>'+(su?' · <a href="'+esc(su)+'" target="_blank" rel="noopener">открыть объявление</a>':'')+'</div>'

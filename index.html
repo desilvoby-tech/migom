@@ -406,7 +406,7 @@ const mlItem=(m,href,rt,nr,dn)=>{const sv=m.services||[],ini=(m.name||"?").trim(
   +(sv.length?'<div class="ml-svc">'+esc(sv.slice(0,2).join(", "))+(sv.length>2?" + "+plr(sv.length-2,["раздел","раздела","разделов"]):"")+'</div>':'')+'</a>';};
 async function loadTop(){
   if(!SB){$("#topm").innerHTML="";return;}
-  const {data}=await SB.from("masters").select("id,name,about,services,rating,reviews_count,done_count,photo_url").eq("approved",true).eq("blocked",false).eq("is_demo",false).order("rating",{ascending:false}).order("done_count",{ascending:false}).order("reviews_count",{ascending:false}).limit(5);
+  const {data}=await SB.from("masters").select("id,name,about,services,rating,reviews_count,done_count,photo_url").eq("approved",true).eq("blocked",false).eq("is_demo",false).neq("name","Участие не подтверждено").order("rating",{ascending:false}).order("done_count",{ascending:false}).order("reviews_count",{ascending:false}).limit(5);
   if(!data||!data.length){$("#topm").innerHTML='<div class="empty">Исполнители скоро появятся. <a href="app.html#reg">Станьте первым</a>.</div>';return;}
   $("#topm").className="ml";$("#topm").innerHTML=data.map(m=>mlItem(m,"app.html#m-"+m.id,+m.rating||0,m.reviews_count||0,m.done_count||0)).join("");
 }
