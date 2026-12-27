@@ -14,6 +14,7 @@ E, num, rd, wr = X.E, X.num, X.rd, X.wr
 BLOCK = re.compile(r"<!--xt-tab-->.*?<!--/xt-tab-->\n?", re.S)
 BYCITY = re.compile(r"-(minsk|gomel|brest|vitebsk|grodno|mogilev|bobruisk)$")
 TD = 'style="padding:8px 10px;border-bottom:1px solid var(--ln)%s"'
+PARTS = {"remont-holodilnika", "remont-mikrovolnovki", "remont-pylesosa", "remont-plity-i-duhovki"}   # цены вместе с деталями
 ANCHORS = ["<h2>Частые вопросы</h2>", "<!--seo-text-->", "<h2>Как это работает</h2>"]
 
 
@@ -91,7 +92,7 @@ def main():
                 if not r:
                     raise SystemExit("нет строк для " + s)
                 rows = [(E(a), "от %s BYN" % num(v) if v else None) for a, v in r]
-                note = E(X.NOTE) if any(v for _, v in r) else "Цену назовёт исполнитель: опишите задачу, и он ответит с суммой и сроком. Заявка бесплатная."
+                note = E(X.NOTE.replace("за работу без материалов", "за работу вместе с деталями") if base in PARTS else X.NOTE) if any(v for _, v in r) else "Цену назовёт исполнитель: опишите задачу, и он ответит с суммой и сроком. Заявка бесплатная."
             if any(v for _, v in rows):
                 priced += 1
             else:
