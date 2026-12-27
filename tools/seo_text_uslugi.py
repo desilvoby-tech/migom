@@ -66,7 +66,7 @@ def fetch_masters():
     url, key = cfg()
     q = ("%s/rest/v1/masters?select=id,services,cities,rating,reviews_count,done_count,price_from,experience"
          "&approved=eq.true&blocked=eq.false&is_demo=eq.false" % url)
-    req = urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key})
+    req = urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key, "User-Agent": "desilvo-bot/1.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode("utf-8"))
 
