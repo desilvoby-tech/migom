@@ -917,6 +917,7 @@ function drawNew(){
     W.step++;wSave();drawNew();window.scrollTo(0,0);};
   const go=$("#wgo");if(go)go.onclick=async()=>{keep();let ph=(W.phone||"").trim();
     if(!W.svc.trim()){W.step=0;drawNew();return;}const phn=window.dsPhone?dsPhone.normalize(ph):(ph.replace(/\D/g,"").length>=9?ph:null);if(!phn)return err("Неверный номер телефона. Пример: +375 (29) 123-45-67");ph=phn;W.phone=ph;
+    if(master&&(master.cities||[]).includes(W.city)&&sameCat(master.services,W.svc.trim())&&go.dataset.sure!=="1"){go.dataset.sure="1";go.textContent="Да, мне нужен исполнитель";return err("Эта услуга и город есть в вашей анкете исполнителя. Вы создаёте заказ как клиент: анкету он не меняет, и клиентов так не найти. Если вам самим нужен исполнитель, нажмите кнопку ещё раз.");}
     const lbl=k=>k==="Что именно"?(c&&c.sec==="Ремонт техники"?"Проблема":"Что нужно"):k;const extra=Object.keys({...W.ans,...W.other}).map(k=>{const v=[...(W.ans[k]||[]),...((W.other[k]||"").trim()?[W.other[k].trim()]:[])];return v.length?lbl(k)+": "+v.join(", "):""}).filter(Boolean).join("\n");
     const desc=[extra,(W.desc||"").trim()].filter(Boolean).join("\n");
     const when=(W.day?new Date(W.day+"T12:00").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"}):"Дата не важна")+(W.slot&&W.slot!=="В любое время"?", "+W.slot:"");
