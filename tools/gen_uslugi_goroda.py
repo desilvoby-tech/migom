@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Страницы «услуга + город» для всех услуг и страницы городов /uslugi/v-<город> (28.12.2026).
+"""Страницы «услуга + город» и страницы всех городов Беларуси /uslugi/v-<город> (28.12.2026).
+
+22 крупных города (goroda.BIG) — страница на каждую услугу. Остальные города из geo.js — страница города и страницы тех услуг,
+по которым там есть исполнители: их создаёт запуск из workflow masters.yml (нужен доступ к базе).
 
 Создаёт только страницы, которых ещё нет или которые сделал сам (метка <!--xt-city-->); старые городские страницы не меняет.
 Без исполнителей в городе страница получает noindex: его снимает и ставит tools/gen_masters.py каждый час. Туда же, в sitemap-masters.xml,
@@ -13,8 +16,29 @@ import gen_uslugi_ceny as P
 from urllib.parse import quote
 
 E, num, rd, wr = X.E, X.num, X.rd, X.wr
-CITIES = [("minsk", "Минск", "Минске"), ("gomel", "Гомель", "Гомеле"), ("brest", "Брест", "Бресте"), ("vitebsk", "Витебск", "Витебске"),
-          ("grodno", "Гродно", "Гродно"), ("mogilev", "Могилёв", "Могилёве"), ("bobruisk", "Бобруйск", "Бобруйске")]
+import goroda as G
+ALL = G.cities()
+CITIES = [x[:3] for x in ALL if x[1] in G.BIG]
+OLD7 = {x[0] for x in ALL if x[1] in G.MAIN}
+
+
+def fold(items, n=10):
+    """Первые n ссылок и остальные под «Смотреть ещё»."""
+    if len(items) <= n + 2:
+        return X.chips(items)
+    return X.chips(items[:n]) + '<details class="more"><summary>Смотреть ещё (%d)</summary>%s</details>' % (len(items) - n, X.chips(items[n:]))
+
+
+def masters():
+    """Исполнители из базы; без доступа к ней (локальный запуск) — None."""
+    try:
+        import gen_masters as M
+        return [m for m in M.fetch_masters(*M.cfg()) if m.get("name")]
+    except Exception as e:
+        print("база недоступна, малые города без страниц услуг:", type(e).__name__)
+        return None
+
+
 low = lambda s: s if len(s) > 1 and (s[1].isupper() or s[1].isdigit()) else s[0].lower() + s[1:]
 
 
@@ -81,7 +105,7 @@ def page(s, b, city, B, rows, exists):
           '<p><a href="/app.html#masters/%s/%s">Все исполнители в каталоге →</a></p>\n' % (E(low(sv)), ci, E(sv), cn, quote(sv), quote(cn)))
     h += ("<h2>Как заказать</h2>" if b["work"] else "<h2>Как это работает</h2>") + X.STEPS + "\n"
     h += "<h2>Частые вопросы</h2>" + "".join("<details><summary>%s</summary><p>%s</p></details>" % (E(q), E(a)) for q, a in qa) + "\n"
-    h += "<h2>%s в других городах</h2>" % E(name) + X.chips([("%s-%s" % (s, k), "%s в %s" % (name, i)) for k, _, i in CITIES if k != c]) + "\n"
+    h += "<h2>%s в других городах</h2>" % E(name) + fold([("%s-%s" % (s, k), "%s в %s" % (name, i)) for k, _, i in CITIES if k != c], 6) + "\n"
     near = [(x + "-" + c, B[x]["name"]) for x in b["near"] if x in B][:10]
     if near:
         h += "<h2>Другие услуги в %s</h2>" % ci + X.chips(near) + "\n"
@@ -102,10 +126,20 @@ def page(s, b, city, B, rows, exists):
 
 def main():
     B, prices, works = bases(), P.load(), {d["slug"]: d for d in X.load()}
+    ms = masters()
     n = made = 0
+    names = {x[1]: x[:3] for x in ALL}
+    active = {}                                     # город -> услуги, по которым есть исполнители
+    for m in ms or []:
+        for c in m.get("cities") or []:
+            active.setdefault(c, set()).update(m.get("services") or [])
+    big = {x[0] for x in CITIES}
+    small = [names[c] for c in active if c in names and names[c][0] not in big]
     for s, b in B.items():
         rows = rows_of(s, prices, works)
-        for city in CITIES:
+        # в малых городах — только сами услуги, без отдельных работ
+        extra = [c for c in small if b["svc"] in active[c[1]] and not b["work"]]
+        for city in CITIES + extra:
             f = "uslugi/%s-%s.html" % (s, city[0])
             ex = os.path.exists(os.path.join(X.ROOT, f))
             if ex and "<!--xt-city-->" not in rd(f):
@@ -114,15 +148,16 @@ def main():
             n += wr(f, page(s, b, city, B, rows, ex))
         # ссылки на города на странице услуги
         t = rd("uslugi/%s.html" % s)
-        if " по городам</h2>" not in re.sub(r"<!--xt-gor-->.*?<!--/xt-gor-->", "", t, flags=re.S):
-            blk = "<h2>%s по городам</h2>" % E(b["name"]) + X.chips([("%s-%s" % (s, k), "%s в %s" % (b["name"], i)) for k, _, i in CITIES])
-            n += wr("uslugi/%s.html" % s, X.put(t, "gor", blk, ["<h2>Похожие ", '<p><a href="/uslugi/r-', "</main>"]))
+        old = " по городам</h2>" in re.sub(r"<!--xt-gor-->.*?<!--/xt-gor-->", "", t, flags=re.S)
+        cs = [x for x in CITIES if not old or x[0] not in OLD7]
+        blk = "<h2>%s %s</h2>" % (E(b["name"]), "в других городах" if old else "по городам") + fold([("%s-%s" % (s, k), "%s в %s" % (b["name"], i)) for k, _, i in cs], 7)
+        n += wr("uslugi/%s.html" % s, X.put(t, "gor", blk, ["<h2>Похожие ", '<p><a href="/uslugi/r-', "</main>"]))
     # страницы городов
     secs = {}
     for s, b in B.items():
         secs.setdefault(b["sec"] or ("", "Другие услуги"), []).append((s, b["name"]))
     sm = rd("sitemap.xml")
-    for c, cn, ci in CITIES:
+    for c, cn, ci, reg in ALL:
         url = "v-" + c
         title = "Услуги в %s: мастера и частные исполнители, цены | desilvo" % ci
         desc = "Все услуги в %s: ремонт, сантехник, электрик, уборка, красота, репетиторы, перевозки. Создайте задание бесплатно и сравните цены исполнителей." % ci
@@ -131,15 +166,27 @@ def main():
         h += '<!--xt-city--><nav class="bc"><a href="/">Главная</a> › <a href="/uslugi/">Услуги</a> › Услуги в %s</nav>\n' % ci
         h += ('<section class="hero"><h1>Услуги в %s</h1><p>Мастера, репетиторы, уборка, перевозки, красота и другие исполнители в %s. Опишите задачу — они ответят с ценой и сроком.</p>'
               '<a class="btn big" href="/app.html#new">Создать задание</a></section>\n' % (ci, ci))
-        for (k, sn), xs in sorted(secs.items(), key=lambda x: x[0][1]):
-            h += "<h2>%s в %s</h2>" % (E(sn), ci) + X.chips([("%s-%s" % (s, c), nm) for s, nm in xs]) + "\n"
-        h += "<h2>Другие города</h2>" + X.chips([("v-" + k, "Услуги в " + i) for k, _, i in CITIES if k != c]) + "\n" + X.FOOT
+        has = os.path.exists
+        lk = lambda s: "%s-%s" % (s, c) if has(os.path.join(X.U, "%s-%s.html" % (s, c))) else s
+        live = sorted(active.get(cn, ()))
+        if live:
+            h += "<h2>Сейчас в %s есть исполнители</h2>" % ci + fold([(lk(s), b["name"]) for s, b in B.items() if b["svc"] in live and not b["work"]], 12) + "\n"
+        for i, ((k, sn), xs) in enumerate(sorted(secs.items(), key=lambda x: x[0][1])):
+            h += '<details class="more"%s><summary>%s в %s</summary>' % (" open" if i < 3 else "", E(sn), ci) + X.chips([(lk(s), nm) for s, nm in xs]) + "</details>\n"
+        near = [x for x in ALL if x[0] != c and x[3] == reg and x[0] not in big] if c not in OLD7 else []
+        if near:
+            h += "<h2>Рядом: %s</h2>" % E(reg.replace("обл.", "область")) + fold([("v-" + x[0], x[1]) for x in near]) + "\n"
+        h += "<h2>Крупные города</h2>" + fold([("v-" + k, "Услуги в " + i) for k, _, i in CITIES if k != c]) + "\n" + X.FOOT
+        o = rd("uslugi/%s.html" % url) if has(os.path.join(X.U, url + ".html")) else ""
+        closed = not (c in OLD7 or live) if ms is not None else (c not in OLD7 and (not o or "noindex" in o))
+        if closed:                                  # пустая страница города закрыта от поиска, пока там нет исполнителей
+            h = h.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">', 1)
         n += wr("uslugi/%s.html" % url, h)
         u = "%s/uslugi/%s" % (X.SITE, url)
-        if "<loc>%s</loc>" % u not in sm:
+        if c in OLD7 and "<loc>%s</loc>" % u not in sm:
             sm = sm.replace("</urlset>", "<url><loc>%s</loc><lastmod>2026-12-28</lastmod></url>\n</urlset>" % u)
     n += wr("sitemap.xml", sm)
-    n += wr("uslugi/index.html", X.put(rd("uslugi/index.html"), "goroda", "<h2>Услуги по городам</h2>" + X.chips([("v-" + k, "Услуги в " + i) for k, _, i in CITIES]), ["<!--xt-hub-->", "<h2>Популярные услуги по городам</h2>"]))
+    n += wr("uslugi/index.html", X.put(rd("uslugi/index.html"), "goroda", "<h2>Услуги по городам</h2>" + fold([("v-" + x[0], x[1]) for x in ALL], 22), ["<!--xt-hub-->", "<h2>Популярные услуги по городам</h2>"]))
     # keywords, где их нет
     kwn = 0
     for f in sorted(glob.glob(os.path.join(X.U, "*.html"))):
@@ -150,7 +197,7 @@ def main():
         nm = low(re.sub(r" в Беларуси$", "", html.unescape(re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", t, re.S)[1]))))
         kw = "%s, %s цена, %s стоимость, %s Минск, %s Гомель, %s Беларусь, заказать %s, частные исполнители, desilvo" % ((nm,) * 7)
         kwn += wr(f, re.sub(r'(<meta name="description" content="[^"]*">)', lambda m: m[1] + '<meta name="keywords" content="%s">' % E(kw), t, count=1))
-    print("услуг:", len(B), "городских страниц:", made, "изменено файлов:", n, "добавлены keywords:", kwn)
+    print("услуг:", len(B), "городов:", len(ALL), "городских страниц:", made, "изменено файлов:", n, "добавлены keywords:", kwn)
 
 
 if __name__ == "__main__":

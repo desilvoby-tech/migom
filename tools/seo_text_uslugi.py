@@ -9,6 +9,9 @@ meta robots не трогает — noindex для «услуга + город»
 Нулевые значения (рейтинг, отзывы, заказы) не выводятся. Только стандартная библиотека Python.
 """
 import hashlib, html, json, os, re, urllib.request
+import sys
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+import goroda
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UDIR = os.path.join(ROOT, "uslugi")
@@ -25,7 +28,7 @@ CITY_IN = {"Минск": "Минске", "Гомель": "Гомеле", "Бре
 
 
 def city_in(c, first=True):
-    w = CITY_IN.get(c)
+    w = CITY_IN.get(c) or goroda.where(c)
     if not w:
         if c.endswith(("ь", "й", "а", "я")):
             w = c[:-1] + "е"
@@ -153,7 +156,9 @@ def block(texts, svc, city, group, tasks, ms, key, idx=None):
             v = st.get(k) or g.get(k)   # услуга может переопределить совет группы
             if v:
                 out.append(f"<p><b>{E(g.get(k + '_title', d))}</b> {E(v)}</p>")
-    return '<section class="seo-text">' + "".join(out) + "</section>"
+    # компактно: заголовок и данные видны, остальное под «Развернуть»
+    more = "".join(out[2:])
+    return '<section class="seo-text">' + "".join(out[:2]) + ('<details class="more"><summary>Развернуть</summary>' + more + "</details>" if more else "") + "</section>"
 
 
 def shingles(block_html):

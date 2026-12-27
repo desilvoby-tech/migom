@@ -258,6 +258,9 @@ def main():
             sm.append("  <url><loc>%s/master/%s</loc><lastmod>%s</lastmod></url>" % (SITE, m["id"], (m.get("created_at") or today)[:10]))
     # открытые для поиска страницы «услуга + город», которых нет в основной карте
     updated = inject_uslugi(ms)
+    for f in sorted(os.listdir(os.path.join(ROOT, "uslugi"))):   # страницы городов с исполнителями
+        if f.startswith("v-") and "noindex" not in open(os.path.join(ROOT, "uslugi", f), encoding="utf-8").read(1500):
+            CITY_OPEN.append(f)
     main_sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
     for f in CITY_OPEN:
         u = "%s/uslugi/%s" % (SITE, f[:-5])

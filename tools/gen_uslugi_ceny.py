@@ -12,7 +12,8 @@ from urllib.parse import quote
 
 E, num, rd, wr = X.E, X.num, X.rd, X.wr
 BLOCK = re.compile(r"<!--xt-tab-->.*?<!--/xt-tab-->\n?", re.S)
-BYCITY = re.compile(r"-(minsk|gomel|brest|vitebsk|grodno|mogilev|bobruisk)$")
+import goroda
+BYCITY = re.compile(r"-(?:%s|bobruisk)$" % "|".join(sorted((x[0] for x in goroda.cities()), key=len, reverse=True)))
 TD = 'style="padding:8px 10px;border-bottom:1px solid var(--ln)%s"'
 PARTS = {"remont-holodilnika", "remont-mikrovolnovki", "remont-pylesosa", "remont-plity-i-duhovki"}   # цены вместе с деталями
 ANCHORS = ["<h2>Частые вопросы</h2>", "<!--seo-text-->", "<h2>Как это работает</h2>"]
@@ -32,10 +33,12 @@ def load():
 
 def table(rows, href, head, note):
     """rows: (html-название, цена или None)"""
-    t = "".join('<tr><td %s>%s</td><td %s>%s</td></tr>' % (TD % "", a, TD % ";white-space:nowrap;text-align:right",
-                ("<b>%s</b>" % v) if v else '<a href="%s">по запросу</a>' % href) for a, v in rows)
-    return ('<h2>%s</h2><div style="overflow-x:auto"><table class="xt-p" style="border-collapse:collapse;width:100%%;max-width:640px">%s</table></div><p class="small">%s</p>'
-            % (head, t, note))
+    tr = ['<tr><td %s>%s</td><td %s>%s</td></tr>' % (TD % "", a, TD % ";white-space:nowrap;text-align:right",
+          ("<b>%s</b>" % v) if v else '<a href="%s">по запросу</a>' % href) for a, v in rows]
+    tab = lambda x: '<div style="overflow-x:auto"><table class="xt-p" style="border-collapse:collapse;width:100%;max-width:640px">' + "".join(x) + "</table></div>"
+    n = 6 if len(tr) > 8 else len(tr)
+    more = '<details class="more"><summary>Смотреть ещё (%d)</summary>%s</details>' % (len(tr) - n, tab(tr[n:])) if len(tr) > n else ""
+    return '<h2>%s</h2>%s%s<p class="small">%s</p>' % (head, tab(tr[:n]), more, note)
 
 
 def main():

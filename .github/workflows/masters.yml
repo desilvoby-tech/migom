@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Страницы городов и цены в /uslugi/
+        run: python3 tools/gen_uslugi_goroda.py && python3 tools/gen_uslugi_ceny.py
       - name: Сгенерировать страницы /master/
         run: python3 tools/gen_masters.py
       - name: SEO-тексты в /uslugi/
