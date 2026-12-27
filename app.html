@@ -891,7 +891,8 @@ function drawNew(){
   const last=st==="contacts";
   V.innerHTML='<div class="card wz" style="max-width:640px;margin:0 auto">'
     +'<div class="small muted">'+(W.svc&&st!=="svc"?esc(W.svc)+' · ':'')+'Заявка заполнена на '+pct+'%</div><div style="height:4px;background:var(--line);border-radius:4px;margin:6px 0 18px"><div style="height:4px;width:'+pct+'%;background:var(--spark);border-radius:4px;transition:width .2s"></div></div>'
-    +'<h1 style="font-size:1.3rem;margin:0 0 6px">'+esc(title)+'</h1>'+(hint?'<p class="small muted" style="margin:0 0 14px">'+esc(hint)+'</p>':'')+body
+    +'<h1 style="font-size:1.3rem;margin:0 0 6px">'+esc(title)+'</h1>'+(hint?'<p class="small muted" style="margin:0 0 14px">'+esc(hint)+'</p>':'')
+    +(st==="svc"||last?'<p class="small" data-notmaster style="margin:0 0 14px;padding:10px 12px;border:1px solid #9CC3F5;border-radius:10px;background:#F1F7FF">Эта форма — для клиентов, которым нужна услуга. <b>Вы сами оказываете услуги?</b> <a href="#'+(master?'pro':'reg')+'">'+(master?'Открыть кабинет исполнителя':'Создайте анкету исполнителя')+'</a>.</p>':'')+body
     +'<p id="werr" class="err small" hidden></p><div class="acts" style="justify-content:flex-end;margin-top:18px">'+(W.step>0?'<button type="button" class="btn s" id="wback">← Назад</button>':'')+'<button type="button" class="btn" id="'+(last?'wgo':'wnext')+'">'+(last?'Опубликовать задание':'Продолжить')+'</button></div></div>';
   const keep=()=>{const g=id=>$("#"+id);if(g("wsvc"))W.svc=g("wsvc").value;if(g("wdesc"))W.desc=g("wdesc").value;if(g("wcity"))W.city=g("wcity").value;if(g("waddr"))W.addr=g("waddr").value;if(g("wbud"))W.bud=g("wbud").value;if(g("wname"))W.name=g("wname").value;if(g("wphone"))W.phone=g("wphone").value;
     if(g("wotherv"))W.other["Что именно"]=g("wotherv").value;if(g("wother")&&c){const q=c.q[+st.slice(1)];W.other[q.n]=g("wother").value;}wSave();};
