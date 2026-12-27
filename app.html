@@ -1019,7 +1019,7 @@ async function vMaster(id){
     if(m.blocked||!m.approved){V.innerHTML='<div class="empty">Карточка снята с публикации.</div>';return;}
     const [service]=m.services,[city]=m.cities;
     document.title=service+" — "+city+" — desilvo";
-    V.innerHTML='<div class="card"><h1>'+esc(service)+'</h1><p>'+esc(city)+'</p><p><strong>'+CANDIDATE_NAME+'</strong></p><p>Оставьте заявку. Desilvo уточнит у кандидата, готов ли он принять заказ.</p><a class="btn" href="#new/'+encodeURIComponent(service)+'/'+encodeURIComponent(city)+'">Оставить заявку</a></div>';
+    V.innerHTML='<div class="card"><h1>'+esc(service)+'</h1><p>'+esc(city)+'</p><p><strong>'+CANDIDATE_NAME+'</strong></p>'+(m.about?'<p>'+esc(m.about)+'</p>':'')+'<p>Оставьте заявку. Desilvo уточнит у кандидата, готов ли он принять заказ.</p><a class="btn" href="#new/'+encodeURIComponent(service)+'/'+encodeURIComponent(city)+'">Оставить заявку</a></div>';
     return;
   }
   const rv=(await sb.from("reviews").select("rating,text,master_reply,created_at").eq("master_id",id).eq("hidden",false).order("created_at",{ascending:false})).data||[];
@@ -1077,7 +1077,7 @@ let fCity="",fSvc="",fSort="rating",fFav=false;
 const plr=(n,f)=>n+" "+f[(n%10===1&&n%100!==11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
 const cutNote=t=>String(t||"").replace(/\s*Анкета перенесена[\s\S]*$/i,"").trim();
 const mlItem=(m,href,rt,nr,dn)=>{m=Object.assign({},m,{about:cutNote(m.about)});const sv=m.services||[],ini=(m.name||"?").trim().charAt(0).toUpperCase();
-  if(isCandidate(m))return '<a class="ml-it" href="'+href+'"><strong>'+esc(sv[0])+'</strong><span>'+esc(m.cities[0])+'</span><span class="chip w">'+CANDIDATE_NAME+'</span></a>';
+  if(isCandidate(m))return '<a class="ml-it" href="'+href+'"><strong>'+esc(sv[0])+'</strong><span>'+esc(m.cities[0])+'</span>'+(m.about?'<span class="ml-a">'+esc(m.about)+'</span>':'')+'<span class="chip w">'+CANDIDATE_NAME+'</span></a>';
   return '<a class="ml-it" href="'+href+'"><div class="ml-h">'+(m.photo_url?'<img class="ml-av" src="'+esc(m.photo_url)+'" alt="" loading="lazy">':'<span class="ml-av">'+esc(ini)+'</span>')+'<span class="ml-n">'+esc(m.name)+'</span></div>'
   +(m.about?'<div class="ml-a">'+esc(m.about)+'</div>':'')
   +'<div class="ml-r">'+(nr>0?'<span class="ml-s">'+"★★★★★".slice(0,Math.round(rt))+'<span style="color:#D9DCE1">'+"★★★★★".slice(0,5-Math.round(rt))+'</span></span>':'<span class="ml-new">Новый исполнитель</span>')+'<span>'+[nr>0?plr(nr,["отзыв","отзыва","отзывов"]):"",dn>0?"выполнил "+plr(dn,["заказ","заказа","заказов"]):""].filter(Boolean).join(", ")+'</span></div>'
@@ -1086,10 +1086,14 @@ async function vMasters(){
   V.innerHTML='<h1>Исполнители</h1><div class="card fbar"><div class="row"><label>Город<select id="fc"><option value="">Все города</option>'+opts(CITIES,fCity)+'</select></label><label>Услуга<select id="fs"><option value="">Все услуги</option>'+opts(SERVICES,fSvc)+'</select></label><label>Поиск<input id="fq" type="search" value="'+esc(fQ)+'" placeholder="Имя, услуга или слово из описания"></label><label>Формат<select id="fm"><option value="">Любой</option>'+opts(WMODES,fMode)+'</select></label><label>Сортировка<select id="fo"><option value="rating"'+(fSort==="rating"?" selected":"")+'>По рейтингу</option><option value="reviews"'+(fSort==="reviews"?" selected":"")+'>По числу отзывов</option><option value="done"'+(fSort==="done"?" selected":"")+'>По выполненным заказам</option><option value="price"'+(fSort==="price"?" selected":"")+'>Сначала дешевле</option></select></label></div>'+(session?'<label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="ffav" style="width:auto"'+(fFav?' checked':'')+'> Только избранные</label>':'')+'</div><div id="ml" class="grid"><div class="empty">Загрузка…</div></div>';
   $("#fc").onchange=e=>{fCity=e.target.value;if(window.GEO&&fCity)GEO.set("",fCity);vMasters();};if($("#ffav"))$("#ffav").onchange=e=>{fFav=e.target.checked;vMasters();};$("#fs").onchange=e=>{fSvc=e.target.value;vMasters();};$("#fo").onchange=e=>{fSort=e.target.value;vMasters();};$("#fm").onchange=e=>{fMode=e.target.value;vMasters();};let fqT;$("#fq").oninput=e=>{clearTimeout(fqT);fqT=setTimeout(()=>{fQ=e.target.value;vMasters().then(()=>{const i=$("#fq");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}});},350);};
   document.title=(fSvc||"Исполнители")+(fCity?" — "+fCity:"")+" — desilvo";
-  let q=sb.from("masters").select(MCOLS).eq("approved",true).eq("blocked",false).eq("is_demo",false).order({rating:"rating",reviews:"reviews_count",done:"done_count",price:"price_from"}[fSort]||"rating",{ascending:fSort==="price",nullsFirst:false}).order("reviews_count",{ascending:false}).limit(100);
+  let q=sb.from("masters").select(MCOLS).eq("approved",true).eq("blocked",false).eq("is_demo",false).neq("name",CANDIDATE_NAME).order({rating:"rating",reviews:"reviews_count",done:"done_count",price:"price_from"}[fSort]||"rating",{ascending:fSort==="price",nullsFirst:false}).order("reviews_count",{ascending:false}).limit(100);
   if(fCity)q=q.contains("cities",[fCity]);if(fSvc)q=q.contains("services",[fSvc]);if(fMode)q=q.contains("work_modes",[fMode]);
   if(fFav&&session){const ids=((await sb.from("fav_masters").select("master_id")).data||[]).map(x=>x.master_id);if(!ids.length){$("#ml").innerHTML='<div class="empty">В избранном пока никого. Откройте анкету исполнителя и нажмите «☆ В избранное».</div>';return}q=q.in("id",ids)}
-  let {data,error}=await q;if(error)return fail(error);
+  let candidates=sb.from("masters").select(MCOLS).eq("approved",true).eq("blocked",false).eq("is_demo",false).eq("name",CANDIDATE_NAME).order("created_at",{ascending:false}).limit(40);
+  if(fCity)candidates=candidates.contains("cities",[fCity]);
+  if(fSvc)candidates=candidates.contains("services",[fSvc]);
+  let [{data,error},{data:preliminary}]=await Promise.all([q,fFav||fMode?{data:[]}:candidates]);if(error)return fail(error);
+  data.push(...(preliminary||[]));
   if(fSort!=="price"){const f={rating:effRating,reviews:effReviews,done:effDone}[fSort]||effRating;data.sort((a,b)=>(a.is_demo?1:0)-(b.is_demo?1:0)||f(b)-f(a)||effReviews(b)-effReviews(a));}
   if(fQ.trim()){const w=fQ.toLowerCase().replace(/ё/g,"е").split(/\s+/).filter(Boolean);data=data.filter(m=>{const t=[m.name,(m.services||[]).join(" "),m.about,(m.districts||[]).join(" "),m.work_address].join(" ").toLowerCase().replace(/ё/g,"е");return w.every(x=>t.includes(x));});}
   data.sort((a,b)=>Number(isCandidate(a))-Number(isCandidate(b)));
@@ -1115,7 +1119,7 @@ function candidateSource(value){
 }
 async function adminCandidates(container){
   const [cards,imports]=await Promise.all([
-    sb.from("masters").select("id,services,cities,approved,blocked").eq("name",CANDIDATE_NAME).eq("imported",true).order("created_at",{ascending:false}),
+    sb.from("masters").select("id,services,cities,approved,blocked,about").eq("name",CANDIDATE_NAME).eq("imported",true).order("created_at",{ascending:false}),
     sb.rpc("admin_imported_masters")
   ]);
   if(!container.isConnected)return;
@@ -1123,31 +1127,69 @@ async function adminCandidates(container){
   const rows=cards.data||[],sources=Array.isArray(imports.data)?imports.data:[];
   const sourceFor=id=>sources.find(row=>(row.master_id||row.id)===id)||{};
   const active=row=>row.approved&&!row.blocked;
-  container.innerHTML='<form class="card" id="candidate-form"><h2>Предварительная карточка</h2><p class="small muted">На сайте появятся город, услуга и статус «Участие не подтверждено». Ссылка останется в админке.</p><div class="row"><label>Город<select name="city" required><option value="">Выберите город</option>'+opts(CITIES.filter(city=>city!=="Другой город"))+'</select></label><label>Услуга<select name="service" required><option value="">Выберите услугу</option>'+opts(SERVICES)+'</select></label></div><label>Профиль на Яндекс Исполнителях<input type="url" name="source" required></label><button class="btn sm">Разместить карточку</button><p class="small" role="status"></p></form>'
+  container.innerHTML='<form class="card" id="candidate-form"><h2>Предварительная карточка</h2><p class="small muted">На сайте появятся город, услуга, краткое описание и статус «Участие не подтверждено». Ссылка останется в админке.</p><div class="row"><label>Город<select name="city" required><option value="">Выберите город</option>'+opts(CITIES.filter(city=>city!=="Другой город"))+'</select></label><label>Услуга<select name="service" required><option value="">Выберите услугу</option>'+opts(SERVICES)+'</select></label></div><label>Профиль на Яндекс Исполнителях<input type="url" name="source" required></label><label>Краткое описание<input name="about" maxlength="160" placeholder="Например, установка розеток и освещения"></label><button class="btn sm">Разместить карточку</button><p class="small" role="status"></p></form>'
+    +'<form class="card" id="candidate-batch"><h2>Добавить список карточек</h2><p class="small muted">Одна строка на карточку. Разделите табуляцией город, услугу, ссылку на профиль и описание до 160 символов. Список обновляет описание, если карточка уже есть.</p><label>Список карточек<textarea name="entries" rows="6" required></textarea></label><button class="btn sm">Сохранить список</button><p class="small" role="status" style="white-space:pre-line"></p></form>'
     +rows.map(row=>{
       const source=sourceFor(row.id),url=candidateSource(source.source_url||source._source_url||"");
-      return '<div class="card"><h3>'+esc(row.services[0])+' · '+esc(row.cities[0])+'</h3><div class="acts">'+(active(row)?'<a href="#m-'+row.id+'">Карточка на сайте</a><button type="button" class="btn s sm" data-refused="'+row.id+'">Отказался — снять с сайта</button>':'<span class="chip">Снята с сайта</span>')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Профиль на Яндексе</a>':'')+'</div></div>';
+      return '<div class="card"><h3>'+esc(row.services[0])+' · '+esc(row.cities[0])+'</h3>'+(row.about?'<p class="small">'+esc(row.about)+'</p>':'')+'<div class="acts">'+(active(row)?'<a href="#m-'+row.id+'">Карточка на сайте</a><button type="button" class="btn s sm" data-refused="'+row.id+'">Отказался — снять с сайта</button>':'<span class="chip">Снята с сайта</span>')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Профиль на Яндексе</a>':'')+'</div></div>';
     }).join("");
-  const form=container.querySelector("form"),status=form.querySelector("[role=status]");
-  form.onsubmit=async e=>{
-    e.preventDefault();
-    const {city,service,source}=Object.fromEntries(new FormData(form));
+  async function saveCandidate({city,service,source,about=""}){
     const url=candidateSource(source);
-    if(!url){status.textContent="Укажите ссылку на профиль Яндекс Исполнителей.";return;}
-    const same=rows.filter(row=>active(row)&&row.cities.includes(city)&&row.services.includes(service));
-    if(same.length>=2){status.textContent="Для этого города и услуги уже есть две карточки.";return;}
-    if(same.some(row=>candidateSource(sourceFor(row.id).source_url||sourceFor(row.id)._source_url||"")===url)){status.textContent="Этот профиль уже добавлен.";return;}
-    const button=form.querySelector("button");
-    button.disabled=true;
-    status.textContent="Сохраняем…";
-    const {data,error}=await sb.rpc("admin_import_master",{p:{name:CANDIDATE_NAME,cities:[city],services:[service],approved:true,blocked:false,is_demo:false,_source:"yandex",_source_url:url,_chat_url:url}});
-    if(error){button.disabled=false;status.textContent=error.message;return;}
+    about=about.trim();
+    if(!url)throw new Error("Укажите ссылку на профиль Яндекс Исполнителей.");
+    if(!CITIES.includes(city)||city==="Другой город"||!SERVICES.includes(service))throw new Error("Город или услуга отсутствуют в каталоге.");
+    if(about.length>160)throw new Error("Сократите описание до 160 символов.");
+    const same=rows.filter(row=>row.cities.includes(city)&&row.services.includes(service));
+    const existing=same.find(row=>candidateSource(sourceFor(row.id).source_url||sourceFor(row.id)._source_url||"")===url);
+    if(existing){
+      if(!active(existing))throw new Error("Эта карточка снята с сайта.");
+      if(!about||existing.about===about)return "unchanged";
+      const {data,error}=await sb.from("masters").update({about}).eq("id",existing.id).eq("name",CANDIDATE_NAME).eq("approved",true).eq("blocked",false).eq("imported",true).select("id").maybeSingle();
+      if(error||!data)throw new Error(error?.message||"Карточка уже изменилась. Обновите список.");
+      existing.about=about;
+      return "updated";
+    }
+    if(same.filter(active).length>=2)throw new Error("Для этого города и услуги уже есть две карточки.");
+    const {data,error}=await sb.rpc("admin_import_master",{p:{name:CANDIDATE_NAME,about,cities:[city],services:[service],approved:true,blocked:false,is_demo:false,_source:"yandex",_source_url:url,_chat_url:url}});
+    if(error)throw new Error(error.message);
     const id=typeof data==="string"?data:data?.id;
-    if(!id){button.disabled=false;status.textContent="Сервер не подтвердил создание карточки. Обновите список перед повторной попыткой.";return;}
+    if(!id)throw new Error("Сервер не подтвердил создание. Обновите список перед повторной попыткой.");
     const result=await sb.from("masters").select("approved,blocked").eq("id",id).single();
-    if(result.error||!active(result.data)){button.disabled=false;status.textContent=result.error?.message||"Карточка сохранена и ожидает одобрения в разделе «Исполнители».";return;}
-    await adminCandidates(container);
+    if(result.error||!active(result.data))throw new Error(result.error?.message||"Карточка сохранена и ожидает одобрения.");
+    rows.push({id,cities:[city],services:[service],approved:true,blocked:false,about});
+    sources.push({id,source_url:url});
+    return "created";
+  }
+  const form=container.querySelector("#candidate-form"),batch=container.querySelector("#candidate-batch");
+  function bindSave(form,entries){
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const buttons=[...container.querySelectorAll("form button")],status=form.querySelector("[role=status]");
+      buttons.forEach(button=>button.disabled=true);
+      try{
+        const items=entries(Object.fromEntries(new FormData(form)));
+        const totals={created:0,updated:0,unchanged:0},errors=[];
+        for(const [index,item] of items.entries()){
+          status.textContent="Обрабатываем "+(index+1)+" из "+items.length+"…";
+          try{totals[await saveCandidate(item)]++;}catch(error){errors.push("Строка "+(index+1)+": "+error.message);}
+        }
+        const summary="Добавлено: "+totals.created+". Обновлено: "+totals.updated+". Уже в списке: "+totals.unchanged+".";
+        if(!errors.length){await adminCandidates(container);container.querySelector("#"+form.id+" [role=status]").textContent=summary;return;}
+        status.textContent=[summary,...errors].join("\n");
+      }catch(error){status.textContent=error.message;}
+      finally{buttons.forEach(button=>button.disabled=false);}
+    };
   };
+  bindSave(form,data=>[data]);
+  bindSave(batch,({entries})=>{
+    const lines=entries.split(/\r?\n/).filter(line=>line.trim());
+    if(!lines.length||lines.length>100)throw new Error("Добавьте от 1 до 100 карточек за раз.");
+    return lines.map(line=>{
+      const [city,service,source,about="",...rest]=line.split("\t").map(value=>value.trim());
+      if(!city||!service||!source||rest.length)throw new Error("Проверьте разделители и поля в каждой строке.");
+      return {city,service,source,about};
+    });
+  });
   container.querySelectorAll("[data-refused]").forEach(button=>button.onclick=async()=>{
     button.disabled=true;
     const {data,error}=await sb.from("masters").update({approved:false,blocked:true}).eq("id",button.dataset.refused).eq("name",CANDIDATE_NAME).eq("imported",true).select("id").maybeSingle();
