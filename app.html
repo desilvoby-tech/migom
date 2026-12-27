@@ -1121,7 +1121,8 @@ async function vMasters(){
   let candidates=sb.from("masters").select(MCOLS).eq("approved",true).eq("blocked",false).eq("is_demo",false).eq("name",CANDIDATE_NAME).order("created_at",{ascending:false}).limit(40);
   if(fCity)candidates=candidates.contains("cities",[fCity]);
   if(fSvc)candidates=candidates.contains("services",[fSvc]);
-  let [{data,error},{data:preliminary}]=await Promise.all([q,fFav||fMode?{data:[]}:candidates]);if(error)return fail(error);
+  if(fMode)candidates=candidates.contains("work_modes",[fMode]);
+  let [{data,error},{data:preliminary}]=await Promise.all([q,fFav?{data:[]}:candidates]);if(error)return fail(error);
   data.push(...(preliminary||[]));
   if(fSort!=="price"){const f={rating:effRating,reviews:effReviews,done:effDone}[fSort]||effRating;data.sort((a,b)=>(a.is_demo?1:0)-(b.is_demo?1:0)||f(b)-f(a)||effReviews(b)-effReviews(a));}
   if(fQ.trim()){const w=fQ.toLowerCase().replace(/ё/g,"е").split(/\s+/).filter(Boolean);data=data.filter(m=>{const t=[m.name,(m.services||[]).join(" "),m.about,(m.districts||[]).join(" "),m.work_address].join(" ").toLowerCase().replace(/ё/g,"е");return w.every(x=>t.includes(x));});}
