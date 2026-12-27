@@ -192,6 +192,7 @@ ML_RE = re.compile(r'(<div id="ml"[^>]*data-svc="([^"]*)" data-city="([^"]*)">)(
 
 ROBOTS_RE = re.compile(r'<meta name="robots" content="[^"]*"\s*/?>')
 NOINDEX = []
+CITY_OPEN = []
 
 
 def inject_uslugi(ms):
@@ -223,6 +224,8 @@ def inject_uslugi(ms):
             if not hits:
                 t2 = t2.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex,follow">', 1)
                 NOINDEX.append(f)
+            else:
+                CITY_OPEN.append(f)
         if t2 != t:
             open(p, "w", encoding="utf-8").write(t2)
             n += 1
@@ -253,13 +256,20 @@ def main():
     for m in ms:
         if not is_thin(m):
             sm.append("  <url><loc>%s/master/%s</loc><lastmod>%s</lastmod></url>" % (SITE, m["id"], (m.get("created_at") or today)[:10]))
+    # открытые для поиска страницы «услуга + город», которых нет в основной карте
+    updated = inject_uslugi(ms)
+    main_sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
+    for f in CITY_OPEN:
+        u = "%s/uslugi/%s" % (SITE, f[:-5])
+        if "<loc>%s</loc>" % u not in main_sm:
+            sm.append("  <url><loc>%s</loc></url>" % u)
     sm.append("</urlset>")
     write(os.path.join(ROOT, "sitemap-masters.xml"), "\n".join(sm) + "\n")
     rp = os.path.join(ROOT, "robots.txt")
     r = open(rp, encoding="utf-8").read()
     if "sitemap-masters.xml" not in r:
         open(rp, "w", encoding="utf-8").write(r.rstrip("\n") + "\nSitemap: %s/sitemap-masters.xml\n" % SITE)
-    print("masters:", len(ms), "indexable:", sum(1 for m in ms if not is_thin(m)), "uslugi updated:", inject_uslugi(ms),
+    print("masters:", len(ms), "indexable:", sum(1 for m in ms if not is_thin(m)), "uslugi updated:", updated,
           "city pages without masters (noindex):", len(NOINDEX))
 
 

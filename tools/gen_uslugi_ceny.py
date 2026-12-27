@@ -45,7 +45,7 @@ def main():
         if s not in slugs:
             raise SystemExit("нет страницы " + s)
     # минимальная цена услуги - для таблиц разделов
-    low = {}
+    low, works = {}, {d["slug"]: d["P"] for d in X.load()}
     for d in X.load():
         if d["P"] and d["slug"] not in X.COMPLEX:
             low[d["slug"]] = min(v for _, v in d["P"])
@@ -61,7 +61,7 @@ def main():
         s = os.path.basename(f)[:-5]
         t = rd(f)
         o = BLOCK.sub("", t)
-        if s == "index" or "xt-p\"" in o or "<table" in o:
+        if s == "index" or s.startswith("v-") or "xt-p\"" in o or "<table" in o:
             skipped += 1
             if o != t:
                 n += wr(f, o)
@@ -83,11 +83,11 @@ def main():
                 rows = [(E(a), "от %s BYN" % num(v)) for a, v in r]
                 note = 'Пример: сервисный центр <a href="%s">Кеплер-Центр</a> в Гомеле, декабрь 2026 года. У других исполнителей цены могут отличаться, точную стоимость называют после диагностики.' % url
             else:
-                r = prices.get(base)
+                r = prices.get(base) or works.get(base)
                 if not r:
                     src = o if base == s else rd("uslugi/%s.html" % base)
-                    m = re.search(r'<h2>Что входит</h2><p class="links">(.*?)</p>', src, re.S)
-                    r = [(html.unescape(a), None) for a in re.findall(r">([^<]+)</a>", m[1])] if m else []
+                    m = re.search(r'<h2>Что входит</h2><p class="links">(.*?)</p>', src, re.S) or re.search(r'<!--xt-tab-->.*?</table>', src, re.S)
+                    r = [(html.unescape(a), None) for a in (re.findall(r">([^<]+)</a>", m[1]) if m.lastindex else re.findall(r"<tr><td[^>]*>([^<]+)</td>", m[0]))] if m else []
                 if not r:
                     raise SystemExit("нет строк для " + s)
                 rows = [(E(a), "от %s BYN" % num(v) if v else None) for a, v in r]
