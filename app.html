@@ -263,6 +263,7 @@ let SERVICES=["Мастер на час","Электрик","Сантехник"
 const MCOLS="id,name,services,cities,about,experience,legal_status,price_from,photo_url,verified_passport,verified_phone,approved,blocked,rating,reviews_count,done_count,created_at,photos,tax_status,verified_tax,districts,work_address,hobby,video_url,work_start,education,work_history,achievements,prices,works,is_demo,work_modes,ext_source,ext_url,ext_rating,ext_reviews_count,ext_done_count,ext_since,ext_reviews,imported";
 const CANDIDATE_NAME="Участие не подтверждено";
 const isCandidate=m=>m.name===CANDIDATE_NAME;
+const CANDIDATE_RATING_SOURCE="Яндекс Исполнители";
 const WMODES=["Выезжаю к клиенту","Работаю у себя","На объекте заказчика","Онлайн"];
 let fQ="",fMode="";
 const ST={new:["Ищем исполнителя","w"],assigned:["Исполнитель выбран","g"],done:["Выполнена",""],cancelled:["Отменена","r"]};
@@ -1010,6 +1011,34 @@ async function wireFavCmp(type,id){
 }
 const CMP_REASONS=["Мошенничество","Фальшивые отзывы","Грубость или оскорбления","Не выполнил работу или сорвал сроки","Неверные данные в анкете","Спам или реклама","Другое"];
 const cmpBlock=()=>'<div class="card"><div class="acts"><button class="btn s sm" type="button" id="favBtn">☆ В избранное</button><button class="btn s sm" type="button" id="cmpBtn">Пожаловаться</button></div><form id="cmpForm" hidden style="display:grid;gap:10px;margin-top:12px"><label>Причина<select id="cmpR">'+CMP_REASONS.map(r=>'<option>'+r+'</option>').join("")+'</select></label><label>Подробности<textarea id="cmpB" maxlength="1000" placeholder="Что произошло — по желанию"></textarea></label><button class="btn sm">Отправить жалобу</button></form><p id="cmpMsg" class="small" hidden></p></div>';
+function bindProfileNavigation(){
+  V.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.go);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-80,behavior:"smooth"});});
+}
+function candidateRating(m){
+  if(m.ext_source!==CANDIDATE_RATING_SOURCE)return "";
+  const score=Number(m.ext_rating)||0;
+  const count=m.ext_reviews_count;
+  return [
+    score>0?'<span class="pf-r">'+score.toLocaleString("ru-RU",{maximumFractionDigits:1})+' ★</span>':"",
+    count!=null?'<span class="small">'+plr(count,["отзыв","отзыва","отзывов"])+'</span>':""
+  ].filter(Boolean).join(" ");
+}
+function renderCandidate(m){
+  const [service]=m.services,[city]=m.cities;
+  const href="#new/"+encodeURIComponent(service)+"/"+encodeURIComponent(city);
+  const about=cutNote(m.about), rating=candidateRating(m);
+  const tabs=[["pf-candidate-about","О специалисте"],["pf-candidate-services","Услуги и стоимость"],["pf-candidate-place","Место работы"],["pf-candidate-rating","Рейтинг и отзывы"]];
+  const section=(index,body)=>'<section class="pf-sec" id="'+tabs[index][0]+'"><h2>'+tabs[index][1]+'</h2>'+body+'</section>';
+  document.title=service+" — "+city+" — desilvo";
+  V.innerHTML='<div class="pf"><nav class="pf-nav">'+tabs.map(([anchor,title])=>'<a href="#m-'+m.id+'" data-go="'+anchor+'">'+title+'</a>').join("")+'</nav><div class="pf-main">'
+    +'<div class="pf-head"><div class="pf-ava pf-ini">'+esc(service.charAt(0))+'</div><div class="pf-who"><h1>'+esc(service)+'</h1><p class="muted">'+esc(city)+'</p><span class="chip w">'+CANDIDATE_NAME+'</span></div><div class="pf-cta"><a class="btn pf-btn" href="'+href+'">Оставить заявку</a><p class="small muted">Desilvo уточнит, готов ли специалист принять заказ.</p></div></div>'
+    +section(0,about?'<p>'+esc(about)+'</p>':'<p class="muted">Уточним детали работы по заявке.</p>')
+    +section(1,'<div class="pf-list">'+m.services.map(value=>'<div class="item pf-row"><span>'+esc(value)+'</span><span class="small muted">Стоимость уточняется</span></div>').join("")+'</div>')
+    +section(2,'<div class="pf-dots">'+m.cities.map(value=>'<span>'+esc(value)+'</span>').join("")+'</div>'+((m.work_modes||[]).length?'<div class="tags" style="margin-top:8px">'+m.work_modes.map(value=>'<span class="chip">'+esc(value)+'</span>').join(" ")+'</div>':''))
+    +section(3,rating?'<div class="pf-rt">'+rating+'</div><p class="small muted">Источник — '+CANDIDATE_RATING_SOURCE+'.</p>':'<p class="muted">Рейтинг и число отзывов пока не добавлены.</p>')
+    +'</div></div>';
+  bindProfileNavigation();
+}
 async function vMaster(id){
   V.innerHTML='<div class="empty">Загрузка…</div>';
   const m=(await sb.from("masters").select(MCOLS).eq("id",id).maybeSingle()).data;
@@ -1017,10 +1046,7 @@ async function vMaster(id){
   if(isCandidate(m)){
     if(location.hash!=="#m-"+id)return;
     if(m.blocked||!m.approved){V.innerHTML='<div class="empty">Карточка снята с публикации.</div>';return;}
-    const [service]=m.services,[city]=m.cities;
-    document.title=service+" — "+city+" — desilvo";
-    V.innerHTML='<div class="card"><h1>'+esc(service)+'</h1><p>'+esc(city)+'</p><p><strong>'+CANDIDATE_NAME+'</strong></p>'+(m.about?'<p>'+esc(m.about)+'</p>':'')+'<p>Оставьте заявку. Desilvo уточнит у кандидата, готов ли он принять заказ.</p><a class="btn" href="#new/'+encodeURIComponent(service)+'/'+encodeURIComponent(city)+'">Оставить заявку</a></div>';
-    return;
+    return renderCandidate(m);
   }
   const rv=(await sb.from("reviews").select("rating,text,master_reply,created_at").eq("master_id",id).eq("hidden",false).order("created_at",{ascending:false})).data||[];
   if(location.hash!=="#m-"+id)return;
@@ -1067,7 +1093,7 @@ async function vMaster(id){
   const ab=$("#pfAb"),abm=$("#pfAbM");if(ab&&abm){requestAnimationFrame(()=>{if(ab.scrollHeight>ab.clientHeight+4)abm.hidden=false});abm.onclick=()=>{ab.classList.remove("pf-clamp");abm.remove()};}
   $("#pfSvcAll")&&($("#pfSvcAll").onclick=e=>{V.querySelectorAll(".pf-more").forEach(x=>x.hidden=false);e.target.remove()});
   $("#pfRvAll")&&($("#pfRvAll").onclick=e=>{V.querySelectorAll(".pf-rev[hidden]").forEach(x=>x.hidden=false);e.target.remove()});
-  V.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.go);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-80,behavior:"smooth"})});
+  bindProfileNavigation();
   V.insertAdjacentHTML("beforeend",cmpBlock());wireFavCmp("master",id);
   /* 01.12: откуда перенесена анкета — мелко в самом низу профиля */
   sb.from("masters").select("ext_note").eq("id",id).maybeSingle().then(({data})=>{if(data&&data.ext_note){const p=document.createElement("p");p.className="ext-note";p.textContent=data.ext_note;V.appendChild(p);}}).catch(()=>{});
@@ -1077,7 +1103,10 @@ let fCity="",fSvc="",fSort="rating",fFav=false;
 const plr=(n,f)=>n+" "+f[(n%10===1&&n%100!==11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
 const cutNote=t=>String(t||"").replace(/\s*Анкета перенесена[\s\S]*$/i,"").trim();
 const mlItem=(m,href,rt,nr,dn)=>{m=Object.assign({},m,{about:cutNote(m.about)});const sv=m.services||[],ini=(m.name||"?").trim().charAt(0).toUpperCase();
-  if(isCandidate(m))return '<a class="ml-it" href="'+href+'"><strong>'+esc(sv[0])+'</strong><span>'+esc(m.cities[0])+'</span>'+(m.about?'<span class="ml-a">'+esc(m.about)+'</span>':'')+'<span class="chip w">'+CANDIDATE_NAME+'</span></a>';
+  if(isCandidate(m)){
+    const rating=candidateRating(m);
+    return '<a class="ml-it" href="'+href+'"><strong>'+esc(sv[0])+'</strong><span>'+esc(m.cities[0])+'</span>'+(m.about?'<span class="ml-a">'+esc(m.about)+'</span>':'')+(rating?'<span class="ml-r">'+rating+' <span class="muted">Яндекс</span></span>':'')+'<span class="chip w">'+CANDIDATE_NAME+'</span></a>';
+  }
   return '<a class="ml-it" href="'+href+'"><div class="ml-h">'+(m.photo_url?'<img class="ml-av" src="'+esc(m.photo_url)+'" alt="" loading="lazy">':'<span class="ml-av">'+esc(ini)+'</span>')+'<span class="ml-n">'+esc(m.name)+'</span></div>'
   +(m.about?'<div class="ml-a">'+esc(m.about)+'</div>':'')
   +'<div class="ml-r">'+(nr>0?'<span class="ml-s">'+"★★★★★".slice(0,Math.round(rt))+'<span style="color:#D9DCE1">'+"★★★★★".slice(0,5-Math.round(rt))+'</span></span>':'<span class="ml-new">Новый исполнитель</span>')+'<span>'+[nr>0?plr(nr,["отзыв","отзыва","отзывов"]):"",dn>0?"выполнил "+plr(dn,["заказ","заказа","заказов"]):""].filter(Boolean).join(", ")+'</span></div>'
@@ -1119,7 +1148,7 @@ function candidateSource(value){
 }
 async function adminCandidates(container){
   const [cards,imports]=await Promise.all([
-    sb.from("masters").select("id,services,cities,approved,blocked,about").eq("name",CANDIDATE_NAME).eq("imported",true).order("created_at",{ascending:false}),
+    sb.from("masters").select("id,services,cities,approved,blocked,about,ext_source,ext_rating,ext_reviews_count,work_modes").eq("name",CANDIDATE_NAME).eq("imported",true).order("created_at",{ascending:false}),
     sb.rpc("admin_imported_masters")
   ]);
   if(!container.isConnected)return;
@@ -1129,6 +1158,7 @@ async function adminCandidates(container){
   const active=row=>row.approved&&!row.blocked;
   container.innerHTML='<form class="card" id="candidate-form"><h2>Предварительная карточка</h2><p class="small muted">На сайте появятся город, услуга, краткое описание и статус «Участие не подтверждено». Ссылка останется в админке.</p><div class="row"><label>Город<select name="city" required><option value="">Выберите город</option>'+opts(CITIES.filter(city=>city!=="Другой город"))+'</select></label><label>Услуга<select name="service" required><option value="">Выберите услугу</option>'+opts(SERVICES)+'</select></label></div><label>Профиль на Яндекс Исполнителях<input type="url" name="source" required></label><label>Краткое описание<input name="about" maxlength="160" placeholder="Например, установка розеток и освещения"></label><button class="btn sm">Разместить карточку</button><p class="small" role="status"></p></form>'
     +'<form class="card" id="candidate-batch"><h2>Добавить список карточек</h2><p class="small muted">Одна строка на карточку. Разделите табуляцией город, услугу, ссылку на профиль и описание до 160 символов. Список обновляет описание, если карточка уже есть.</p><label>Список карточек<textarea name="entries" rows="6" required></textarea></label><button class="btn sm">Сохранить список</button><p class="small" role="status" style="white-space:pre-line"></p></form>'
+    +'<form class="card" id="candidate-facts"><h2>Обновить рейтинг и формат работы</h2><p class="small muted">Разделите табуляцией ID карточки, рейтинг на Яндексе, число отзывов и форматы работы через «|». Для рейтинга, который Яндекс ещё не показывает, укажите 0.</p><label>Сведения об исполнителях<textarea name="entries" rows="6" required></textarea></label><button class="btn sm">Обновить сведения</button><p class="small" role="status" style="white-space:pre-line"></p></form>'
     +rows.map(row=>{
       const source=sourceFor(row.id),url=candidateSource(source.source_url||source._source_url||"");
       return '<div class="card"><h3>'+esc(row.services[0])+' · '+esc(row.cities[0])+'</h3>'+(row.about?'<p class="small">'+esc(row.about)+'</p>':'')+'<div class="acts">'+(active(row)?'<a href="#m-'+row.id+'">Карточка на сайте</a><button type="button" class="btn s sm" data-refused="'+row.id+'">Отказался — снять с сайта</button>':'<span class="chip">Снята с сайта</span>')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Профиль на Яндексе</a>':'')+'</div></div>';
@@ -1160,8 +1190,25 @@ async function adminCandidates(container){
     sources.push({id,source_url:url});
     return "created";
   }
-  const form=container.querySelector("#candidate-form"),batch=container.querySelector("#candidate-batch");
-  function bindSave(form,entries){
+  async function saveCandidateFacts({id,rating,count,modes}){
+    const row=rows.find(value=>value.id===id);
+    if(!row||!active(row))throw new Error("Карточка не найдена или снята с сайта.");
+    const value=Number(rating);
+    const reviews=count===""?null:Number(count);
+    const formats=modes?modes.split("|"):[];
+    if(rating===""||!Number.isFinite(value)||value<0||value>5||(value>0&&value<1))throw new Error("Проверьте значение рейтинга.");
+    if(reviews!==null&&(!Number.isInteger(reviews)||reviews<0))throw new Error("Проверьте число отзывов.");
+    if(formats.some(format=>!WMODES.includes(format)))throw new Error("Проверьте форматы работы.");
+    const changes={ext_source:CANDIDATE_RATING_SOURCE,ext_rating:value,ext_reviews_count:reviews};
+    if(formats.length)changes.work_modes=[...new Set(formats)];
+    if(row.ext_source===changes.ext_source&&Number(row.ext_rating)===value&&row.ext_reviews_count===reviews&&(!changes.work_modes||changes.work_modes.join("|")===(row.work_modes||[]).join("|")))return "unchanged";
+    const {data,error}=await sb.from("masters").update(changes).eq("id",row.id).eq("name",CANDIDATE_NAME).eq("approved",true).eq("blocked",false).eq("imported",true).select("id").maybeSingle();
+    if(error||!data)throw new Error(error?.message||"Карточка уже изменилась. Обновите список.");
+    Object.assign(row,changes);
+    return "updated";
+  }
+  const form=container.querySelector("#candidate-form"),batch=container.querySelector("#candidate-batch"),facts=container.querySelector("#candidate-facts");
+  function bindSave(form,entries,save=saveCandidate){
     form.onsubmit=async e=>{
       e.preventDefault();
       const buttons=[...container.querySelectorAll("form button")],status=form.querySelector("[role=status]");
@@ -1171,7 +1218,7 @@ async function adminCandidates(container){
         const totals={created:0,updated:0,unchanged:0},errors=[];
         for(const [index,item] of items.entries()){
           status.textContent="Обрабатываем "+(index+1)+" из "+items.length+"…";
-          try{totals[await saveCandidate(item)]++;}catch(error){errors.push("Строка "+(index+1)+": "+error.message);}
+          try{totals[await save(item)]++;}catch(error){errors.push("Строка "+(index+1)+": "+error.message);}
         }
         const summary="Добавлено: "+totals.created+". Обновлено: "+totals.updated+". Уже в списке: "+totals.unchanged+".";
         if(!errors.length){await adminCandidates(container);container.querySelector("#"+form.id+" [role=status]").textContent=summary;return;}
@@ -1190,6 +1237,15 @@ async function adminCandidates(container){
       return {city,service,source,about};
     });
   });
+  bindSave(facts,({entries})=>{
+    const lines=entries.split(/\r?\n/).filter(line=>line.trim());
+    if(!lines.length||lines.length>100)throw new Error("Добавьте от 1 до 100 карточек за раз.");
+    return lines.map(line=>{
+      const [id,rating,count="",modes="",...rest]=line.split("\t").map(value=>value.trim());
+      if(!id||rating===undefined||rest.length)throw new Error("Проверьте разделители и поля в каждой строке.");
+      return {id,rating,count,modes};
+    });
+  },saveCandidateFacts);
   container.querySelectorAll("[data-refused]").forEach(button=>button.onclick=async()=>{
     button.disabled=true;
     const {data,error}=await sb.from("masters").update({approved:false,blocked:true}).eq("id",button.dataset.refused).eq("name",CANDIDATE_NAME).eq("imported",true).select("id").maybeSingle();
