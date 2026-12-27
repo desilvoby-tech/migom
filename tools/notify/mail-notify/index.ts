@@ -300,19 +300,23 @@ async function desilvoWelcome(mid: string) {
   if (stErr) return "settings error";
   if (st?.paused) return "paused";
 
+  const g = await serviceGroups();
+  const { data: p } = await sb.from("profiles").select("tg_chat_id,phone").eq("id", mid).maybeSingle();
+  const own = tel(p?.phone); // заявку, которую исполнитель оставил сам без входа, ему не предлагаем
+  const { data: of } = await sb.from("offers").select("request_id").eq("master_id", mid);
+
+  // Заявки читаем последними, прямо перед отправкой: только те, где исполнителя ещё ищут (status = new, master_id пуст).
   const now = Date.now();
   const today = new Date(now + 3 * 3600e3).toISOString().slice(0, 10);
-  const { data: rq, error } = await sb.from("requests").select("id,client_id,service,city,when_text,budget")
+  const { data: rq, error } = await sb.from("requests").select("id,client_id,service,city,when_text,budget,contact_phone")
     .eq("status", "new").is("master_id", null).in("city", cities)
     .gte("created_at", new Date(now - WELCOME_DAYS * 864e5).toISOString())
     .or(`deadline.is.null,deadline.gte.${today}`)
     .order("created_at", { ascending: false }).limit(200);
   if (error) return "requests error: " + error.message;
-  const { data: of } = await sb.from("offers").select("request_id").eq("master_id", mid);
   const answered = new Set((of || []).map((o: { request_id: number }) => o.request_id));
-  const g = await serviceGroups();
   const groups = new Set(services.map((x) => g[x]).filter(Boolean));
-  const fits = (rq || []).filter((r) => r.client_id !== mid && !answered.has(r.id) && (services.includes(r.service) || groups.has(g[r.service])));
+  const fits = (rq || []).filter((r) => r.client_id !== mid && !(own && tel(r.contact_phone) === own) && !answered.has(r.id) && (services.includes(r.service) || groups.has(g[r.service])));
   if (!fits.length) return "no open requests";
   const list = fits.slice(0, WELCOME_MAX);
   // адрес, имя и телефон клиента не отправляем — они открываются после выбора исполнителя
@@ -321,7 +325,6 @@ async function desilvoWelcome(mid: string) {
   const more = fits.length > list.length ? `И ещё ${fits.length - list.length} — в ленте заданий.` : "";
   const head = "Ваша анкета на desilvo.by работает. Уже есть открытые заявки по вашим услугам и городам:";
 
-  const { data: p } = await sb.from("profiles").select("tg_chat_id").eq("id", mid).maybeSingle();
   if (p?.tg_chat_id) {
     if (st?.notify_new === false) return "telegram off";
     if (!inSchedule(st?.schedule)) return "outside schedule";
