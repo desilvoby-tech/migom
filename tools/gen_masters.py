@@ -25,7 +25,8 @@ def cfg():
 
 def fetch_masters(url, key):
     candidate_name = urllib.parse.quote("Участие не подтверждено")
-    q = "%s/rest/v1/masters?select=%s&approved=eq.true&blocked=eq.false&is_demo=eq.false&name=neq.%s&order=created_at.asc" % (url, COLS, candidate_name)
+    regular_profiles = urllib.parse.quote("(imported.eq.false,imported.is.null,ext_source.is.null,ext_source.neq.Яндекс Исполнители)")
+    q = "%s/rest/v1/masters?select=%s&approved=eq.true&blocked=eq.false&is_demo=eq.false&name=neq.%s&or=%s&order=created_at.asc" % (url, COLS, candidate_name, regular_profiles)
     req = urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key})
     with urllib.request.urlopen(req, timeout=60) as r:
         rows = json.loads(r.read().decode("utf-8"))
