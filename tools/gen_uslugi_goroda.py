@@ -306,6 +306,11 @@ def main():
     for f in sorted(glob.glob(os.path.join(X.U, "*.html"))):
         f = "uslugi/" + os.path.basename(f)
         t = rd(f)
+        if 'id="ml"' in t:
+            updated = re.sub(r'src="/uslugi/p\.js(?:\?[^"]*)?"', f'src="{X.PJS}"', t)
+            if updated != t:
+                n += wr(f, updated)
+                t = updated
         if 'name="keywords"' in t or "<!--area-service-->" in t:
             continue
         nm = low(re.sub(r" в Беларуси$", "", html.unescape(re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", t, re.S)[1]))))

@@ -115,8 +115,9 @@ def head(title, desc, slug, graph):
             % (E(title), E(desc), url, E(title), E(desc), url, SITE, json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")))
 
 
+PJS = '/uslugi/p.js?v=local-works-1'
 FOOT = ('</main>\n<footer><a href="/">desilvo</a> — исполнители по всей Беларуси · <a href="/uslugi/">Все услуги</a> · <a href="/ceny">Цены</a> · '
-        '<a href="/app.html#reg">Стать исполнителем</a></footer>\n<script src="/config.js"></script><script src="/uslugi/p.js"></script>\n</body></html>\n')
+        f'<a href="/app.html#reg">Стать исполнителем</a></footer>\n<script src="/config.js"></script><script src="{PJS}"></script>\n</body></html>\n')
 STEPS = ('<ol class="steps"><li><b>Опишите задачу</b> — что сделать, когда и где. Это займёт пару минут.</li><li><b>Получите отклики</b> — исполнители предложат цену и сроки.</li>'
          '<li><b>Выберите исполнителя</b> по рейтингу, отзывам и фото работ. Контакты откроются после выбора.</li><li><b>Оставьте отзыв</b> — оценку можно поставить только после выполненного заказа.</li></ol>')
 
