@@ -1,5 +1,92 @@
 (function(){var h=document.head;[["icon","/favicon.svg","image/svg+xml"],["icon","/favicon-32.png","image/png"],["apple-touch-icon","/apple-touch-icon.png",""]].forEach(function(a){var l=document.createElement("link");l.rel=a[0];l.href=a[1];if(a[2])l.type=a[2];h.appendChild(l)});var lg=document.querySelector("header .logo");if(lg&&!lg.querySelector("img")){var i=document.createElement("img");i.src="/logo.svg";i.alt="";i.width=32;i.height=32;lg.prepend(i)}})();
-(function(){var el=document.getElementById("ml");if(!el||!window.MIGOM)return;var s=el.dataset.svc,c=el.dataset.city,E=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")};var st=function(r){r=Math.round(+r||0);return "★★★★★".slice(0,r)+"☆☆☆☆☆".slice(0,5-r)};var cols="id,name,services,cities,rating,reviews_count,done_count,price_from,photo_url,verified_phone,verified_passport,legal_status,verified_tax,is_demo";var q=function(f){return fetch(MIGOM.url+"/rest/v1/masters?select="+cols+"&approved=eq.true&blocked=eq.false&is_demo=eq.false&name=neq."+encodeURIComponent("Участие не подтверждено")+"&or="+encodeURIComponent("(imported.eq.false,imported.is.null,ext_source.is.null,ext_source.neq.Яндекс Исполнители)")+f+"&order=rating.desc,reviews_count.desc&limit=30",{headers:{apikey:MIGOM.key,Authorization:"Bearer "+MIGOM.key}}).then(function(r){return r.ok?r.json():[]})};var cs=function(k,v){return "&"+k+"=cs."+encodeURIComponent(JSON.stringify([v]).replace("[","{").replace("]","}"))};var card=function(m){return '<a class="card" href="/app.html#m-'+m.id+'"><div class="top">'+(m.photo_url?'<img src="'+E(m.photo_url)+'" alt="" loading="lazy">':"")+'<div><b>'+E(m.name)+'</b>'+(m.is_demo?' <span class="chip" style="background:#FFF1D6;color:#9A6100">Пример анкеты</span>':'')+'<div class="small">'+(m.reviews_count>0?'<span class="stars">'+st(m.rating)+"</span> "+(+m.rating||0).toFixed(1)+" · "+m.reviews_count+" отзывов":'<span style="display:inline-block;padding:1px 8px;border-radius:10px;background:#E8F5E1;color:#2E7D1E;font-weight:600">Новый мастер</span>')+"</div></div></div>"+(m.price_from?"<div><b>от "+m.price_from+"\u00a0ƃ</b></div>":"")+'<div class="small">'+E((m.services||[]).slice(0,4).join(", "))+"</div><div>"+(m.verified_phone?'<span class="chip">Телефон подтверждён</span>':"")+(m.verified_passport?'<span class="chip">Документы проверены</span>':"")+(m.legal_status&&m.verified_tax?'<span class="chip">'+E(m.legal_status)+" ✓</span>":"")+"</div></a>"};q(cs("services",s)+(c?cs("cities",c):"")).then(function(a){if(a.length){el.innerHTML=a.map(card).join("");return}return q(cs("services",s)).then(function(b){el.innerHTML='<div class="empty">'+E(c)+': пока нет мастеров с этой услугой в каталоге. <a href="/app.html#new-'+encodeURIComponent(s)+'">Создайте задание</a> — мы сообщим исполнителям'+(b.length?", а пока посмотрите мастеров из других городов, некоторые работают удалённо или с выездом:":".")+"</div>"+b.map(card).join("")})}).catch(function(){el.innerHTML='<div class="empty">Не удалось загрузить мастеров. <a href="/app.html#masters">Открыть каталог</a></div>'})})();
+(function () {
+  const list = document.getElementById("ml");
+  const config = window.MIGOM;
+  if (!list || !config) return;
+
+  const {svc: service, city} = list.dataset;
+  const preliminaryLabel = "Участие не подтверждено";
+  const source = "Яндекс Исполнители";
+  const columns = "id,name,services,rating,reviews_count,price_from,photo_url,verified_phone,verified_passport,legal_status,verified_tax,ext_rating,ext_reviews_count";
+  const escape = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const order = "/app.html#new/" + encodeURIComponent(service) + (city ? "/" + encodeURIComponent(city) : "");
+  const catalogue = "/app.html#masters/" + encodeURIComponent(service) + (city ? "/" + encodeURIComponent(city) : "");
+  const note = text => '<div class="empty" style="grid-column:1/-1">' + text + '</div>';
+
+  async function load(preliminary) {
+    const params = new URLSearchParams({
+      select: columns, approved: "eq.true", blocked: "eq.false", is_demo: "eq.false",
+      order: preliminary ? "ext_rating.desc.nullslast,ext_reviews_count.desc.nullslast,id.asc" : "rating.desc.nullslast,reviews_count.desc.nullslast,id.asc",
+      limit: preliminary ? 12 : 30
+    });
+    const category = "{" + JSON.stringify(service) + "}";
+    const profileType = preliminary
+      ? "(name.eq." + preliminaryLabel + ",and(imported.eq.true,ext_source.eq." + source + "))"
+      : "(imported.eq.false,imported.is.null,ext_source.is.null,ext_source.neq." + source + ")";
+    if (!preliminary) params.set("name", "neq." + preliminaryLabel);
+    if (city) params.set("cities", "cs.{" + JSON.stringify(city) + "}");
+    if (city) {
+      const priceEntry = preliminary ? [{source: "yandex", items: [{s: service}]}] : [{s: service}];
+      const priceMatch = "prices.cs." + JSON.stringify(JSON.stringify(priceEntry));
+      const categoryMatch = "services.cs." + JSON.stringify(category);
+      params.set("and", "(or" + profileType + ",or(" + categoryMatch + "," + priceMatch + "))");
+    } else {
+      params.set("services", "cs." + category);
+      params.set("or", profileType);
+    }
+    const response = await fetch(config.url + "/rest/v1/masters?" + params, {
+      headers: {apikey: config.key, Authorization: "Bearer " + config.key}
+    });
+    if (!response.ok) throw Error("Не удалось загрузить список");
+    return response.json();
+  }
+
+  function card(master, preliminary) {
+    const rating = Number(preliminary ? master.ext_rating : master.rating);
+    const reviews = Number(preliminary ? master.ext_reviews_count : master.reviews_count);
+    const ratingText = rating > 0 && reviews > 0
+      ? '<div class="small"><span class="stars">★</span> ' + rating.toFixed(1) + ' · Оценок ' + reviews + (preliminary ? ' · ' + source : '') + '</div>'
+      : '';
+    const photo = !preliminary && master.photo_url
+      ? '<img src="' + escape(master.photo_url) + '" alt="" loading="lazy">' : '';
+    const name = preliminary && master.name === preliminaryLabel ? service : master.name;
+    const services = Array.from(new Set(city ? [service, ...(master.services || [])] : (master.services || [])))
+      .slice(0, 4).map(escape).join(", ");
+    const marks = preliminary ? '<span class="chip">' + preliminaryLabel + '</span>'
+      : (master.verified_phone ? '<span class="chip">Телефон подтверждён</span>' : '')
+        + (master.verified_passport ? '<span class="chip">Документы проверены</span>' : '')
+        + (master.legal_status && master.verified_tax ? '<span class="chip">' + escape(master.legal_status) + ' ✓</span>' : '');
+    const amount = Number(master.price_from);
+    const price = !preliminary && !list.dataset.work && amount > 0
+      ? '<b>от ' + amount.toLocaleString("ru-RU") + ' ƃ</b>' : '';
+    return '<a class="card" href="/app.html#m-' + encodeURIComponent(master.id) + '"><div class="top">' + photo
+      + '<div><b>' + escape(name) + '</b>' + ratingText + '</div></div>' + price
+      + '<div class="small">' + services + '</div><div>' + marks + '</div></a>';
+  }
+
+  Promise.allSettled(city ? [load(false), load(true)] : [load(false)]).then(([regular, preliminary]) => {
+    const confirmedCards = regular.value || [];
+    const candidateCards = preliminary?.value || [];
+    if (!confirmedCards.length && !candidateCards.length) {
+      if (regular.status === "rejected" || preliminary?.status === "rejected") {
+        if (!list.querySelector("a.card")) list.innerHTML = note('Не удалось загрузить исполнителей. <a href="' + catalogue + '">Открыть каталог</a>');
+        return;
+      }
+      list.innerHTML = note((city ? "В этом городе пока нет анкет по этой услуге. " : "Пока нет анкет по этой услуге. ")
+        + '<a href="' + order + '">Создайте задание</a>, чтобы исполнители могли откликнуться.');
+      return;
+    }
+    const main = regular.status === "fulfilled" ? confirmedCards.map(master => card(master, false)).join("")
+      : Array.from(list.querySelectorAll("a.card"), entry => entry.outerHTML).join("");
+    const candidates = candidateCards.length
+      ? note("<strong>Предварительные анкеты</strong><br>Desilvo уточнит, готов ли специалист принять заказ.")
+        + candidateCards.map(master => card(master, true)).join("")
+      : "";
+    const partial = regular.status === "rejected" || preliminary?.status === "rejected"
+      ? note('Часть списка недоступна. <a href="' + catalogue + '">Открыть каталог</a>') : "";
+    list.innerHTML = main + candidates + partial;
+  });
+})();
 /* Реквизиты и cookie-баннер (12.11.2026) */
 (function(){
 var REQ="ИП Купцов Д. И., УНП 491544930. 246003, г. Гомель, ул. Рогачёвская, 13, офис 2. ";

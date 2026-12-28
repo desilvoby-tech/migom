@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Страницы «услуга + город» и страницы всех городов Беларуси /uslugi/v-<город> (28.12.2026).
 
-22 крупных города (goroda.BIG) — страница на каждую услугу. Остальные города из geo.js — страница города и страницы тех услуг,
-по которым там есть исполнители: их создаёт запуск из workflow masters.yml (нужен доступ к базе).
+Для каждой услуги каталога и каждого населённого пункта из geo.js создаёт страницу услуги.
+Сохраняет существующие адреса, в том числе страницы отдельных видов работ.
 
 Создаёт только страницы, которых ещё нет или которые сделал сам (метка <!--xt-city-->); старые городские страницы не меняет.
 Без исполнителей в городе страница получает noindex: его снимает и ставит tools/gen_masters.py каждый час. Туда же, в sitemap-masters.xml,
@@ -70,6 +70,95 @@ def rows_of(s, prices, works):
     return [(a, v) for a, v in r if v]
 
 
+def primary_services(bases, catalog):
+    """По одному основному адресу на услугу каталога."""
+    primary = {}
+    for slug, base in bases.items():
+        service = base["svc"]
+        if service not in catalog or base["work"]:
+            continue
+        if service not in primary or base["name"] == service:
+            primary[service] = slug
+    missing = catalog.keys() - primary.keys()
+    if missing:
+        raise ValueError("Нет основной страницы услуг: " + ", ".join(sorted(missing)))
+    return primary
+
+
+def area_page(slug, base, city, catalog, texts):
+    city_slug, city_name, city_where = city
+    service = base["svc"]
+    title = f"{base['name']} в {city_where}"
+    url = f"/uslugi/{slug}-{city_slug}"
+    city_url = f"/uslugi/v-{city_slug}"
+    category, tasks = catalog[service]
+    group = texts["groups"].get(category, {})
+    article = texts["services"].get(service, {})
+    order = f"/app.html#new/{quote(service, safe='')}/{quote(city_name, safe='')}"
+    catalogue = f"/app.html#masters/{quote(service, safe='')}/{quote(city_name, safe='')}"
+    work_list = "".join(f"<li>{E(task)}</li>" for task in dict.fromkeys(tasks))
+    details = f"<h3>Что можно заказать</h3><ul>{work_list}</ul>" if work_list else ""
+    advice = "".join(f"<p>{E(tip)}</p>" for tip in dict.fromkeys(filter(None, (
+        article.get("brief") or group.get("brief"), article.get("ask") or group.get("ask"),
+    ))))
+    intro = base["hero"] or f"Сравните анкеты и оставьте заявку на услугу «{service}»."
+    return (
+        '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="robots" content="noindex,follow">'
+        f'<title>{E(title)} | desilvo</title>'
+        f'<meta name="description" content="{E(X.cut(title + ". " + intro, 165))}">'
+        f'<link rel="canonical" href="{X.SITE}{url}">'
+        '<link rel="stylesheet" href="/uslugi/s.css"></head><body><!--area-service-->'
+        '<header><a class="logo" href="/">desilvo</a><nav><a href="/uslugi/">Услуги</a>'
+        f'<a href="{catalogue}">Исполнители</a></nav></header><main>'
+        f'<nav class="bc"><a href="/uslugi/">Услуги</a> › <a href="{city_url}">{E(city_name)}</a></nav>'
+        f'<section class="hero"><h1>{E(title)}</h1><p>{E(intro)}</p>'
+        f'<a class="btn big" href="{order}">Создать задание</a></section>'
+        f'<h2 id="specialists">Исполнители в {E(city_where)}</h2>'
+        f'<div id="ml" class="grid" data-svc="{E(service)}" data-city="{E(city_name)}">'
+        '<div class="empty">Загрузка исполнителей…</div></div>'
+        f'<p><a href="{catalogue}">Открыть список в каталоге →</a></p>'
+        f'<article class="seo-text"><h2>Как выбрать исполнителя в {E(city_where)}</h2>'
+        f'{details}{advice}<p>Сравните, какие работы входят в предложение, сроки и условия оплаты. '
+        f'Уточните, входят ли в стоимость выезд и материалы, если они понадобятся.</p></article>'
+        f'<p class="links"><a href="/uslugi/{slug}">{E(base["name"])} в других городах</a>'
+        f'<a href="{city_url}">Другие услуги в {E(city_where)}</a></p>\n' + X.FOOT
+    )
+
+
+def add_area_pages(bases, primary, catalog, cities):
+    import seo_text_uslugi as SEO
+
+    texts = json.loads(rd("tools/seo_texts_uslugi.json"))
+    existing = {}
+    for entry in os.scandir(X.U):
+        if not entry.name.endswith(".html"):
+            continue
+        marker = SEO.MARK_RE.search(rd("uslugi/" + entry.name))
+        if marker and marker[2]:
+            key = tuple(html.unescape(value) for value in marker.groups())
+            existing.setdefault(key, []).append(entry.name[:-5])
+
+    routes = {}
+    created = 0
+    for service, slug in primary.items():
+        for city_slug, city_name, city_where, _ in cities:
+            key = service, city_name
+            expected = f"{slug}-{city_slug}"
+            old = existing.get(key, [])
+            if old:
+                # Сохраняем существующий адрес, даже если его суффикс отличается.
+                routes[key] = expected if expected in old else min(old)
+                continue
+            filename = f"uslugi/{expected}.html"
+            if os.path.exists(os.path.join(X.ROOT, filename)):
+                raise ValueError("Совпали адреса услуг: " + expected)
+            created += wr(filename, area_page(slug, bases[slug], (city_slug, city_name, city_where), catalog, texts))
+            routes[key] = expected
+    return routes, created
+
+
 def page(s, b, city, B, rows, exists):
     c, cn, ci = city
     slug, name, n = "%s-%s" % (s, c), b["name"], low(b["name"])
@@ -125,7 +214,12 @@ def page(s, b, city, B, rows, exists):
 
 
 def main():
+    import gen_profile_works
+    import seo_text_uslugi as SEO
+
     B, prices, works = bases(), P.load(), {d["slug"]: d for d in X.load()}
+    catalog = SEO.load_cats()
+    primary = primary_services(B, catalog)
     ms = masters()
     n = made = 0
     names = {x[1]: x[:3] for x in ALL}
@@ -146,11 +240,24 @@ def main():
                 continue
             made += 1
             n += wr(f, page(s, b, city, B, rows, ex))
-        # ссылки на города на странице услуги
+    routes, added = add_area_pages(B, primary, catalog, ALL)
+    work_routes = dict(routes)
+    for slug, base in B.items():
+        if not base["work"]:
+            continue
+        for city_slug, city_name, _, _ in ALL:
+            local = f"{slug}-{city_slug}"
+            if os.path.exists(os.path.join(X.U, local + ".html")):
+                work_routes.setdefault((base["name"], city_name), local)
+    work_hubs = gen_profile_works.generate(ALL, work_routes, catalog)
+    for s, b in B.items():
+        # Ссылки на города на основной странице услуги.
         t = rd("uslugi/%s.html" % s)
         old = " по городам</h2>" in re.sub(r"<!--xt-gor-->.*?<!--/xt-gor-->", "", t, flags=re.S)
-        cs = [x for x in CITIES if not old or x[0] not in OLD7]
-        blk = "<h2>%s %s</h2>" % (E(b["name"]), "в других городах" if old else "по городам") + fold([("%s-%s" % (s, k), "%s в %s" % (b["name"], i)) for k, _, i in cs], 7)
+        main_service = primary.get(b["svc"]) == s
+        cs = [x[:3] for x in (ALL if main_service else CITIES) if not old or x[0] not in OLD7]
+        links = [(routes[b["svc"], name] if main_service else f"{s}-{k}", f"{b['name']} в {i}") for k, name, i in cs]
+        blk = "<h2>%s %s</h2>" % (E(b["name"]), "в других городах" if old else "по городам") + fold(links, 7)
         n += wr("uslugi/%s.html" % s, X.put(t, "gor", blk, ["<h2>Похожие ", '<p><a href="/uslugi/r-', "</main>"]))
     # страницы городов
     secs = {}
@@ -167,10 +274,17 @@ def main():
         h += ('<section class="hero"><h1>Услуги в %s</h1><p>Мастера, репетиторы, уборка, перевозки, красота и другие исполнители в %s. Опишите задачу — они ответят с ценой и сроком.</p>'
               '<a class="btn big" href="/app.html#new">Создать задание</a></section>\n' % (ci, ci))
         has = os.path.exists
-        lk = lambda s: "%s-%s" % (s, c) if has(os.path.join(X.U, "%s-%s.html" % (s, c))) else s
+        def lk(s):
+            service = B[s]["svc"]
+            if primary.get(service) == s:
+                return routes[service, cn]
+            local = f"{s}-{c}"
+            return local if has(os.path.join(X.U, local + ".html")) else s
         live = sorted(active.get(cn, ()))
         if live:
             h += "<h2>Сейчас в %s есть исполнители</h2>" % ci + fold([(lk(s), b["name"]) for s, b in B.items() if b["svc"] in live and not b["work"]], 12) + "\n"
+        if cn in work_hubs:
+            h += '<p><a href="%s">Посмотреть отдельные работы из анкет →</a></p>\n' % work_hubs[cn]
         for i, ((k, sn), xs) in enumerate(sorted(secs.items(), key=lambda x: x[0][1])):
             h += '<details class="more"%s><summary>%s в %s</summary>' % (" open" if i < 3 else "", E(sn), ci) + X.chips([(lk(s), nm) for s, nm in xs]) + "</details>\n"
         near = [x for x in ALL if x[0] != c and x[3] == reg and x[0] not in big] if c not in OLD7 else []
@@ -192,12 +306,13 @@ def main():
     for f in sorted(glob.glob(os.path.join(X.U, "*.html"))):
         f = "uslugi/" + os.path.basename(f)
         t = rd(f)
-        if 'name="keywords"' in t:
+        if 'name="keywords"' in t or "<!--area-service-->" in t:
             continue
         nm = low(re.sub(r" в Беларуси$", "", html.unescape(re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", t, re.S)[1]))))
         kw = "%s, %s цена, %s стоимость, %s Минск, %s Гомель, %s Беларусь, заказать %s, частные исполнители, desilvo" % ((nm,) * 7)
         kwn += wr(f, re.sub(r'(<meta name="description" content="[^"]*">)', lambda m: m[1] + '<meta name="keywords" content="%s">' % E(kw), t, count=1))
-    print("услуг:", len(B), "городов:", len(ALL), "городских страниц:", made, "изменено файлов:", n, "добавлены keywords:", kwn)
+    print("услуг каталога:", len(primary), "городов:", len(ALL), "пар:", len(routes),
+          "новых страниц:", added, "страниц прежнего шаблона:", made, "изменено файлов:", n, "добавлены keywords:", kwn)
 
 
 if __name__ == "__main__":

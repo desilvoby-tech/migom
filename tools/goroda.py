@@ -16,6 +16,8 @@ TR = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэю�
 def slug(c):
     if c == "Бобруйск":
         return "bobruisk"          # старые страницы уже с таким адресом
+    if c == "Берёзовка":
+        return "beryozovka"        # berezovka — существующий адрес Березовки
     return re.sub(r"[^a-z0-9]+", "-", "".join(TR.get(x, x) for x in c.lower())).strip("-")
 
 

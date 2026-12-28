@@ -3,6 +3,16 @@ on:
   schedule:
     - cron: "37 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/masters.yml
+      - tools/gen_uslugi_goroda.py
+      - tools/gen_uslugi_ceny.py
+      - tools/gen_profile_works.py
+      - tools/goroda.py
+      - geo.js
+      - cats.js
 permissions:
   contents: write
 concurrency:
@@ -22,7 +32,7 @@ jobs:
         run: python3 tools/seo_text_uslugi.py
       - name: Сохранить изменения
         run: |
-          git add -A master mastera.html sitemap-masters.xml robots.txt uslugi
+          git add -A master mastera.html sitemap.xml sitemap-masters.xml robots.txt uslugi
           if git diff --cached --quiet; then echo "Без изменений"; exit 0; fi
           git config user.name "desilvo-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

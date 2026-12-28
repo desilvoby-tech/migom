@@ -64,6 +64,8 @@ def main():
     for f in files:
         s = os.path.basename(f)[:-5]
         t = rd(f)
+        if "<!--area-service-->" in t:
+            continue
         o = BLOCK.sub("", t)
         if s == "index" or s.startswith("v-") or "xt-p\"" in o or "<table" in o:
             skipped += 1
