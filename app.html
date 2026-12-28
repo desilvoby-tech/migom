@@ -1294,9 +1294,11 @@ async function adminCandidates(container){
     +'<form class="card" id="candidate-facts"><h2>Обновить рейтинг и формат работы</h2><p class="small muted">Разделите табуляцией ID карточки, рейтинг на Яндексе, число отзывов и форматы работы через «|». Для рейтинга, который Яндекс ещё не показывает, укажите 0.</p><label>Сведения об исполнителях<textarea name="entries" rows="6" required></textarea></label><button class="btn sm">Обновить сведения</button><p class="small" role="status" style="white-space:pre-line"></p></form>'
     +'<form class="card" id="candidate-names"><h2>Обновить имена</h2><p class="small muted">Разделите табуляцией ID карточки и публичное имя или название.</p><label>Имена исполнителей<textarea name="entries" rows="6" required></textarea></label><button class="btn sm">Сохранить имена</button><p class="small" role="status" style="white-space:pre-line"></p></form>'
     +'<form class="card" id="candidate-service-prices"><h2>Обновить услуги и цены</h2><p class="small muted">Вставьте подготовленный список JSONL. В каждой строке должны быть ID карточки и её услуги с ценами.</p><label>Список услуг и цен<textarea name="entries" rows="6" required></textarea></label><button class="btn sm">Сохранить услуги и цены</button><p class="small" role="status" style="white-space:pre-line"></p></form>'
+    +'<form class="card" id="candidate-contact-phones"><h2>Рабочие телефоны исполнителей</h2><p class="small muted">Номера видны только в админке. Укажите ID карточки и рабочий телефон через табуляцию. Один номер на строку.</p><label>Список рабочих телефонов<textarea name="entries" rows="5" required></textarea></label><button class="btn sm">Сохранить рабочие телефоны</button><p class="small" role="status" style="white-space:pre-line"></p></form>'
     +rows.map(row=>{
       const source=sourceFor(row.id),url=candidateSource(source.source_url||source._source_url||"");
-      return '<div class="card"><h3>'+esc(row.services[0])+' · '+esc(row.cities[0])+'</h3>'+(row.name!==CANDIDATE_NAME?'<b>'+esc(row.name)+'</b>':'')+(row.about?'<p class="small">'+esc(row.about)+'</p>':'')+'<div class="acts">'+(active(row)?'<a href="#m-'+row.id+'">Карточка на сайте</a><button type="button" class="btn s sm" data-refused="'+row.id+'">Отказался — снять с сайта</button>':'<span class="chip">Снята с сайта</span>')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Профиль на Яндексе</a>':'')+'</div></div>';
+      const phone=String(source.phone||source._phone||"").replace(/[^+\d]/g,"");
+      return '<div class="card"><h3>'+esc(row.services[0])+' · '+esc(row.cities[0])+'</h3>'+(row.name!==CANDIDATE_NAME?'<b>'+esc(row.name)+'</b>':'')+(row.about?'<p class="small">'+esc(row.about)+'</p>':'')+'<div class="acts">'+(active(row)?'<a href="#m-'+row.id+'">Карточка на сайте</a><button type="button" class="btn s sm" data-refused="'+row.id+'">Отказался — снять с сайта</button>':'<span class="chip">Снята с сайта</span>')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Профиль на Яндексе</a>':'')+(/^\+375\d{9}$/.test(phone)?'<span class="small" data-candidate-phone="1">Рабочий телефон '+esc(phone)+'</span><a href="https://t.me/'+esc(phone)+'" target="_blank" rel="noopener">Открыть в Telegram</a>':'')+'</div></div>';
     }).join("");
   async function updateCandidate(row,changes){
     const {data,error}=await sb.from("masters").update(changes).eq("id",row.id).or(candidateFilter).eq("approved",true).eq("blocked",false).eq("imported",true).select("id").maybeSingle();
@@ -1382,6 +1384,32 @@ async function adminCandidates(container){
     await updateCandidate(row,{prices:[...oldPrices.filter(p=>p.source!=="yandex"),{source:"yandex",items:normalized}]});
     return "updated";
   }
+  async function saveCandidatePhone({id,phone}){
+    const row=rows.find(value=>value.id===id&&active(value));
+    const previous=sourceFor(id);
+    const origin=candidateSource(previous.source_url||previous._source_url||"");
+    if(!row||!origin)throw Error("Действующая предварительная карточка не найдена.");
+    const oldPhone=String(previous.phone||previous._phone||"").replace(/[^+\d]/g,"");
+    if(oldPhone===phone)return "unchanged";
+    if(oldPhone)throw Error("У карточки уже есть другой рабочий телефон.");
+    const current={
+      source:previous.source||previous._source||"yandex",
+      source_url:previous.source_url||previous._source_url||origin,
+      chat_url:previous.chat_url||previous._chat_url||"",
+      seller_name:previous.seller_name||previous._seller_name||"",
+      phone
+    };
+    const fields={...current,...Object.fromEntries(Object.entries(current).map(([field,value])=>["_"+field,value]))};
+    const {error}=await sb.rpc("admin_master_private",{p_id:id,p:fields});
+    if(error)throw Error(error.message);
+    const readback=await sb.rpc("admin_imported_masters");
+    if(readback.error)throw Error("Не удалось проверить сохранение телефона.");
+    const saved=(readback.data||[]).find(value=>(value.master_id||value.id)===id)||{};
+    const savedPhone=String(saved.phone||saved._phone||"").replace(/[^+\d]/g,"");
+    if(savedPhone!==phone||candidateSource(saved.source_url||saved._source_url||"")!==origin)throw Error("Телефон или ссылка не прошли проверку после сохранения.");
+    return "updated";
+  }
+  const phones=container.querySelector("#candidate-contact-phones");
   const form=container.querySelector("#candidate-form"),batch=container.querySelector("#candidate-batch"),facts=container.querySelector("#candidate-facts"),names=container.querySelector("#candidate-names"),servicePrices=container.querySelector("#candidate-service-prices");
   function bindSave(form,entries,save=saveCandidate,concurrency=1){
     form.onsubmit=async e=>{
@@ -1442,6 +1470,16 @@ async function adminCandidates(container){
       return {id:value[0],items:value[1]};
     });
   },saveCandidateServicePrices,2);
+  bindSave(phones,({entries})=>{
+    const lines=entries.split(/\r?\n/).filter(line=>line.trim());
+    if(!lines.length||lines.length>100)throw Error("Добавьте от 1 до 100 карточек за раз.");
+    return lines.map(line=>{
+      const [id,number,...remaining]=line.split("\t").map(value=>value.trim());
+      const phone=(number||"").replace(/[\s()-]/g,"");
+      if(remaining.length||!id||!/^\+375\d{9}$/.test(phone))throw Error("Введите ID и белорусский номер в формате +375XXXXXXXXX.");
+      return {id,phone};
+    });
+  },saveCandidatePhone);
   container.querySelectorAll("[data-refused]").forEach(button=>button.onclick=async()=>{
     button.disabled=true;
     const {data,error}=await sb.from("masters").update({approved:false,blocked:true}).eq("id",button.dataset.refused).or(candidateFilter).eq("imported",true).select("id").maybeSingle();
