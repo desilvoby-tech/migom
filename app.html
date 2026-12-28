@@ -1280,7 +1280,6 @@ function candidatePublicName(value){
 }
 const candidateKey=value=>candidateSource(value).split("-").at(-1)||"";
 async function adminCandidates(container){
-  const workPhonePattern=/^\+(?:375\d{9}|7[3489]\d{9})$/;
   const [cards,imports]=await Promise.all([
     sb.from("masters").select("id,name,services,cities,approved,blocked,about,ext_source,ext_rating,ext_reviews_count,work_modes").or(candidateFilter).eq("imported",true).order("created_at",{ascending:false}),
     sb.rpc("admin_imported_masters")
@@ -1299,7 +1298,7 @@ async function adminCandidates(container){
     +rows.map(row=>{
       const source=sourceFor(row.id),url=candidateSource(source.source_url||source._source_url||"");
       const phone=String(source.phone||source._phone||"").replace(/[^+\d]/g,"");
-      return '<div class="card"><h3>'+esc(row.services[0])+' · '+esc(row.cities[0])+'</h3>'+(row.name!==CANDIDATE_NAME?'<b>'+esc(row.name)+'</b>':'')+(row.about?'<p class="small">'+esc(row.about)+'</p>':'')+'<div class="acts">'+(active(row)?'<a href="#m-'+row.id+'">Карточка на сайте</a><button type="button" class="btn s sm" data-refused="'+row.id+'">Отказался — снять с сайта</button>':'<span class="chip">Снята с сайта</span>')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Профиль на Яндексе</a>':'')+(workPhonePattern.test(phone)?'<span class="small" data-candidate-phone="1">Рабочий телефон '+esc(phone)+'</span><a href="https://t.me/'+esc(phone)+'" target="_blank" rel="noopener">Открыть в Telegram</a>':'')+'</div></div>';
+      return '<div class="card"><h3>'+esc(row.services[0])+' · '+esc(row.cities[0])+'</h3>'+(row.name!==CANDIDATE_NAME?'<b>'+esc(row.name)+'</b>':'')+(row.about?'<p class="small">'+esc(row.about)+'</p>':'')+'<div class="acts">'+(active(row)?'<a href="#m-'+row.id+'">Карточка на сайте</a><button type="button" class="btn s sm" data-refused="'+row.id+'">Отказался — снять с сайта</button>':'<span class="chip">Снята с сайта</span>')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Профиль на Яндексе</a>':'')+(/^\+375\d{9}$/.test(phone)?'<span class="small" data-candidate-phone="1">Рабочий телефон '+esc(phone)+'</span><a href="https://t.me/'+esc(phone)+'" target="_blank" rel="noopener">Открыть в Telegram</a>':'')+'</div></div>';
     }).join("");
   async function updateCandidate(row,changes){
     const {data,error}=await sb.from("masters").update(changes).eq("id",row.id).or(candidateFilter).eq("approved",true).eq("blocked",false).eq("imported",true).select("id").maybeSingle();
@@ -1476,8 +1475,8 @@ async function adminCandidates(container){
     if(!lines.length||lines.length>100)throw Error("Добавьте от 1 до 100 карточек за раз.");
     return lines.map(line=>{
       const [id,number,...remaining]=line.split("\t").map(value=>value.trim());
-      const phone=(number||"").replace(/[\s()‑–-]/g,"");
-      if(remaining.length||!id||!workPhonePattern.test(phone))throw Error("Введите ID и номер в формате +375XXXXXXXXX или +7XXXXXXXXXX.");
+      const phone=(number||"").replace(/[\s()-]/g,"");
+      if(remaining.length||!id||!/^\+375\d{9}$/.test(phone))throw Error("Введите ID и белорусский номер в формате +375XXXXXXXXX.");
       return {id,phone};
     });
   },saveCandidatePhone);
