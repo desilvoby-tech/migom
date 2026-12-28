@@ -214,6 +214,7 @@ def page(s, b, city, B, rows, exists):
 
 
 def main():
+    X.publish_client_script()
     import gen_profile_works
     import seo_text_uslugi as SEO
 
@@ -307,7 +308,7 @@ def main():
         f = "uslugi/" + os.path.basename(f)
         t = rd(f)
         if 'id="ml"' in t:
-            updated = re.sub(r'src="/uslugi/p\.js(?:\?[^"]*)?"', f'src="{X.PJS}"', t)
+            updated = re.sub(r'src="/uslugi/p(?:-[a-f0-9]{16})?\.js(?:\?[^"]*)?"', f'src="{X.PJS}"', t)
             if updated != t:
                 n += wr(f, updated)
                 t = updated

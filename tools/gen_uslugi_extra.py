@@ -5,6 +5,7 @@
 отдельная работа внутри услуги (заявка и исполнители - от родительской). L - вводный текст, P - цены «от» (BYN), F - от чего зависит цена, T - совет, Q - вопрос|ответ.
 Запуск из корня: python3 tools/gen_uslugi_extra.py. Повторный запуск безопасен: блоки в чужих страницах стоят между метками <!--xt-…-->.
 """
+from hashlib import sha256
 import html, json, os, re
 from urllib.parse import quote
 
@@ -115,7 +116,13 @@ def head(title, desc, slug, graph):
             % (E(title), E(desc), url, E(title), E(desc), url, SITE, json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")))
 
 
-PJS = '/uslugi/p.js?v=local-works-3'
+PJS_SOURCE = rd("uslugi/p.js")
+PJS_REVISION = sha256(PJS_SOURCE.encode("utf-8")).hexdigest()[:16]
+PJS = f"/uslugi/p-{PJS_REVISION}.js"
+
+def publish_client_script():
+    return wr(PJS.lstrip("/"), PJS_SOURCE)
+
 FOOT = ('</main>\n<footer><a href="/">desilvo</a> — исполнители по всей Беларуси · <a href="/uslugi/">Все услуги</a> · <a href="/ceny">Цены</a> · '
         f'<a href="/app.html#reg">Стать исполнителем</a></footer>\n<script src="/config.js"></script><script src="{PJS}"></script>\n</body></html>\n')
 STEPS = ('<ol class="steps"><li><b>Опишите задачу</b> — что сделать, когда и где. Это займёт пару минут.</li><li><b>Получите отклики</b> — исполнители предложат цену и сроки.</li>'
@@ -131,6 +138,7 @@ def cut(s, n=155):
 
 
 def main():
+    publish_client_script()
     data, C = load(), cats()
     names, own = {}, {}                      # раздел -> название; услуга -> её страница
     for f in sorted(os.listdir(U)):
