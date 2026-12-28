@@ -1047,13 +1047,16 @@ function candidateServicePrices(m){
   const groups=new Map();
   for(const item of items||[]){
     const group=item.g||"Услуги";
-    if(!groups.has(group))groups.set(group,[]);
-    groups.get(group).push(item);
+    if(!groups.has(group))groups.set(group,new Map());
+    const works=groups.get(group);
+    if(!works.has(item.s))works.set(item.s,new Set());
+    works.get(item.s).add(candidatePrice(item));
   }
   if(!groups.size)return '<div class="pf-list">'+m.services.map(value=>'<div class="item pf-row"><span>'+esc(value)+'</span><span class="small muted">Стоимость уточняется</span></div>').join("")+'</div>';
-  const find=items.length>20?'<label>Найти услугу<input type="search" id="candidate-price-search"></label>':'';
+  const serviceCount=[...groups.values()].reduce((count,works)=>count+works.size,0);
+  const find=serviceCount>20?'<label>Найти услугу<input type="search" id="candidate-price-search"></label>':'';
   return '<p class="small muted">Услуги и цены по данным Яндекс Исполнителей. Итоговую стоимость уточните при заявке.</p>'+find
-    +[...groups].map(([group,rows],i)=>'<details class="pf-price-group"'+(i===0||items.length<=20?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+rows.length+')</span></summary><div class="pf-list">'+rows.map(row=>'<div class="item pf-row"><span>'+esc(row.s)+'</span><b>'+esc(candidatePrice(row))+'</b></div>').join("")+'</div></details>').join("")
+    +[...groups].map(([group,works],i)=>'<details class="pf-price-group"'+(i===0||!find?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+works.size+')</span></summary><div class="pf-list">'+[...works].map(([name,prices])=>'<div class="item pf-row"><span>'+esc(name)+'</span><b>'+[...prices].map(esc).join("<br>")+'</b></div>').join("")+'</div></details>').join("")
     +(find?'<div class="empty" id="candidate-price-empty" hidden>Услуги по этому запросу не найдены.</div>':'');
 }
 function renderCandidate(m){
