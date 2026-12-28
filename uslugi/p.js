@@ -15,9 +15,9 @@
 
   async function load(preliminary) {
     const params = new URLSearchParams({
-      select: columns, approved: "eq.true", blocked: "eq.false", is_demo: "eq.false",
+      select: preliminary ? columns : columns + ",ext_source,prices", approved: "eq.true", blocked: "eq.false", is_demo: "eq.false",
       order: preliminary ? "ext_rating.desc.nullslast,ext_reviews_count.desc.nullslast,id.asc" : "rating.desc.nullslast,reviews_count.desc.nullslast,id.asc",
-      limit: preliminary ? 12 : 30
+      limit: preliminary ? 12 : 100
     });
     const category = "{" + JSON.stringify(service) + "}";
     const profileType = preliminary
@@ -26,10 +26,11 @@
     if (!preliminary) params.set("name", "neq." + preliminaryLabel);
     if (city) params.set("cities", "cs.{" + JSON.stringify(city) + "}");
     if (city) {
-      const priceEntry = preliminary ? [{source: "yandex", items: [{s: service}]}] : [{s: service}];
-      const priceMatch = "prices.cs." + JSON.stringify(JSON.stringify(priceEntry));
-      const categoryMatch = "services.cs." + JSON.stringify(category);
-      params.set("and", "(or" + profileType + ",or(" + categoryMatch + "," + priceMatch + "))");
+      const priceEntries = [[{source: "yandex", items: [{s: service}]}]];
+      if (!preliminary) priceEntries.push([{s: service}]);
+      const matches = ["services.cs." + JSON.stringify(category),
+        ...priceEntries.map(entry => "prices.cs." + JSON.stringify(JSON.stringify(entry)))];
+      params.set("and", "(or" + profileType + ",or(" + matches.join(",") + "))");
     } else {
       params.set("services", "cs." + category);
       params.set("or", profileType);
@@ -41,11 +42,21 @@
     return response.json();
   }
 
+  function combinedSourceRating(master){
+    if(String(master.ext_source||"").toLowerCase()!=="redsale")return null;
+    const yandex=(master.prices||[]).find(entry=>entry.source==="yandex")?.profile;
+    const ratings=[[Number(master.ext_rating),Number(master.ext_reviews_count)],[Number(yandex?.rating),Number(yandex?.count)]];
+    if(!ratings.every(([rating,count])=>rating>0&&rating<=5&&Number.isInteger(count)&&count>0))return null;
+    const count=ratings.reduce((sum,[,n])=>sum+n,0);
+    return {count,rating:ratings.reduce((sum,[r,n])=>sum+r*n,0)/count};
+  }
+
   function card(master, preliminary) {
-    const rating = Number(preliminary ? master.ext_rating : master.rating);
-    const reviews = Number(preliminary ? master.ext_reviews_count : master.reviews_count);
+    const combined = preliminary ? null : combinedSourceRating(master);
+    const rating = combined?.rating ?? Number(preliminary ? master.ext_rating : master.rating);
+    const reviews = combined?.count ?? Number(preliminary ? master.ext_reviews_count : master.reviews_count);
     const ratingText = rating > 0 && reviews > 0
-      ? '<div class="small"><span class="stars">★</span> ' + rating.toFixed(1) + ' · Оценок ' + reviews + (preliminary ? ' · ' + source : '') + '</div>'
+      ? '<div class="small"><span class="stars">★</span> ' + (combined ? rating.toFixed(2).replace(".", ",") : rating.toFixed(1)) + ' · Оценок ' + reviews + (preliminary ? ' · ' + source : combined ? ' · Redsale и Яндекс' : '') + '</div>'
       : '';
     const photo = !preliminary && master.photo_url
       ? '<img src="' + escape(master.photo_url) + '" alt="" loading="lazy">' : '';

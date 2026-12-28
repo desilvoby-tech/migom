@@ -281,6 +281,14 @@ const $=s=>document.querySelector(s), V=$("#view");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dt=s=>new Date(s).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
 const stars=n=>"★★★★★".slice(0,Math.round(n))+"☆☆☆☆☆".slice(0,5-Math.round(n));
+function combinedSourceRating(master){
+  if(String(master.ext_source||"").toLowerCase()!=="redsale")return null;
+  const yandex=(master.prices||[]).find(entry=>entry.source==="yandex")?.profile;
+  const ratings=[[Number(master.ext_rating),Number(master.ext_reviews_count)],[Number(yandex?.rating),Number(yandex?.count)]];
+  if(!ratings.every(([rating,count])=>rating>0&&rating<=5&&Number.isInteger(count)&&count>0))return null;
+  const count=ratings.reduce((sum,[,n])=>sum+n,0);
+  return {count,rating:ratings.reduce((sum,[r,n])=>sum+r*n,0)/count};
+}
 const OWN_MIN=10, useExt=m=>!!m.ext_source&&(m.reviews_count||0)<OWN_MIN&&!!(m.ext_rating||m.ext_reviews_count||m.ext_done_count||(m.ext_reviews||[]).length);
 const effRating=m=>useExt(m)&&m.ext_rating?+m.ext_rating:(+m.rating||0), effReviews=m=>useExt(m)?Math.max(m.ext_reviews_count||0,m.reviews_count||0):(m.reviews_count||0), effDone=m=>(m.done_count||0)+(useExt(m)?(m.ext_done_count||0):0);
 const extLine=m=>useExt(m)&&(m.ext_rating||m.ext_reviews_count||m.ext_done_count)?'<span class="small muted" title="Данные перенесены с '+esc(m.ext_source)+' по согласию исполнителя">'+(m.ext_rating?'★ '+(+m.ext_rating).toFixed(1)+' ':'')+(m.ext_reviews_count?'· '+m.ext_reviews_count+' отзывов ':'')+(m.ext_done_count?'· '+m.ext_done_count+' заказов ':'')+'на '+esc(m.ext_source)+'</span>':'';
@@ -1129,7 +1137,8 @@ async function vMaster(id){
   const go='#new-'+encodeURIComponent(m.services[0]||"");
   const li=a=>(a||[]).map(x=>'<div class="item small"><b>'+esc(x.a)+'</b> — '+esc(x.b)+(x.c?'<div class="muted">'+esc(x.c)+'</div>':'')+'</div>').join("");
   const sec=(sid,tt,html)=>html?'<section class="pf-sec" id="'+sid+'"><h2>'+tt+'</h2>'+html+'</section>':'';
-  const rt=effRating(m), nr=effReviews(m);
+  const combined=combinedSourceRating(m);
+  const rt=combined?.rating??effRating(m), nr=combined?.count??effReviews(m);
   const ok=[];
   if(m.legal_status)ok.push([m.legal_status,!!m.verified_tax]);
   if(m.verified_passport)ok.push(["Паспорт проверен",1]);
@@ -1144,7 +1153,8 @@ async function vMaster(id){
   V.innerHTML=(m.imported?'<div class="card" style="border-color:#9CC3F5;background:#F1F7FF"><div><b>Анкета создана по объявлению'+(m.ext_source?' с '+esc(m.ext_source):'')+' с согласия исполнителя.</b> Исполнитель ещё не подключил её к своему кабинету. Чтобы связаться с ним, <a href="'+go+'">создайте задание</a> — мы передадим его исполнителю.</div></div>':'')
   +(m.is_demo?'<div class="card" style="border-color:#F5A623;background:#FFF8EC"><b>Пример анкеты.</b> Это демонстрационный профиль: он показывает, как выглядит анкета исполнителя на desilvo. Отзывов и заказов у него нет. Чтобы найти реального исполнителя, <a href="#new">создайте задание</a> — исполнители откликнутся сами.</div>':'')
   +'<div class="pf"><nav class="pf-nav">'+nav.map(([a,t])=>'<a href="#m-'+id+'" data-go="'+a+'">'+t+'</a>').join("")+'</nav><div class="pf-main">'
-  +'<div class="pf-head">'+ava+'<div class="pf-who"><h1>'+esc(m.name)+'</h1><div class="pf-rt">'+(nr>0?'<span class="pf-r">'+rt.toFixed(1)+' ★</span><span class="pf-n">'+nr+' <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>':'<span class="chip g">Новый исполнитель</span>')+(effDone(m)>0?'<span class="small muted">Выполнено заказов: '+effDone(m)+'</span>':'')+'</div>'
+  +'<div class="pf-head">'+ava+'<div class="pf-who"><h1>'+esc(m.name)+'</h1><div class="pf-rt">'+(nr>0?'<span class="pf-r">'+(combined?rt.toFixed(2).replace(".",","):rt.toFixed(1))+' ★</span><span class="pf-n"'+(combined?' title="Отзывы Redsale и Яндекс Исполнителей"':'')+'>'+nr+' <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>':'<span class="chip g">Новый исполнитель</span>')+(effDone(m)>0?'<span class="small muted">Выполнено заказов: '+effDone(m)+'</span>':'')+'</div>'
+  +(combined?'<p class="small muted">Общий рейтинг по '+combined.count+' отзывам на Redsale и Яндекс Исполнителях.</p>':'')
   +(m.is_demo?'<div><span class="chip w">Пример анкеты</span></div>':'')
   +(ok.length?'<ul class="pf-ok">'+ok.map(([t,v])=>'<li class="'+(v?'':'no')+'">'+esc(t)+(v?'':' <span class="small muted">(не проверено)</span>')+'</li>').join("")+'</ul>':'')
   +(m.tax_status==="none"&&!m.legal_status?'<div class="small muted">Специалист не предъявил номер налогоплательщика</div>':'')+'</div>'
