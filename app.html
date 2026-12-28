@@ -1002,7 +1002,7 @@ function profileEditor(){
   $("#pavatar").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const blob=await shrink(f);const path=uid()+"/avatar-"+Date.now()+".jpg";const {error}=await sb.storage.from("works").upload(path,blob,{contentType:"image/jpeg"});if(error)throw error;await up({photo_url:sb.storage.from("works").getPublicUrl(path).data.publicUrl});}catch(x){fail(x);}};
   T.querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{const k=b.dataset.save;
     if(k==="about")return up({about:$("#pab").value.trim()||null,hobby:$("#phob").value.trim()||null,video_url:$("#pvid").value.trim()||null,work_start:$("#pws").value?$("#pws").value+"-01":null});
-    if(k==="prices"){const svc=got("psvc");if(!svc.length)return fail({message:"Оставьте хотя бы одну услугу"});const prices=M.services.map((s,i)=>({s,f:$('[data-pf="'+i+'"]').value?+$('[data-pf="'+i+'"]').value:null,t:$('[data-pt="'+i+'"]').value?+$('[data-pt="'+i+'"]').value:null,u:$('[data-pu="'+i+'"]').value})).filter(x=>svc.includes(x.s)&&(x.f||x.t));const mins=prices.map(x=>x.f||x.t).filter(Boolean);return up({services:svc,prices,price_from:mins.length?Math.min(...mins):M.price_from});}
+    if(k==="prices"){const svc=got("psvc");if(!svc.length)return fail({message:"Оставьте хотя бы одну услугу"});const prices=M.services.map((s,i)=>({s,f:$('[data-pf="'+i+'"]').value?+$('[data-pf="'+i+'"]').value:null,t:$('[data-pt="'+i+'"]').value?+$('[data-pt="'+i+'"]').value:null,u:$('[data-pu="'+i+'"]').value})).filter(x=>svc.includes(x.s)&&(x.f||x.t));const mins=prices.map(x=>x.f||x.t).filter(Boolean);return up({services:svc,prices:[...prices,...(M.prices||[]).filter(p=>p.source)],price_from:mins.length?Math.min(...mins):M.price_from});}
     if(k==="where"){const c=got("pcty");if(!c.length)return fail({message:"Выберите хотя бы один город"});return up({cities:c,work_modes:got("pmode"),districts:$("#pdist").value.split(",").map(s=>s.trim()).filter(Boolean),work_address:$("#paddr").value.trim()||null});}
     if(k==="tax"){const tx=$("#ptax").value,u=$("#punp").value.replace(/\D/g,"");if(tx!=="none"&&u.length!==9)return fail({message:"УНП должен состоять из 9 цифр"});const {error}=await sb.from("profiles").update({unp:tx==="none"?null:u}).eq("id",uid());if(error)return fail(error);return up({tax_status:tx,legal_status:TAXS[tx]});}
     if(k==="works"){const W2=allWorks().map((w,i)=>({u:w.u,s:$('[data-ws2="'+i+'"]').value,c:$('[data-wc2="'+i+'"]').value.trim()}));return up({works:W2,photos:[]});}
@@ -1051,14 +1051,17 @@ function candidateServicePrices(m){
     const group=item.g||"Услуги";
     if(!groups.has(group))groups.set(group,new Map());
     const works=groups.get(group);
-    if(!works.has(item.s))works.set(item.s,new Set());
-    works.get(item.s).add(candidatePrice(item));
+    if(!works.has(item.s))works.set(item.s,{prices:new Set(),description:""});
+    const work=works.get(item.s);
+    work.prices.add(candidatePrice(item));
+    if(item.d&&!work.description)work.description=item.d;
   }
   if(!groups.size)return '<div class="pf-list">'+m.services.map(value=>'<div class="item pf-row"><span>'+esc(value)+'</span><span class="small muted">Стоимость уточняется</span></div>').join("")+'</div>';
   const serviceCount=[...groups.values()].reduce((count,works)=>count+works.size,0);
   const find=serviceCount>20?'<label>Найти услугу<input type="search" id="candidate-price-search"></label>':'';
-  return '<p class="small muted">Суммы из анкет Яндекс Исполнителей показаны в белорусских рублях без пересчёта. Точную цену уточним у исполнителя.</p>'+find
-    +[...groups].map(([group,works],i)=>'<details class="pf-price-group"'+(i===0||!find?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+works.size+')</span></summary><div class="pf-list">'+[...works].map(([name,prices])=>'<div class="item pf-row"><span>'+esc(name)+'</span><b>'+[...prices].join("<br>")+'</b></div>').join("")+'</div></details>').join("")
+  const disclosure=items.some(item=>item.p>0)?"Суммы из анкет Яндекс Исполнителей показаны в белорусских рублях без пересчёта. Точную цену уточним у исполнителя.":"Перечень работ из анкеты на Яндекс Исполнителях. Стоимость уточняется.";
+  return '<p class="small muted">'+disclosure+'</p>'+find
+    +[...groups].map(([group,works],i)=>'<details class="pf-price-group"'+(i===0||!find?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+works.size+')</span></summary><div class="pf-list">'+[...works].map(([name,work])=>'<div class="item pf-row"><span>'+esc(name)+(work.description?'<span class="small muted" style="display:block">'+esc(work.description)+'</span>':'')+'</span><b>'+[...work.prices].join("<br>")+'</b></div>').join("")+'</div></details>').join("")
     +(find?'<div class="empty" id="candidate-price-empty" hidden>Услуги по этому запросу не найдены.</div>':'');
 }
 function renderCandidate(m){
@@ -1077,6 +1080,9 @@ function renderCandidate(m){
     +section(3,rating?'<div class="pf-rt">'+rating+'</div><p class="small muted">Источник — '+CANDIDATE_RATING_SOURCE+'.</p>':'<p class="muted">Рейтинг и число оценок пока не добавлены.</p>')
     +'</div></div>';
   bindProfileNavigation();
+  bindSourcePriceSearch();
+}
+function bindSourcePriceSearch(){
   const search=$("#candidate-price-search");
   if(search)search.oninput=()=>{
     const q=search.value.toLowerCase().replace(/ё/g,"е").trim();
@@ -1094,6 +1100,17 @@ function renderCandidate(m){
     });
     $("#candidate-price-empty").hidden=!!total;
   };
+}
+function publicSourceProfile(details){
+  if(!details)return "";
+  const link=(url,title)=>/^https:\/\//.test(url||"")?'<li><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(title)+'</a></li>':"";
+  const files=(details.links||[]).map(item=>link(item.url,item.title)).join("");
+  const locations=(details.addresses||[]).map(address=>'<li>'+esc(address)+'</li>').join("");
+  return '<details class="pf-price-group"><summary>Анкета на Яндекс Исполнителях</summary>'
+    +'<p>'+(details.rating?'Оценка '+esc(details.rating)+' из 5 · ':'')+esc(details.count||0)+' отзывов на Яндексе</p>'
+    +(details.hours?'<p>'+esc(details.hours)+'</p>':'')
+    +(locations?'<p>Адреса из исходного профиля</p><ul>'+locations+'</ul>':'')
+    +'<ul>'+link(details.url,"Исходный профиль")+files+'</ul></details>';
 }
 async function vMaster(id){
   V.innerHTML='<div class="empty">Загрузка…</div>';
@@ -1117,7 +1134,8 @@ async function vMaster(id){
   if(m.legal_status)ok.push([m.legal_status,!!m.verified_tax]);
   if(m.verified_passport)ok.push(["Паспорт проверен",1]);
   if(m.verified_phone)ok.push(["Контакты подтверждены",1]);
-  const price=s=>{const p=(m.prices||[]).find(x=>x.s===s);return p?(p.f&&p.t?p.f+'–'+p.t:p.f?'от '+p.f:'до '+p.t)+' ƃ / '+esc(p.u||'услуга'):'по договорённости';};
+  const yandex=(m.prices||[]).find(p=>p.source==="yandex"&&p.profile);
+  const price=s=>{const p=(m.prices||[]).find(x=>x.s===s&&(x.f||x.t));return p?(p.f&&p.t?p.f+'–'+p.t:p.f?'от '+p.f:'до '+p.t)+' ƃ / '+esc(p.u||'услуга'):'по договорённости';};
   const svc=m.services.map((s,i)=>'<div class="item pf-row'+(i>4?' pf-more':'')+'"'+(i>4?' hidden':'')+'><span>'+esc(s)+'</span><b>'+price(s)+'</b></div>').join("");
   const ava=m.photo_url?'<img class="pf-ava" src="'+esc(m.photo_url)+'" alt="'+esc(m.name)+'">':'<div class="pf-ava pf-ini">'+esc((m.name||"?").trim().charAt(0).toUpperCase())+'</div>';
   const own=rv.map((r,i)=>'<div class="pf-rev"'+(i>4?' hidden':'')+'><div class="pf-rev-h"><span class="pf-r">'+r.rating+' ★</span></div>'+(r.text?'<div>'+esc(r.text)+'</div>':'')+(r.master_reply?'<div class="small msg">Ответ исполнителя: '+esc(r.master_reply)+'</div>':'')+'<div class="small muted">'+new Date(r.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})+'</div></div>').join("");
@@ -1132,7 +1150,7 @@ async function vMaster(id){
   +(m.tax_status==="none"&&!m.legal_status?'<div class="small muted">Специалист не предъявил номер налогоплательщика</div>':'')+'</div>'
   +'<div class="pf-cta"><a class="btn pf-btn" href="'+go+'">Связаться</a><div class="small muted">Опишите задачу — исполнитель ответит с ценой. Контакты откроются, когда вы выберете исполнителя.</div></div></div>'
   +sec("pf-about","О себе",((m.about=cutNote(m.about))?'<div class="pf-clamp" id="pfAb">'+esc(m.about)+'</div><button type="button" class="link" id="pfAbM" hidden>Читать далее</button>':'<div class="muted small">Исполнитель пока не рассказал о себе.</div>')+(m.hobby?'<div class="small muted">Увлечения: '+esc(m.hobby)+'</div>':'')+(m.video_url&&/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(m.video_url)?'<div><a href="'+esc(m.video_url)+'" target="_blank" rel="noopener">▶ Видеоприветствие</a></div>':''))
-  +sec("pf-svc","Услуги и стоимость",'<div class="pf-list">'+svc+'</div>'+(m.services.length>5?'<button type="button" class="link" id="pfSvcAll">Все услуги ('+m.services.length+')</button>':''))
+  +sec("pf-svc","Услуги и стоимость",'<div class="pf-list">'+svc+'</div>'+(m.services.length>5?'<button type="button" class="link" id="pfSvcAll">Все услуги ('+m.services.length+')</button>':'')+(yandex?candidateServicePrices(m):""))
   +'<section class="pf-sec" id="pf-place">'
     +(m.work_address?'<h3 class="pf-h3">'+IC.home+' Работаю по адресу</h3><div class="pf-addr">'+esc(m.work_address)+'</div>':'')
     +'<h3 class="pf-h3">'+IC.car+' Выезжаю к клиенту</h3><div class="pf-dots">'+m.cities.map(c=>'<span>'+esc(c)+'</span>').join("")+((m.districts||[]).length?m.districts.map(c=>'<span>'+esc(c)+'</span>').join(""):'')+'</div>'
@@ -1144,12 +1162,13 @@ async function vMaster(id){
   +sec("pf-edu","Образование",li(m.education))+sec("pf-ach","Достижения",li(m.achievements))
   +'<section class="pf-sec" id="pf-rv"><h2>Отзывы</h2><div class="pf-note">'+IC.shield+'<div><b>Проверенные отзывы</b><div class="small muted">Отзыв можно оставить только после выполненного заказа. Отзывы не редактируются и публикуются как есть.</div></div></div>'
     +(rv.length?'<div class="pf-rt" style="margin:6px 0 4px"><span class="pf-r">'+(+m.rating||0).toFixed(1)+' ★</span><span class="pf-n">'+rv.length+' отзывов</span></div>'+own+(rv.length>5?'<button type="button" class="link" id="pfRvAll">Посмотреть все отзывы ('+rv.length+')</button>':''):'<div class="empty">Отзывов на desilvo пока нет.</div>')
-  +'</section></div></div>'+ext
+  +'</section>'+publicSourceProfile(yandex?.profile)+'</div></div>'+ext
   +'<a class="btn pf-btn pf-sticky" href="'+go+'">Связаться</a>';
   const ab=$("#pfAb"),abm=$("#pfAbM");if(ab&&abm){requestAnimationFrame(()=>{if(ab.scrollHeight>ab.clientHeight+4)abm.hidden=false});abm.onclick=()=>{ab.classList.remove("pf-clamp");abm.remove()};}
   $("#pfSvcAll")&&($("#pfSvcAll").onclick=e=>{V.querySelectorAll(".pf-more").forEach(x=>x.hidden=false);e.target.remove()});
   $("#pfRvAll")&&($("#pfRvAll").onclick=e=>{V.querySelectorAll(".pf-rev[hidden]").forEach(x=>x.hidden=false);e.target.remove()});
   bindProfileNavigation();
+  bindSourcePriceSearch();
   V.insertAdjacentHTML("beforeend",cmpBlock());wireFavCmp("master",id);
   /* 01.12: откуда перенесена анкета — мелко в самом низу профиля */
   sb.from("masters").select("ext_note").eq("id",id).maybeSingle().then(({data})=>{if(data&&data.ext_note){const p=document.createElement("p");p.className="ext-note";p.textContent=data.ext_note;V.appendChild(p);}}).catch(()=>{});
@@ -1381,6 +1400,63 @@ async function adminCandidates(container){
     await adminCandidates(container);
   });
 }
+function bindPublicProfileImport(container){
+  container.insertAdjacentHTML("afterbegin",'<form class="card" id="public-profile-import"><h2>Дополнить действующую анкету с Яндекса</h2><p class="small muted">Вставьте подготовленные публичные данные владельца анкеты, согласившегося на перенос.</p><label>Данные анкеты JSON<textarea name="record" rows="5" maxlength="400000" required></textarea></label><button class="btn sm">Перенести в действующую анкету</button><p class="small" role="status"></p></form>');
+  const form=container.querySelector("#public-profile-import");
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const status=form.querySelector("[role=status]"),button=form.querySelector("button");
+    button.disabled=true;
+    status.textContent="Сохраняем анкету…";
+    try{
+      const input=JSON.parse(new FormData(form).get("record"));
+      const clean=(value,limit)=>typeof value==="string"?value.trim().slice(0,limit):"";
+      const allowUrl=value=>{
+        try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:"";}catch{return "";}
+      };
+      if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.id)||!candidateSource(input.source)||!input.name)throw Error("Проверьте ID, имя и адрес исходной анкеты.");
+      const {data:current,error:readError}=await sb.from("masters").select("id,name,about,services,districts,work_address,works,education,prices").eq("id",input.id).eq("name",input.name).eq("approved",true).eq("blocked",false).eq("imported",false).maybeSingle();
+      if(readError||!current)throw Error(readError?.message||"Действующая анкета с указанным именем не найдена.");
+      const items=(input.items||[]).map(row=>({
+        s:clean(row.s,320),g:clean(row.g,120),d:clean(row.d,4000),
+        p:typeof row.p==="number"&&row.p>0&&row.p<=100000000?row.p:null,
+        u:clean(row.u,30),min:row.min===true
+      })).filter(row=>row.s&&row.g);
+      if(!items.length||items.length>4000)throw Error("Укажите допустимый список услуг.");
+      const profile={
+        url:candidateSource(input.source),hours:clean(input.hours,120),
+        rating:Math.max(0,Math.min(Number(input.rating)||0,5)),count:Math.max(0,Math.trunc(Number(input.count)||0)),
+        links:(input.links||[]).slice(0,30).map(link=>({title:clean(link.title,160),url:allowUrl(link.url)})).filter(link=>link.title&&link.url),
+        addresses:(input.addresses||[]).slice(0,20).map(value=>clean(value,250)).filter(Boolean)
+      };
+      const knownWorks=new Set((current.works||[]).map(work=>work.u));
+      const works=(input.works||[]).slice(0,60).map(work=>({
+        u:allowUrl(work.u),s:clean(work.s,200),c:clean(work.c,3000)
+      })).filter(work=>work.u&&!knownWorks.has(work.u));
+      const education=(input.education||[]).slice(0,20).map(value=>clean(value,500)).filter(Boolean);
+      const knownEducation=new Set((current.education||[]).map(row=>row.a));
+      const about=clean(input.about,12000);
+      const areas=(input.areas||[]).slice(0,20).map(area=>clean(area,200)).filter(Boolean);
+      const newServices=(input.services||[]).filter(service=>SERVICES.includes(service));
+      const photo=allowUrl(input.photo);
+      const patch={
+        services:[...new Set([...current.services,...newServices])],
+        districts:[...new Set([...(current.districts||[]),...areas])],
+        works:[...(current.works||[]),...works],
+        education:[...(current.education||[]),...education.filter(value=>!knownEducation.has(value)).map(a=>({a,b:"Яндекс Исполнители"}))],
+        prices:[...(current.prices||[]).filter(row=>row.source!=="yandex"),{source:"yandex",items,profile}],
+        ...(photo?{photo_url:photo}:{}),
+        ...(about?{about:current.about&&!current.about.includes(about)?about+"\n\n"+current.about:current.about||about}:{}),
+        ...(!current.work_address&&input.address?{work_address:clean(input.address,250)}:{})
+      };
+      const {data,error}=await sb.from("masters").update(patch).eq("id",current.id).eq("name",current.name)
+        .eq("approved",true).eq("blocked",false).eq("imported",false).select("id").maybeSingle();
+      if(error||!data)throw Error(error?.message||"Анкета не обновилась.");
+      status.textContent="Анкета обновлена. Услуг и тарифов: "+items.length+". Добавлено фото работ: "+works.length+".";
+    }catch(error){status.textContent=error.message;}
+    finally{button.disabled=false;}
+  };
+}
 async function vAdmin(){
   if(!profile||profile.role!=="admin"){V.innerHTML='<div class="empty">Раздел только для администратора.</div>';return;}
   V.innerHTML='<h1>Админка</h1><div class="tabs"><button data-a="sum" class="'+(aTab==="sum"?"on":"")+'">Сводка</button><button data-a="req" class="'+(aTab==="req"?"on":"")+'">Заявки</button><button data-a="mst" class="'+(aTab==="mst"?"on":"")+'">Исполнители</button><button data-a="rev" class="'+(aTab==="rev"?"on":"")+'">Отзывы</button><button data-a="cmp" class="'+(aTab==="cmp"?"on":"")+'">Жалобы</button><button data-a="imp" class="'+(aTab==="imp"?"on":"")+'">Переносы анкет</button><button data-a="out" class="'+(aTab==="out"?"on":"")+'">Сообщить исполнителям</button></div><div id="at"><div class="empty">Загрузка…</div></div>';
@@ -1447,6 +1523,7 @@ async function vAdmin(){
     const src=s=>{const i=s.indexOf(":");const k=i>0?s.slice(0,i):"redsale",id=i>0?s.slice(i+1):s;return k==="onliner"?["Onliner","https://s.onliner.by/profiles/"+id]:k==="kufar"?["Kufar","https://www.kufar.by/item/"+id]:["redsale","https://redsale.by/profile/"+id];};
     const SN={pending:["Ждёт кода","w"],verified:["Подтвердил","w"],published:["Опубликована","g"],cancelled:["Отменил","r"],deleted:["Удалена","r"]};
     A.innerHTML=data.length?'<div class="card small">Всего попыток: '+data.length+' · опубликовано: '+data.filter(r=>r.status==="published").length+' · ждут кода: '+data.filter(r=>r.status==="pending").length+'</div>'+data.map(r=>{const [n,u]=src(r.slug),st=SN[r.status]||[r.status,""];return '<div class="card"><div class="top"><span><b>'+esc((r.data||{}).name||"—")+'</b> · <a href="'+esc(u)+'" target="_blank" rel="noopener">'+n+'</a></span><span class="chip '+st[1]+'">'+st[0]+'</span></div><div class="small muted">'+dt(r.created_at)+(r.consent_at?' · согласие '+dt(r.consent_at):'')+((r.data||{}).mapped?' · услуг: '+r.data.mapped.length:'')+'</div>'+(r.master_id?'<a class="small" href="#m-'+r.master_id+'">Анкета на desilvo</a>':'')+'</div>';}).join(""):'<div class="empty">Переносов пока не было. Ссылка для исполнителей: t.me/desilvo_bot?start=rs</div>';
+    bindPublicProfileImport(A);
   }
   if(aTab==="cmp"){
     const {data,error}=await sb.from("complaints").select("*").order("status",{ascending:false}).order("created_at",{ascending:false}).limit(200);if(error)return fail(error);
