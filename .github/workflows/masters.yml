@@ -10,6 +10,8 @@ on:
       - tools/gen_uslugi_goroda.py
       - tools/gen_uslugi_ceny.py
       - tools/gen_profile_works.py
+      - tools/seo_service_pages.py
+      - tools/seo_texts_uslugi.json
       - tools/goroda.py
       - geo.js
       - cats.js
@@ -29,12 +31,12 @@ jobs:
       - name: Сгенерировать страницы /master/
         run: python3 tools/gen_masters.py
       - name: SEO-тексты в /uslugi/
-        run: python3 tools/seo_text_uslugi.py
+        run: python3 tools/seo_service_pages.py
       - name: Сохранить изменения
         run: |
-          git add -A master mastera.html sitemap.xml sitemap-masters.xml robots.txt uslugi
+          git add -A master mastera.html sitemap.xml sitemap-masters.xml sitemap-services.xml robots.txt uslugi
           if git diff --cached --quiet; then echo "Без изменений"; exit 0; fi
           git config user.name "desilvo-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Обновление страниц мастеров"
+          git commit -qm "Обновление страниц мастеров"
           git push

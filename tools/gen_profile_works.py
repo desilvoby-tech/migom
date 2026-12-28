@@ -21,7 +21,7 @@ def public_profiles():
     limit = 250
     for offset in range(0, 100000, limit):
         query = urlencode({
-            "select": "id,name,services,cities,prices,imported,ext_source",
+            "select": "services,cities,prices",
             "approved": "eq.true", "blocked": "eq.false", "is_demo": "eq.false",
             "order": "id.asc", "limit": limit, "offset": offset,
         })
@@ -34,12 +34,6 @@ def public_profiles():
         if len(rows) < limit:
             return
     raise ValueError("Не удалось прочитать все действующие анкеты")
-
-
-def is_preliminary(row):
-    return row.get("name") == "Участие не подтверждено" or (
-        row.get("imported") and row.get("ext_source") == "Яндекс Исполнители"
-    )
 
 
 def service_names(row):
@@ -62,10 +56,7 @@ def local_works(profiles, cities):
             for city in row.get("cities") or []:
                 if city not in cities:
                     continue
-                entry = index[city].setdefault(work, (set(), set()))
-                entry[0].update(parents)
-                if not is_preliminary(row):
-                    entry[1].add(row["id"])
+                index[city].setdefault(work, set()).update(parents)
     return index
 
 
@@ -74,12 +65,13 @@ def work_slug(name):
     return readable + "-" + sha256(name.encode("utf-8")).hexdigest()[:16]
 
 
-def page(name, city, path, parents, verified, catalog, texts, hub):
+def page(name, city, path, parents, catalog, texts, hub):
     _, city_name, where, _ = city
     heading = f"{name} в {where}"
     query = quote(name, safe="") + "/" + quote(city_name, safe="")
     order = "/app.html#new/" + query
     details = []
+    related = ""
     for parent in sorted(parents):
         if parent == name or parent not in catalog:
             continue
@@ -88,6 +80,7 @@ def page(name, city, path, parents, verified, catalog, texts, hub):
         tip = specific.get("ask") or group.get("ask")
         if tip:
             details.append(tip)
+            related = parent
         if len(details) == 1:
             break
     e = seo.E
@@ -97,7 +90,7 @@ def page(name, city, path, parents, verified, catalog, texts, hub):
         f'<p>Сравните анкеты специалистов, которые указали эту работу и город {e(city_name)}.</p>'
         f'<a class="btn big" href="{order}">Создать задание</a></section>'
         f'<h2>Исполнители в {e(where)}</h2>'
-        f'<div id="ml" class="grid" data-svc="{e(name)}" data-city="{e(city_name)}" data-work="1">'
+        f'<div id="ml" class="grid" data-svc="{e(name)}" data-city="{e(city_name)}" data-work="1" data-parent="{e(related)}">'
         '<div class="empty">Загрузка исполнителей…</div></div>'
         f'<article class="seo-text"><h2>Как заказать эту работу в {e(where)}</h2>'
         '<p>Опишите, что нужно сделать, какой результат вы хотите получить и к какому сроку. '
@@ -105,7 +98,7 @@ def page(name, city, path, parents, verified, catalog, texts, hub):
         + "".join(f"<p>{e(tip)}</p>" for tip in details)
         + f'</article><p><a href="{hub}">Другие работы в {e(where)} →</a></p>'
     )
-    return shell(heading, path, content, noindex=not verified)
+    return shell(heading, path, content, noindex=False)
 
 
 def shell(title, path, content, noindex):
@@ -128,12 +121,13 @@ def generate(cities, routes, catalog):
     directory.mkdir(exist_ok=True)
     hubs = {}
     generated = reused = 0
+    active = set()
     for city_name, works in sorted(data.items()):
         city = city_names[city_name]
         city_slug, _, where, _ = city
         hub = f"/uslugi/raboty/v-{city_slug}"
         sections = defaultdict(list)
-        for name, (parents, verified) in sorted(works.items(), key=lambda entry: (entry[0].casefold(), entry[0])):
+        for name, parents in sorted(works.items(), key=lambda entry: (entry[0].casefold(), entry[0])):
             existing = routes.get((name, city_name))
             if existing:
                 path = "/uslugi/" + existing
@@ -141,7 +135,9 @@ def generate(cities, routes, catalog):
             else:
                 slug = work_slug(name) + "-" + city_slug
                 path = "/uslugi/raboty/" + slug
-                generated += seo.wr(path.lstrip("/") + ".html", page(name, city, path, parents, verified, catalog, texts, hub))
+                file = path.lstrip("/") + ".html"
+                active.add(Path(file).name)
+                generated += seo.wr(file, page(name, city, path, parents, catalog, texts, hub))
             categories = sorted({catalog[p][0] for p in parents if p in catalog})
             sections[categories[0] if categories else "Другие работы"].append(
                 f'<a href="{path}">{seo.E(name)}</a>'
@@ -155,6 +151,14 @@ def generate(cities, routes, catalog):
         )
         seo.wr(hub.lstrip("/") + ".html", shell(title, hub, content, noindex=True))
         hubs[city_name] = hub
+    for file in directory.glob("*.html"):
+        if file.name in active or file.stem.startswith("v-"):
+            continue
+        old = file.read_text(encoding="utf-8")
+        if 'name="robots"' not in old:
+            seo.wr(file.relative_to(seo.ROOT).as_posix(), old.replace(
+                "</head>", '<meta name="robots" content="noindex,follow"></head>', 1
+            ))
     print("Работы из анкет:", sum(map(len, data.values())), "обновлено страниц:", generated,
           "существующих адресов:", reused, "городских списков:", len(hubs))
     return hubs
