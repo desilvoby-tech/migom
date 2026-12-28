@@ -1035,7 +1035,7 @@ function candidateRating(m){
     count!=null?'<span class="small">'+plr(count,["оценка","оценки","оценок"])+'</span>':""
   ].filter(Boolean).join(" ");
 }
-const CANDIDATE_PRICE_UNITS={service:"за услугу",hour:"за час",square_meter:"за м²",running_meter:"за пог. м",linear_meter:"за пог. м",meter:"за м",cubic_meter:"за м³",piece:"за шт.",item:"за шт.",visit:"за выезд",lesson:"за занятие",day:"за день",minute:"за мин",kilometer:"за км",kilogram:"за кг",person:"за человека",session:"за сеанс",month:"за месяц",unit:"за единицу",word:"за слово",page:"за страницу",photo:"за фото",point:"за точку",set:"за комплект"};
+const CANDIDATE_PRICE_UNITS={service:"за услугу",hour:"за час",square_meter:"за м²",running_meter:"за пог. м",linear_meter:"за пог. м",m:"за м",meter:"за м",cubic_meter:"за м³",piece:"за шт.",item:"за шт.",visit:"за выезд",lesson:"за занятие",day:"за день",minute:"за мин",km:"за км",kilometer:"за км",kilogram:"за кг",person:"за человека",session:"за сеанс",month:"за месяц",unit:"за единицу",word:"за слово",page:"за страницу",photo:"за фото",point:"за точку",set:"за комплект"};
 function candidatePrice(row){
   if(!(row.p>0))return "По договорённости";
   const currency=row.c==="BYN"?"BYN":row.c==="RUB"?"₽":"";
@@ -1310,7 +1310,7 @@ async function adminCandidates(container){
     return "updated";
   }
   const form=container.querySelector("#candidate-form"),batch=container.querySelector("#candidate-batch"),facts=container.querySelector("#candidate-facts"),names=container.querySelector("#candidate-names"),servicePrices=container.querySelector("#candidate-service-prices");
-  function bindSave(form,entries,save=saveCandidate){
+  function bindSave(form,entries,save=saveCandidate,concurrency=1){
     form.onsubmit=async e=>{
       e.preventDefault();
       const buttons=[...container.querySelectorAll("form button")],status=form.querySelector("[role=status]");
@@ -1318,9 +1318,11 @@ async function adminCandidates(container){
       try{
         const items=entries(Object.fromEntries(new FormData(form)));
         const totals={created:0,updated:0,unchanged:0},errors=[];
-        for(const [index,item] of items.entries()){
-          status.textContent="Обрабатываем "+(index+1)+" из "+items.length+"…";
-          try{totals[await save(item)]++;}catch(error){errors.push("Строка "+(index+1)+": "+error.message);}
+        for(let index=0;index<items.length;index+=concurrency){
+          status.textContent="Обрабатываем "+Math.min(index+concurrency,items.length)+" из "+items.length+"…";
+          await Promise.all(items.slice(index,index+concurrency).map(async (item,offset)=>{
+            try{totals[await save(item)]++;}catch(error){errors.push("Строка "+(index+offset+1)+": "+error.message);}
+          }));
         }
         const summary="Добавлено: "+totals.created+". Обновлено: "+totals.updated+". Уже в списке: "+totals.unchanged+".";
         if(!errors.length){await adminCandidates(container);container.querySelector("#"+form.id+" [role=status]").textContent=summary;return;}
@@ -1366,7 +1368,7 @@ async function adminCandidates(container){
       if(!Array.isArray(value)||value.length!==2||typeof value[0]!=="string")throw new Error("Укажите ID карточки и список услуг.");
       return {id:value[0],items:value[1]};
     });
-  },saveCandidateServicePrices);
+  },saveCandidateServicePrices,2);
   container.querySelectorAll("[data-refused]").forEach(button=>button.onclick=async()=>{
     button.disabled=true;
     const {data,error}=await sb.from("masters").update({approved:false,blocked:true}).eq("id",button.dataset.refused).or(candidateFilter).eq("imported",true).select("id").maybeSingle();
@@ -1419,7 +1421,7 @@ async function vAdmin(){
      что пришла заявка и что посмотреть её можно в кабинете (код для входа в анкету) */
   if(aTab==="out"){
     const since=new Date(Date.now()-14*864e5).toISOString();
-    const [{data:rq},{data:ms},{data:im},{data:privateImports}]=await Promise.all([sb.from("requests").select("id,service,city,description,created_at,status").eq("status","new").gte("created_at",since).order("created_at",{ascending:false}),sb.from("masters").select(MCOLS).eq("blocked",false).eq("imported",true).eq("is_demo",false),sb.from("rs_imports").select("slug,master_id"),sb.rpc("admin_imported_masters")]);
+    const [{data:rq},{data:ms},{data:im},{data:privateImports}]=await Promise.all([sb.from("requests").select("id,service,city,description,created_at,status").eq("status","new").gte("created_at",since).order("created_at",{ascending:false}),sb.from("masters").select("id,name,services,cities,approved,imported,ext_source").eq("blocked",false).eq("imported",true).eq("is_demo",false),sb.from("rs_imports").select("slug,master_id"),sb.rpc("admin_imported_masters")]);
     const imp=(ms||[]).filter(m=>!isCandidate(m)||m.approved);const legacy=imp.filter(m=>!isCandidate(m));const ps=legacy.length?((await sb.from("profiles").select("id,phone").in("id",legacy.map(m=>m.id))).data||[]):[];
     const srcOf=id=>{const candidate=(Array.isArray(privateImports)?privateImports:[]).find(row=>(row.master_id||row.id)===id);const url=candidateSource(candidate?.source_url||candidate?._source_url||"");if(url)return ["профиле Яндекс Исполнителей",url];const r=(im||[]).find(x=>x.master_id===id);if(!r)return ["объявлении на другом сайте",""];const i=r.slug.indexOf(":"),k=i>0?r.slug.slice(0,i):"redsale",x=i>0?r.slug.slice(i+1):r.slug;return k==="onliner"?["объявлении на onliner.by","https://s.onliner.by/profiles/"+x]:k==="kufar"?["объявлении на kufar.by","https://www.kufar.by/item/"+x]:["анкете на redsale.by","https://redsale.by/profile/"+x];};
     let sent={};try{sent=JSON.parse(localStorage.getItem("ds_out_sent")||"{}")}catch(e){}
