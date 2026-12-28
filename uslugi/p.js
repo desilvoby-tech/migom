@@ -5,6 +5,8 @@
   if (!list || !config) return;
 
   const {svc: service, city} = list.dataset;
+  const featuredId = city === "Гомель" && service ? "301eee82-0bfa-471b-bac9-7471eb6a58e7" : "";
+  const isFeatured = master => !!featuredId && master.id === featuredId;
   const preliminaryLabel = "Участие не подтверждено";
   const source = "Яндекс Исполнители";
   const columns = "id,name,services,rating,reviews_count,price_from,photo_url,verified_phone,verified_passport,legal_status,verified_tax,ext_rating,ext_reviews_count";
@@ -70,6 +72,7 @@
     const name = preliminary && master.name === preliminaryLabel ? service : master.name;
     const services = Array.from(new Set(city ? [service, ...(master.services || [])] : (master.services || [])))
       .slice(0, 4).map(escape).join(", ");
+    const featuredMark = !preliminary && isFeatured(master) ? '<span class="chip">Закреплён</span>' : "";
     const marks = preliminary ? '<span class="chip">' + preliminaryLabel + '</span>'
       : (master.verified_phone ? '<span class="chip">Телефон подтверждён</span>' : '')
         + (master.verified_passport ? '<span class="chip">Документы проверены</span>' : '')
@@ -79,11 +82,12 @@
       ? '<b>от ' + amount.toLocaleString("ru-RU") + ' ƃ</b>' : '';
     return '<a class="card" href="/app.html#m-' + encodeURIComponent(master.id) + '"><div class="top">' + photo
       + '<div><b>' + escape(name) + '</b>' + ratingText + '</div></div>' + price
-      + '<div class="small">' + services + '</div><div>' + marks + '</div></a>';
+      + '<div class="small">' + services + '</div><div>' + featuredMark + marks + '</div></a>';
   }
 
   Promise.allSettled(city ? [load(false), load(true)] : [load(false)]).then(([regular, preliminary]) => {
     const confirmedCards = regular.value || [];
+    if (featuredId) confirmedCards.sort((a, b) => Number(isFeatured(b)) - Number(isFeatured(a)));
     const candidateCards = preliminary?.value || [];
     if (!confirmedCards.length && !candidateCards.length) {
       if (regular.status === "rejected" || preliminary?.status === "rejected") {

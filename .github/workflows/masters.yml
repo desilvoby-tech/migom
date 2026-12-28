@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/masters.yml
       - tools/gen_uslugi_goroda.py
+      - tools/gen_masters.py
       - tools/gen_uslugi_extra.py
       - uslugi/p.js
       - tools/gen_uslugi_ceny.py

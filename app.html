@@ -1187,12 +1187,13 @@ async function vMaster(id){
 let fCity="",fSvc="",fSort="rating",fFav=false;
 const plr=(n,f)=>n+" "+f[(n%10===1&&n%100!==11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
 const cutNote=t=>String(t||"").replace(/\s*Анкета перенесена[\s\S]*$/i,"").trim();
+const featuredServiceProfile=m=>fCity==="Гомель"&&!!fSvc&&m.id==="301eee82-0bfa-471b-bac9-7471eb6a58e7"&&!isCandidate(m);
 const mlItem=(m,href,rt,nr,dn)=>{m=Object.assign({},m,{about:cutNote(m.about)});const sv=m.services||[],ini=(m.name||"?").trim().charAt(0).toUpperCase();
   if(isCandidate(m)){
     const rating=candidateRating(m);
     return '<a class="ml-it" href="'+href+'"><strong>'+esc(candidateTitle(m))+'</strong><span>'+(m.name===CANDIDATE_NAME?"":esc(sv[0])+" · ")+esc(m.cities[0])+'</span>'+(m.about?'<span class="ml-a">'+esc(m.about)+'</span>':'')+(rating?'<span class="ml-r">'+rating+' <span class="muted">Яндекс</span></span>':'')+'<span class="chip w">'+CANDIDATE_NAME+'</span></a>';
   }
-  return '<a class="ml-it" href="'+href+'"><div class="ml-h">'+(m.photo_url?'<img class="ml-av" src="'+esc(m.photo_url)+'" alt="" loading="lazy">':'<span class="ml-av">'+esc(ini)+'</span>')+'<span class="ml-n">'+esc(m.name)+'</span></div>'
+  return '<a class="ml-it" href="'+href+'"><div class="ml-h">'+(m.photo_url?'<img class="ml-av" src="'+esc(m.photo_url)+'" alt="" loading="lazy">':'<span class="ml-av">'+esc(ini)+'</span>')+'<span class="ml-n">'+esc(m.name)+'</span>'+(featuredServiceProfile(m)?'<span class="chip">Закреплён</span>':'')+'</div>'
   +(m.about?'<div class="ml-a">'+esc(m.about)+'</div>':'')
   +'<div class="ml-r">'+(nr>0?'<span class="ml-s">'+"★★★★★".slice(0,Math.round(rt))+'<span style="color:#D9DCE1">'+"★★★★★".slice(0,5-Math.round(rt))+'</span></span>':'<span class="ml-new">Новый исполнитель</span>')+'<span>'+[nr>0?plr(nr,["отзыв","отзыва","отзывов"]):"",dn>0?"выполнил "+plr(dn,["заказ","заказа","заказов"]):""].filter(Boolean).join(", ")+'</span></div>'
   +(sv.length?'<div class="ml-svc">'+esc(sv.slice(0,2).join(", "))+(sv.length>2?" + "+plr(sv.length-2,["раздел","раздела","разделов"]):"")+'</div>':'')+'</a>';};
@@ -1212,7 +1213,7 @@ async function vMasters(){
   data.push(...(preliminary||[]));
   if(fSort!=="price"){const f={rating:effRating,reviews:effReviews,done:effDone}[fSort]||effRating;data.sort((a,b)=>(a.is_demo?1:0)-(b.is_demo?1:0)||f(b)-f(a)||effReviews(b)-effReviews(a));}
   if(fQ.trim()){const w=fQ.toLowerCase().replace(/ё/g,"е").split(/\s+/).filter(Boolean);data=data.filter(m=>{const t=[m.name,(m.services||[]).join(" "),m.about,(m.districts||[]).join(" "),m.work_address].join(" ").toLowerCase().replace(/ё/g,"е");return w.every(x=>t.includes(x));});}
-  data.sort((a,b)=>Number(isCandidate(a))-Number(isCandidate(b)));
+  data.sort((a,b)=>Number(featuredServiceProfile(b))-Number(featuredServiceProfile(a)) || Number(isCandidate(a))-Number(isCandidate(b)));
   $("#ml").className=data.length?"ml":"grid";$("#ml").innerHTML=data.length?data.map(m=>mlItem(m,"#m-"+m.id,effRating(m),effReviews(m),effDone(m))).join(""):'<div class="empty">Исполнителей по этому фильтру пока нет.</div>';
 }
 async function vMasterOld(id){

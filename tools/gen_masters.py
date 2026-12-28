@@ -195,7 +195,23 @@ NOINDEX = []
 CITY_OPEN = []
 
 
+GOMEL_FEATURED_ID = "301eee82-0bfa-471b-bac9-7471eb6a58e7"
+
+
+def featured_service_names(profile):
+    names = set(profile.get("services") or [])
+    for price in profile.get("prices") or []:
+        if price.get("source") == "yandex":
+            names.update(item.get("s") for item in price.get("items") or [])
+        elif price.get("s"):
+            names.add(price["s"])
+    return {" ".join(name.split()).casefold() for name in names if name}
+
+
 def inject_uslugi(ms):
+    featured = next((m for m in ms if m["id"] == GOMEL_FEATURED_ID
+                     and "Гомель" in (m.get("cities") or [])), None)
+    featured_services = featured_service_names(featured) if featured else set()
     d = os.path.join(ROOT, "uslugi")
     if not os.path.isdir(d):
         return 0
@@ -209,7 +225,10 @@ def inject_uslugi(ms):
         if not mm:
             continue
         svc, city = html.unescape(mm.group(2)), html.unescape(mm.group(3))
-        hits = [m for m in ms if svc in (m.get("services") or []) and (not city or city in (m.get("cities") or []))][:12]
+        hits = [m for m in ms if svc in (m.get("services") or []) and (not city or city in (m.get("cities") or []))]
+        if featured and city == "Гомель" and " ".join(svc.split()).casefold() in featured_services:
+            hits = [featured] + [m for m in hits if m["id"] != featured["id"]]
+        hits = hits[:12]
         if hits:
             cards = "".join('<a class="card" href="/master/%s"><b>%s</b> <span class="muted">%s</span></a>' % (
                 E(m["id"]), E(m.get("name")), E(", ".join(lst(m.get("cities"))))) for m in hits)
