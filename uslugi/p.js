@@ -27,7 +27,7 @@
     if (city) params.set("cities", "cs.{" + JSON.stringify(city) + "}");
     if (city) {
       const priceEntries = [[{source: "yandex", items: [{s: service}]}]];
-      if (!preliminary) priceEntries.push([{s: service}]);
+      if (!preliminary) priceEntries.push([{s: service}], [{source: "yandex", profile: {}}]);
       const matches = ["services.cs." + JSON.stringify(category),
         ...priceEntries.map(entry => "prices.cs." + JSON.stringify(JSON.stringify(entry)))];
       params.set("and", "(or" + profileType + ",or(" + matches.join(",") + "))");
@@ -39,7 +39,14 @@
       headers: {apikey: config.key, Authorization: "Bearer " + config.key}
     });
     if (!response.ok) throw Error("Не удалось загрузить список");
-    return response.json();
+    const profiles = await response.json();
+    if (preliminary || !city) return profiles;
+    const normalize = value => String(value || "").replace(/\s+/gu, " ").trim().toLowerCase();
+    const requested = normalize(service);
+    return profiles.filter(master => (master.services || []).some(name => normalize(name) === requested)
+      || (master.prices || []).some(entry => normalize(entry.s) === requested ||
+        (entry.source === "yandex" && (entry.items || []).some(item => normalize(item.s) === requested))));
+
   }
 
   function combinedSourceRating(master){
