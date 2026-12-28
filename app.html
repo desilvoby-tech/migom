@@ -1038,9 +1038,8 @@ function candidateRating(m){
 const CANDIDATE_PRICE_UNITS={service:"за услугу",hour:"за час",square_meter:"за м²",running_meter:"за пог. м",linear_meter:"за пог. м",m:"за м",meter:"за м",cubic_meter:"за м³",piece:"за шт.",item:"за шт.",visit:"за выезд",lesson:"за занятие",day:"за день",minute:"за мин",km:"за км",kilometer:"за км",kilogram:"за кг",person:"за человека",session:"за сеанс",month:"за месяц",unit:"за единицу",word:"за слово",page:"за страницу",photo:"за фото",point:"за точку",set:"за комплект"};
 function candidatePrice(row){
   if(!(row.p>0))return "По договорённости";
-  const currency=row.c==="BYN"?"BYN":row.c==="RUB"?"₽":"";
   const unit=CANDIDATE_PRICE_UNITS[row.u];
-  return (row.min?"от ":"")+Number(row.p).toLocaleString("ru-RU",{maximumFractionDigits:2})+(currency?" "+currency:" · валюта уточняется")+(unit?" "+unit:"");
+  return (row.min?"от ":"")+Number(row.p).toLocaleString("ru-RU",{maximumFractionDigits:2})+" Br"+(unit?" "+unit:"");
 }
 function candidateServicePrices(m){
   const items=(m.prices||[]).find(p=>p.source==="yandex")?.items;
@@ -1055,7 +1054,7 @@ function candidateServicePrices(m){
   if(!groups.size)return '<div class="pf-list">'+m.services.map(value=>'<div class="item pf-row"><span>'+esc(value)+'</span><span class="small muted">Стоимость уточняется</span></div>').join("")+'</div>';
   const serviceCount=[...groups.values()].reduce((count,works)=>count+works.size,0);
   const find=serviceCount>20?'<label>Найти услугу<input type="search" id="candidate-price-search"></label>':'';
-  return '<p class="small muted">Услуги и цены по данным Яндекс Исполнителей. Итоговую стоимость уточните при заявке.</p>'+find
+  return '<p class="small muted">Суммы из анкет Яндекс Исполнителей показаны в Br без пересчёта. Точную цену уточним у исполнителя.</p>'+find
     +[...groups].map(([group,works],i)=>'<details class="pf-price-group"'+(i===0||!find?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+works.size+')</span></summary><div class="pf-list">'+[...works].map(([name,prices])=>'<div class="item pf-row"><span>'+esc(name)+'</span><b>'+[...prices].map(esc).join("<br>")+'</b></div>').join("")+'</div></details>').join("")
     +(find?'<div class="empty" id="candidate-price-empty" hidden>Услуги по этому запросу не найдены.</div>':'');
 }
