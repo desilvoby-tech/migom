@@ -172,7 +172,6 @@
 <url><loc>https://desilvo.by/uslugi/raboty/chist-a-dispenserov-kofemashiny-807d7fd02a0756e1-mozyr</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/chist-a-sistemy-podachi-ofe-234abd669f746ace-bobruisk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/chist-a-sistemy-podachi-ofe-234abd669f746ace-brest</loc></url>
-<url><loc>https://desilvo.by/uslugi/raboty/chist-a-sistemy-podachi-ofe-234abd669f746ace-gomel</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/chist-a-sistemy-podachi-ofe-234abd669f746ace-grodno</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/chist-a-sistemy-podachi-ofe-234abd669f746ace-minsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/chist-a-sistemy-podachi-ofe-234abd669f746ace-mozyr</loc></url>
@@ -1611,6 +1610,7 @@
 <url><loc>https://desilvo.by/uslugi/raboty/ekonomka-a0bf1a590c9fcf78-brest</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/ekonomka-a0bf1a590c9fcf78-gomel</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/ekonomka-a0bf1a590c9fcf78-minsk</loc></url>
+<url><loc>https://desilvo.by/uslugi/raboty/ekspress-naraschivanie-gollivud-1-chas-9e1d4280acf5078b-gomel</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/ekspress-pedikyur-67e99fa36c670a1b-minsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/ekspress-remont-kvartir-a7726d01b94792a7-svetlogorsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/ekspress-uborka-1af3f984343760af-bobruisk</loc></url>
@@ -1861,6 +1861,8 @@
 <url><loc>https://desilvo.by/uslugi/raboty/gradient-ombre-na-nogtyah-b485720b057352f0-minsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/gruzoperevozki-bf6a6da539ab8d7d-orsha</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/gruzovoe-taksi-dc136a9737338e26-mozyr</loc></url>
+<url><loc>https://desilvo.by/uslugi/raboty/himchistka-d56a14dab76b2478-minsk</loc></url>
+<url><loc>https://desilvo.by/uslugi/raboty/himchistka-d56a14dab76b2478-vitebsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/himchistka-detskogo-avtokresla-cd3b03da797480b1-brest</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/himchistka-detskogo-avtokresla-cd3b03da797480b1-gomel</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/himchistka-detskogo-stulchika-f5b58dff7258b074-brest</loc></url>
@@ -7055,7 +7057,6 @@
 <url><loc>https://desilvo.by/uslugi/raboty/remont-dvigatelya-stiralnoy-mashiny-b135a3095a30effb-sluck</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-dvigatelya-stiralnoy-mashiny-b135a3095a30effb-soligorsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-dvigatelya-stiralnoy-mashiny-b135a3095a30effb-vitebsk</loc></url>
-<url><loc>https://desilvo.by/uslugi/raboty/remont-dvigatelya-zhalyuzi-kondicionerov-9c92e47c93ff3483-gomel</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-dvigatelya-zhalyuzi-kondicionerov-9c92e47c93ff3483-minsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-dvigatelya-zhalyuzi-kondicionerov-bc84b2c8018d4efe-gomel</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-dvuhkomnatnoy-kvartiry-6f994ecc94d31e2b-svetlogorsk</loc></url>
@@ -8424,7 +8425,6 @@
 <url><loc>https://desilvo.by/uslugi/raboty/remont-zamkov-0b67c261f9e384f6-minsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-zatirki-plitochnyh-shvov-9d7df3f18e8cf7f6-brest</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-zavarnogo-blo-a-kofemashiny-a4522d4639fecbf0-brest</loc></url>
-<url><loc>https://desilvo.by/uslugi/raboty/remont-zavarnogo-blo-a-kofemashiny-a4522d4639fecbf0-gomel</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-zavarnogo-blo-a-kofemashiny-a4522d4639fecbf0-grodno</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-zavarnogo-blo-a-kofemashiny-a4522d4639fecbf0-minsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/remont-zavarnogo-blo-a-kofemashiny-a4522d4639fecbf0-mozyr</loc></url>
@@ -13790,7 +13790,6 @@
 <url><loc>https://desilvo.by/uslugi/raboty/zamena-shtorok-barabana-stiralnoy-mashiny-dc332531374d7962-soligorsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/zamena-shtorok-barabana-stiralnoy-mashiny-dc332531374d7962-vitebsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/zamena-shtorok-zhalyuzi-kondicionera-433f6fce2905ee66-gomel</loc></url>
-<url><loc>https://desilvo.by/uslugi/raboty/zamena-shtorok-zhalyuzi-kondicionera-4c3d2f417a1353ed-gomel</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/zamena-shtorok-zhalyuzi-kondicionera-4c3d2f417a1353ed-minsk</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/zamena-sifona-fceed2945f62d6ab-fanipol</loc></url>
 <url><loc>https://desilvo.by/uslugi/raboty/zamena-sifona-fceed2945f62d6ab-kalinkovichi</loc></url>
