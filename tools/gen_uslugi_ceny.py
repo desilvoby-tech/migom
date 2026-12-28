@@ -28,6 +28,9 @@ def load():
             if s in d:
                 raise SystemExit("повтор: " + s)
             d[s] = [(a, float(b) if b else None) for a, b in (x.rsplit("=", 1) for x in r.split(";"))]
+    for w in X.load():   # виды работ без цены из uslugi_extra.txt
+        if w.get("W") and w["slug"] not in d:
+            d[w["slug"]] = [(a.strip(), None) for a in w["W"].split(";")]
     return d
 
 
@@ -112,6 +115,8 @@ def main():
         n += wr(f, o)
     print("изменено файлов:", n, "с ценами:", priced, "по запросу:", len(asked), "уже были:", skipped)
     print(" ".join(asked))
+    import gen_uslugi_polnota
+    gen_uslugi_polnota.main()
 
 
 if __name__ == "__main__":

@@ -217,6 +217,7 @@ def main():
     import gen_profile_works
     import seo_text_uslugi as SEO
 
+    X.main()   # страницы из uslugi_extra.txt: новые услуги появляются без отдельного запуска
     B, prices, works = bases(), P.load(), {d["slug"]: d for d in X.load()}
     catalog = SEO.load_cats()
     primary = primary_services(B, catalog)

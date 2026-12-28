@@ -21,6 +21,7 @@ LINKS_START = re.compile(r'<!--service-links--><details class="service-list"><su
 LINKS_END = "</details><!--/service-links-->"
 SECTION = re.compile(r'<section class="hero">.*?</section>', re.S)
 LINK_LIST = re.compile(r'(<h2>[^<]+</h2>\s*)(<p class="links">.*?</p>(?:\s*<details class="more"[^>]*>.*?</details>)?)', re.S)
+WORKS = {d["t"]: "; ".join(w.strip()[:1].lower() + w.strip()[1:] for w in d["W"].split(";")) for d in seo.load() if d.get("W")}
 EXAMPLES = {
     "Замена вентилятора холодильника": {
         "intro": "Если холодильник сильнее шумит или хуже охлаждает, проверьте с мастером, связан ли сбой с вентилятором. По одному симптому причину определить сложно.",
@@ -87,6 +88,8 @@ def guide(topic, title, city, parent, catalog, texts, original_intro, previous, 
     category, tasks = catalog.get(topic, catalog.get(parent, ("", [])))
     group = texts["groups"].get(category, {})
     custom = texts["services"].get(topic, texts["services"].get(parent, {}))
+    if topic in WORKS and topic not in texts["services"]:   # у отдельной работы свой текст, а не текст родительской услуги
+        custom = {"about": f"Что обычно заказывают: {WORKS[topic]}. Напишите в задании, что нужно именно вам: исполнители назовут цену и срок."}
     example = EXAMPLES.get(topic, {})
     if directory:
         intro = f"Выберите нужную услугу в разделе «{title}». Сравните условия работы в анкетах и уточните цену перед заказом."
