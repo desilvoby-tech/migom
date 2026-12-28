@@ -1051,17 +1051,17 @@ function candidateServicePrices(m){
     const group=item.g||"Услуги";
     if(!groups.has(group))groups.set(group,new Map());
     const works=groups.get(group);
-    if(!works.has(item.s))works.set(item.s,{prices:new Set(),description:""});
+    if(!works.has(item.s))works.set(item.s,{prices:new Set(),descriptions:new Set()});
     const work=works.get(item.s);
     work.prices.add(candidatePrice(item));
-    if(item.d&&!work.description)work.description=item.d;
+    if(item.d)work.descriptions.add(item.d);
   }
   if(!groups.size)return '<div class="pf-list">'+m.services.map(value=>'<div class="item pf-row"><span>'+esc(value)+'</span><span class="small muted">Стоимость уточняется</span></div>').join("")+'</div>';
   const serviceCount=[...groups.values()].reduce((count,works)=>count+works.size,0);
   const find=serviceCount>20?'<label>Найти услугу<input type="search" id="candidate-price-search"></label>':'';
   const disclosure=items.some(item=>item.p>0)?"Суммы из анкет Яндекс Исполнителей показаны в белорусских рублях без пересчёта. Точную цену уточним у исполнителя.":"Перечень работ из анкеты на Яндекс Исполнителях. Стоимость уточняется.";
   return '<p class="small muted">'+disclosure+'</p>'+find
-    +[...groups].map(([group,works],i)=>'<details class="pf-price-group"'+(i===0||!find?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+works.size+')</span></summary><div class="pf-list">'+[...works].map(([name,work])=>'<div class="item pf-row"><span>'+esc(name)+(work.description?'<span class="small muted" style="display:block">'+esc(work.description)+'</span>':'')+'</span><b>'+[...work.prices].join("<br>")+'</b></div>').join("")+'</div></details>').join("")
+    +[...groups].map(([group,works],i)=>'<details class="pf-price-group"'+(i===0||!find?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+works.size+')</span></summary><div class="pf-list">'+[...works].map(([name,work])=>'<div class="item pf-row"><span>'+esc(name)+[...work.descriptions].map(description=>'<span class="small muted" style="display:block">'+esc(description)+'</span>').join("")+'</span><b>'+[...work.prices].join("<br>")+'</b></div>').join("")+'</div></details>').join("")
     +(find?'<div class="empty" id="candidate-price-empty" hidden>Услуги по этому запросу не найдены.</div>':'');
 }
 function renderCandidate(m){
