@@ -1036,10 +1036,13 @@ function candidateRating(m){
   ].filter(Boolean).join(" ");
 }
 const CANDIDATE_PRICE_UNITS={service:"за услугу",hour:"за час",square_meter:"за м²",running_meter:"за пог. м",linear_meter:"за пог. м",m:"за м",meter:"за м",cubic_meter:"за м³",piece:"за шт.",item:"за шт.",visit:"за выезд",lesson:"за занятие",day:"за день",minute:"за мин",km:"за км",kilometer:"за км",kilogram:"за кг",person:"за человека",session:"за сеанс",month:"за месяц",unit:"за единицу",word:"за слово",page:"за страницу",photo:"за фото",point:"за точку",set:"за комплект"};
+// National Bank of Belarus symbol, https://commons.wikimedia.org/wiki/File:BYN_symbol.svg
+const CANDIDATE_BYN_SIGN='<svg role="img" aria-label="белорусских рублей" width="0.82em" height="0.82em" viewBox="0 0 2.65 2.65" focusable="false"><path fill="currentColor" d="m.540018-.00017v1.76423h-.428397v.24908h.428397v.63252h1.03611c.28397 0 .48463-.03667.60255-.11007s.20665-.16768.26561-.28318c.06017-.11671.08992-.24213.08992-.37569 0-.16364-.04151-.30671-.12454-.42943-.08302-.12392-.19339-.2082-.33176-.2527-.13717-.0445-.32261-.06666-.55604-.06666h-.631486v-.81597h1.36633v-.31213h-1.71669zm.350366 1.42937h.467156c.23223 0 .39673.01207.49299.03617.09626.02406.17116.07285.22531.14625.05415.07339.08113.1649.08113.2744 0 .154-.04705.26923-.14211.34623-.09385.07701-.23535.11576-.42426.11576h-.700216v-.33487h.621156v-.24908h-.621156v-.33486z"/></svg>';
 function candidatePrice(row){
   if(!(row.p>0))return "По договорённости";
-  const unit=CANDIDATE_PRICE_UNITS[row.u];
-  return (row.min?"от ":"")+Number(row.p).toLocaleString("ru-RU",{maximumFractionDigits:2})+" Br"+(unit?" "+unit:"");
+  const unit=Object.hasOwn(CANDIDATE_PRICE_UNITS,row.u)?CANDIDATE_PRICE_UNITS[row.u]:"";
+  const amount=Number(row.p).toLocaleString("ru-RU",{maximumFractionDigits:2});
+  return (row.min?"от ":"")+esc(amount)+'\u00a0'+CANDIDATE_BYN_SIGN+(unit?" "+esc(unit):"");
 }
 function candidateServicePrices(m){
   const items=(m.prices||[]).find(p=>p.source==="yandex")?.items;
@@ -1054,8 +1057,8 @@ function candidateServicePrices(m){
   if(!groups.size)return '<div class="pf-list">'+m.services.map(value=>'<div class="item pf-row"><span>'+esc(value)+'</span><span class="small muted">Стоимость уточняется</span></div>').join("")+'</div>';
   const serviceCount=[...groups.values()].reduce((count,works)=>count+works.size,0);
   const find=serviceCount>20?'<label>Найти услугу<input type="search" id="candidate-price-search"></label>':'';
-  return '<p class="small muted">Суммы из анкет Яндекс Исполнителей показаны в Br без пересчёта. Точную цену уточним у исполнителя.</p>'+find
-    +[...groups].map(([group,works],i)=>'<details class="pf-price-group"'+(i===0||!find?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+works.size+')</span></summary><div class="pf-list">'+[...works].map(([name,prices])=>'<div class="item pf-row"><span>'+esc(name)+'</span><b>'+[...prices].map(esc).join("<br>")+'</b></div>').join("")+'</div></details>').join("")
+  return '<p class="small muted">Суммы из анкет Яндекс Исполнителей показаны в белорусских рублях без пересчёта. Точную цену уточним у исполнителя.</p>'+find
+    +[...groups].map(([group,works],i)=>'<details class="pf-price-group"'+(i===0||!find?' open':'')+'><summary>'+esc(group)+' <span class="small muted">('+works.size+')</span></summary><div class="pf-list">'+[...works].map(([name,prices])=>'<div class="item pf-row"><span>'+esc(name)+'</span><b>'+[...prices].join("<br>")+'</b></div>').join("")+'</div></details>').join("")
     +(find?'<div class="empty" id="candidate-price-empty" hidden>Услуги по этому запросу не найдены.</div>':'');
 }
 function renderCandidate(m){
