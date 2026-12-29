@@ -1162,10 +1162,11 @@ async function vMaster(id){
   V.innerHTML='<div class="empty">Загрузка…</div>';
   const m=(await sb.from("masters").select(MCOLS).eq("id",id).maybeSingle()).data;
   if(!m||(m.is_demo&&!(profile&&profile.role==="admin"))){V.innerHTML='<div class="empty">Исполнитель не найден или анкета ещё на проверке.</div>';return;}
+  const yandex=(m.prices||[]).find(p=>p.source==="yandex"&&p.profile);
   if(isCandidate(m)){
     if(location.hash!=="#m-"+id)return;
     if(m.blocked||!m.approved){V.innerHTML='<div class="empty">Карточка снята с публикации.</div>';return;}
-    return renderCandidate(m);
+    if(!yandex)return renderCandidate(m);
   }
   const rv=(await sb.from("reviews").select("rating,text,master_reply,created_at").eq("master_id",id).eq("hidden",false).order("created_at",{ascending:false})).data||[];
   if(location.hash!=="#m-"+id)return;
@@ -1181,7 +1182,6 @@ async function vMaster(id){
   if(m.legal_status)ok.push([m.legal_status,!!m.verified_tax]);
   if(m.verified_passport)ok.push(["Паспорт проверен",1]);
   if(m.verified_phone)ok.push(["Контакты подтверждены",1]);
-  const yandex=(m.prices||[]).find(p=>p.source==="yandex"&&p.profile);
   const price=s=>{const p=(m.prices||[]).find(x=>x.s===s&&(x.f||x.t));return p?(p.f&&p.t?p.f+'–'+p.t:p.f?'от '+p.f:'до '+p.t)+' ƃ / '+esc(p.u||'услуга'):'по договорённости';};
   const svc=m.services.map((s,i)=>'<div class="item pf-row'+(i>4?' pf-more':'')+'"'+(i>4?' hidden':'')+'><span>'+esc(s)+'</span><b>'+price(s)+'</b></div>').join("");
   const ava=m.photo_url?'<img class="pf-ava" src="'+esc(m.photo_url)+'" alt="'+esc(m.name)+'">':'<div class="pf-ava pf-ini">'+esc((m.name||"?").trim().charAt(0).toUpperCase())+'</div>';
@@ -1502,8 +1502,15 @@ function bindPublicProfileImport(container){
         try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:"";}catch{return "";}
       };
       if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.id)||!candidateSource(input.source)||!input.name)throw Error("Проверьте ID, имя и адрес исходной анкеты.");
-      const {data:current,error:readError}=await sb.from("masters").select("id,name,about,services,districts,work_address,works,education,prices").eq("id",input.id).eq("name",input.name).eq("approved",true).eq("blocked",false).eq("imported",false).maybeSingle();
+      const {data:current,error:readError}=await sb.from("masters").select("id,name,about,services,districts,work_address,works,education,prices,imported,ext_source").eq("id",input.id).eq("name",input.name).eq("approved",true).eq("blocked",false).eq("is_demo",false).maybeSingle();
       if(readError||!current)throw Error(readError?.message||"Действующая анкета с указанным именем не найдена.");
+      if(current.imported){
+        if(current.ext_source!==CANDIDATE_RATING_SOURCE)throw Error("Для этой перенесённой анкеты источник не Яндекс.");
+        const {data:imports,error:sourceError}=await sb.rpc("admin_imported_masters");
+        if(sourceError)throw Error(sourceError.message);
+        const original=(imports||[]).find(row=>(row.master_id||row.id)===current.id);
+        if(candidateSource(original?.source_url||original?._source_url)!==candidateSource(input.source))throw Error("Исходный профиль не соответствует карточке.");
+      }
       const items=(input.items||[]).map(row=>({
         s:clean(row.s,320),g:clean(row.g,120),d:clean(row.d,4000),
         p:typeof row.p==="number"&&row.p>0&&row.p<=100000000?row.p:null,
@@ -1533,11 +1540,12 @@ function bindPublicProfileImport(container){
         education:[...(current.education||[]),...education.filter(value=>!knownEducation.has(value)).map(a=>({a,b:"Яндекс Исполнители"}))],
         prices:[...(current.prices||[]).filter(row=>row.source!=="yandex"),{source:"yandex",items,profile}],
         ...(photo?{photo_url:photo}:{}),
-        ...(about?{about:current.about&&!current.about.includes(about)?about+"\n\n"+current.about:current.about||about}:{}),
+        ...(about?{about:current.imported?about:current.about&&!current.about.includes(about)?about+"\n\n"+current.about:current.about||about}:{}),
+        ...(current.imported?{ext_rating:profile.rating,ext_reviews_count:profile.count}:{}),
         ...(!current.work_address&&input.address?{work_address:clean(input.address,250)}:{})
       };
       const {data,error}=await sb.from("masters").update(patch).eq("id",current.id).eq("name",current.name)
-        .eq("approved",true).eq("blocked",false).eq("imported",false).select("id").maybeSingle();
+        .eq("approved",true).eq("blocked",false).eq("is_demo",false).eq("imported",current.imported===true).select("id").maybeSingle();
       if(error||!data)throw Error(error?.message||"Анкета не обновилась.");
       status.textContent="Анкета обновлена. Услуг и тарифов: "+items.length+". Добавлено фото работ: "+works.length+".";
     }catch(error){status.textContent=error.message;}
