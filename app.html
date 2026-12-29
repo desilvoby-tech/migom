@@ -1152,11 +1152,16 @@ function publicSourceProfile(details){
   const link=(url,title)=>/^https:\/\//.test(url||"")?'<li><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(title)+'</a></li>':"";
   const files=(details.links||[]).map(item=>link(item.url,item.title)).join("");
   const locations=(details.addresses||[]).map(address=>'<li>'+esc(address)+'</li>').join("");
+  const sourceReviews=(details.reviews||[]).map(review=>'<div class="pf-rev"><div class="pf-rev-h">'
+    +(review.rating?'<span class="pf-r">'+esc(review.rating)+' ★</span> ':'')+esc(review.author||"Клиент")
+    +(review.date?' · '+esc(review.date):'')+'</div><div>'+esc(review.text)+'</div></div>').join("");
   return '<details class="pf-price-group"><summary>Анкета на Яндекс Исполнителях</summary>'
-    +'<p>'+(details.rating?'Оценка '+esc(details.rating)+' из 5 · ':'')+esc(details.count||0)+' отзывов на Яндексе</p>'
+    +'<p>'+(details.rating?'Оценка '+esc(details.rating)+' из 5 · ':'')+esc(details.count||0)+' оценок на Яндексе</p>'
     +(details.hours?'<p>'+esc(details.hours)+'</p>':'')
     +(locations?'<p>Адреса из исходного профиля</p><ul>'+locations+'</ul>':'')
-    +'<ul>'+link(details.url,"Исходный профиль")+files+'</ul></details>';
+    +(details.age?'<p>Возраст в исходной анкете: '+esc(details.age)+'</p>':'')
+    +'<ul>'+link(details.url,"Исходный профиль")+files+'</ul>'
+    +(sourceReviews?'<details><summary>Отзывы на Яндексе ('+details.reviews.length+')</summary>'+sourceReviews+'</details>':'')+'</details>';
 }
 async function vMaster(id){
   V.innerHTML='<div class="empty">Загрузка…</div>';
@@ -1186,9 +1191,9 @@ async function vMaster(id){
   const svc=m.services.map((s,i)=>'<div class="item pf-row'+(i>4?' pf-more':'')+'"'+(i>4?' hidden':'')+'><span>'+esc(s)+'</span><b>'+price(s)+'</b></div>').join("");
   const ava=m.photo_url?'<img class="pf-ava" src="'+esc(m.photo_url)+'" alt="'+esc(m.name)+'">':'<div class="pf-ava pf-ini">'+esc((m.name||"?").trim().charAt(0).toUpperCase())+'</div>';
   const own=rv.map((r,i)=>'<div class="pf-rev"'+(i>4?' hidden':'')+'><div class="pf-rev-h"><span class="pf-r">'+r.rating+' ★</span></div>'+(r.text?'<div>'+esc(r.text)+'</div>':'')+(r.master_reply?'<div class="small msg">Ответ исполнителя: '+esc(r.master_reply)+'</div>':'')+'<div class="small muted">'+new Date(r.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})+'</div></div>').join("");
-  const ext=useExt(m)?'<div class="card"><h2>Рейтинг и отзывы на '+esc(m.ext_source)+'</h2><div class="small muted">Перенесены с '+esc(m.ext_source)+' по согласию исполнителя. Показываем их, пока у исполнителя меньше '+OWN_MIN+' отзывов на desilvo (сейчас '+(m.reviews_count||0)+').</div><div style="margin:8px 0">'+(m.ext_rating?'<span class="stars">'+stars(m.ext_rating)+'</span> <b>'+(+m.ext_rating).toFixed(1)+'</b>':'')+(m.ext_reviews_count?' · '+m.ext_reviews_count+' отзывов':'')+(m.ext_done_count?' · выполнено заказов: '+m.ext_done_count:'')+(m.ext_since?' · на площадке с '+esc(m.ext_since)+' г.':'')+(m.ext_url?' · <a href="'+esc(m.ext_url)+'" target="_blank" rel="noopener nofollow">профиль на '+esc(m.ext_source)+'</a>':'')+'</div>'+(m.ext_reviews||[]).slice(0,10).map(r=>'<div class="item"><div class="top"><span>'+(r.r?'<span class="stars">'+stars(r.r)+'</span> ':'')+'<b>'+esc(r.a||"Клиент")+'</b>'+(r.s?' · <span class="small muted">'+esc(r.s)+'</span>':'')+'</span><span class="small muted">'+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.d||"")?dt(r.d):(r.d||""))+'</span></div><div>'+esc(r.t)+'</div><div class="small muted">Отзыв с '+esc(m.ext_source)+'</div></div>').join("")+'</div>':'';
+  const ext=useExt(m)?'<div class="card"><h2>Рейтинг и отзывы на '+esc(m.ext_source)+'</h2><div class="small muted">Источник — '+esc(m.ext_source)+'. Показываем их, пока у исполнителя меньше '+OWN_MIN+' отзывов на desilvo (сейчас '+(m.reviews_count||0)+').</div><div style="margin:8px 0">'+(m.ext_rating?'<span class="stars">'+stars(m.ext_rating)+'</span> <b>'+(+m.ext_rating).toFixed(1)+'</b>':'')+(m.ext_reviews_count?' · '+m.ext_reviews_count+(m.ext_source===CANDIDATE_RATING_SOURCE?' оценок':' отзывов'):'')+(m.ext_done_count?' · выполнено заказов: '+m.ext_done_count:'')+(m.ext_since?' · на площадке с '+esc(m.ext_since)+' г.':'')+(m.ext_url?' · <a href="'+esc(m.ext_url)+'" target="_blank" rel="noopener nofollow">профиль на '+esc(m.ext_source)+'</a>':'')+'</div>'+(m.ext_reviews||[]).slice(0,10).map(r=>'<div class="item"><div class="top"><span>'+(r.r?'<span class="stars">'+stars(r.r)+'</span> ':'')+'<b>'+esc(r.a||"Клиент")+'</b>'+(r.s?' · <span class="small muted">'+esc(r.s)+'</span>':'')+'</span><span class="small muted">'+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.d||"")?dt(r.d):(r.d||""))+'</span></div><div>'+esc(r.t)+'</div><div class="small muted">Отзыв с '+esc(m.ext_source)+'</div></div>').join("")+'</div>':'';
   const nav=[["pf-about","О себе"],["pf-svc","Услуги и стоимость"],["pf-place","Место работы"],W2.length?["pf-ph","Фото работ"]:null,["pf-rv","Отзывы"]].filter(Boolean);
-  V.innerHTML=(m.imported?'<div class="card" style="border-color:#9CC3F5;background:#F1F7FF"><div><b>Анкета создана по объявлению'+(m.ext_source?' с '+esc(m.ext_source):'')+' с согласия исполнителя.</b> Исполнитель ещё не подключил её к своему кабинету. Чтобы связаться с ним, <a href="'+go+'">создайте задание</a> — мы передадим его исполнителю.</div></div>':'')
+  V.innerHTML=(m.imported&&yandex?.profile?.mode==="catalogue"?'<div class="card" style="border-color:#9CC3F5;background:#F1F7FF"><b>Данные из открытой анкеты на Яндексе.</b> Исполнитель ещё не подтвердил участие на Desilvo.</div>':m.imported?'<div class="card" style="border-color:#9CC3F5;background:#F1F7FF"><div><b>Анкета создана по объявлению'+(m.ext_source?' с '+esc(m.ext_source):'')+' с согласия исполнителя.</b> Исполнитель ещё не подключил её к своему кабинету. Чтобы связаться с ним, <a href="'+go+'">создайте задание</a> — мы передадим его исполнителю.</div></div>':'')
   +(m.is_demo?'<div class="card" style="border-color:#F5A623;background:#FFF8EC"><b>Пример анкеты.</b> Это демонстрационный профиль: он показывает, как выглядит анкета исполнителя на desilvo. Отзывов и заказов у него нет. Чтобы найти реального исполнителя, <a href="#new">создайте задание</a> — исполнители откликнутся сами.</div>':'')
   +'<div class="pf"><nav class="pf-nav">'+nav.map(([a,t])=>'<a href="#m-'+id+'" data-go="'+a+'">'+t+'</a>').join("")+'</nav><div class="pf-main">'
   +'<div class="pf-head">'+ava+'<div class="pf-who"><h1>'+esc(m.name)+'</h1><div class="pf-rt">'+(nr>0?'<span class="pf-r">'+(combined?rt.toFixed(2).replace(".",","):rt.toFixed(1))+' ★</span><span class="pf-n"'+(combined?' title="Отзывы Redsale и Яндекс Исполнителей"':'')+'>'+nr+' <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>':'<span class="chip g">Новый исполнитель</span>')+(effDone(m)>0?'<span class="small muted">Выполнено заказов: '+effDone(m)+'</span>':'')+'</div>'
@@ -1488,7 +1493,7 @@ async function adminCandidates(container){
   });
 }
 function bindPublicProfileImport(container){
-  container.insertAdjacentHTML("afterbegin",'<form class="card" id="public-profile-import"><h2>Дополнить действующую анкету с Яндекса</h2><p class="small muted">Вставьте подготовленные публичные данные владельца анкеты, согласившегося на перенос.</p><label>Данные анкеты JSON<textarea name="record" rows="5" maxlength="400000" required></textarea></label><button class="btn sm">Перенести в действующую анкету</button><p class="small" role="status"></p></form>');
+  container.insertAdjacentHTML("afterbegin",'<form class="card" id="public-profile-import"><h2>Дополнить действующую анкету с Яндекса</h2><p class="small muted">Вставьте данные исходных публичных анкет. Для массового обновления можно отправить до 40 анкет за раз.</p><label>Данные анкеты JSON<textarea name="record" rows="5" maxlength="400000" required></textarea></label><button class="btn sm">Перенести в действующую анкету</button><p class="small" role="status"></p></form>');
   const form=container.querySelector("#public-profile-import");
   form.onsubmit=async event=>{
     event.preventDefault();
@@ -1496,32 +1501,55 @@ function bindPublicProfileImport(container){
     button.disabled=true;
     status.textContent="Сохраняем анкету…";
     try{
-      const input=JSON.parse(new FormData(form).get("record"));
+      const raw=JSON.parse(new FormData(form).get("record"));
+      const inputRows=Array.isArray(raw)?raw.flatMap(row=>Array.isArray(row.targets)
+        ?row.targets.map(target=>({...row,id:target.id,name:target.name})): [row]):[raw];
+      if(!inputRows.length||inputRows.length>40)throw Error("Добавьте от 1 до 40 анкет за раз.");
+      if(new Set(inputRows.map(row=>row.id)).size!==inputRows.length)throw Error("Уберите повторяющиеся ID анкет.");
+      let privateImports;
       const clean=(value,limit)=>typeof value==="string"?value.trim().slice(0,limit):"";
       const allowUrl=value=>{
         try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:"";}catch{return "";}
       };
+      async function saveOne(input){
       if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.id)||!candidateSource(input.source)||!input.name)throw Error("Проверьте ID, имя и адрес исходной анкеты.");
       const {data:current,error:readError}=await sb.from("masters").select("id,name,about,services,districts,work_address,works,education,prices,imported,ext_source").eq("id",input.id).eq("name",input.name).eq("approved",true).eq("blocked",false).eq("is_demo",false).maybeSingle();
       if(readError||!current)throw Error(readError?.message||"Действующая анкета с указанным именем не найдена.");
       if(current.imported){
-        if(current.ext_source!==CANDIDATE_RATING_SOURCE)throw Error("Для этой перенесённой анкеты источник не Яндекс.");
-        const {data:imports,error:sourceError}=await sb.rpc("admin_imported_masters");
+        if(current.ext_source!==CANDIDATE_RATING_SOURCE&&current.name!==CANDIDATE_NAME)throw Error("Для этой перенесённой анкеты источник не Яндекс.");
+        privateImports??=sb.rpc("admin_imported_masters");
+        const {data:imports,error:sourceError}=await privateImports;
         if(sourceError)throw Error(sourceError.message);
         const original=(imports||[]).find(row=>(row.master_id||row.id)===current.id);
         if(candidateSource(original?.source_url||original?._source_url)!==candidateSource(input.source))throw Error("Исходный профиль не соответствует карточке.");
       }
+      const oldSource=(current.prices||[]).find(row=>row.source==="yandex"&&row.profile);
+      const reviewRows=Array.isArray(input.reviews)?input.reviews.slice(0,100).map(row=>({
+        text:clean(row.text,5000),author:clean(row.author,100),date:clean(row.date,35),
+        rating:Number.isInteger(row.rating)&&row.rating>=1&&row.rating<=5?row.rating:0
+      })).filter(row=>row.text):null;
+      if(input.reviewsOnly){
+        if(!oldSource||oldSource.profile.url!==candidateSource(input.source)||!reviewRows?.length)throw Error("Сначала перенесите анкету и укажите отзывы из исходного профиля.");
+        const prices=(current.prices||[]).map(row=>row===oldSource?{...row,profile:{...row.profile,reviews:reviewRows}}:row);
+        const {data,error}=await sb.from("masters").update({prices}).eq("id",current.id).eq("name",current.name)
+          .eq("approved",true).eq("blocked",false).eq("is_demo",false).select("id").maybeSingle();
+        if(error||!data)throw Error(error?.message||"Отзывы не обновились.");
+        return {items:0,works:0,reviews:reviewRows.length};
+      }
       const items=(input.items||[]).map(row=>({
         s:clean(row.s,320),g:clean(row.g,120),d:clean(row.d,4000),
         p:typeof row.p==="number"&&row.p>0&&row.p<=100000000?row.p:null,
-        u:clean(row.u,30),min:row.min===true
+        u:clean(row.u,30),min:row.min===true,...(["BYN","RUB"].includes(row.c)?{c:row.c}:{})
       })).filter(row=>row.s&&row.g);
       if(!items.length||items.length>4000)throw Error("Укажите допустимый список услуг.");
       const profile={
         url:candidateSource(input.source),hours:clean(input.hours,120),
         rating:Math.max(0,Math.min(Number(input.rating)||0,5)),count:Math.max(0,Math.trunc(Number(input.count)||0)),
         links:(input.links||[]).slice(0,30).map(link=>({title:clean(link.title,160),url:allowUrl(link.url)})).filter(link=>link.title&&link.url),
-        addresses:(input.addresses||[]).slice(0,20).map(value=>clean(value,250)).filter(Boolean)
+        addresses:(input.addresses||[]).slice(0,20).map(value=>clean(value,250)).filter(Boolean),
+        ...(input.mode==="catalogue"?{mode:"catalogue"}:{}),
+        ...(Number.isInteger(input.age)&&input.age>=18&&input.age<110?{age:input.age}:{}),
+        ...((reviewRows||oldSource?.profile?.reviews)?{reviews:reviewRows||oldSource.profile.reviews}:{})
       };
       const knownWorks=new Set((current.works||[]).map(work=>work.u));
       const works=(input.works||[]).slice(0,60).map(work=>({
@@ -1547,7 +1575,18 @@ function bindPublicProfileImport(container){
       const {data,error}=await sb.from("masters").update(patch).eq("id",current.id).eq("name",current.name)
         .eq("approved",true).eq("blocked",false).eq("is_demo",false).eq("imported",current.imported===true).select("id").maybeSingle();
       if(error||!data)throw Error(error?.message||"Анкета не обновилась.");
-      status.textContent="Анкета обновлена. Услуг и тарифов: "+items.length+". Добавлено фото работ: "+works.length+".";
+      return {items:items.length,works:works.length,reviews:reviewRows?.length||0};
+      }
+      const results=[];
+      const errors=[];
+      for(let offset=0;offset<inputRows.length;offset+=3){
+        await Promise.all(inputRows.slice(offset,offset+3).map(async (input,index)=>{
+          try{results.push(await saveOne(input));}catch(error){errors.push("Анкета "+(offset+index+1)+": "+error.message);}
+        }));
+      }
+      const total=key=>results.reduce((sum,row)=>sum+row[key],0);
+      status.textContent=inputRows.length===1&&!errors.length?"Анкета обновлена. Услуг и тарифов: "+total("items")+". Добавлено фото работ: "+total("works")+". Отзывов: "+total("reviews")+"."
+        :["Обновлено: "+results.length+" из "+inputRows.length+". Услуг: "+total("items")+". Фото работ: "+total("works")+". Отзывов: "+total("reviews")+".",...errors].join("\n");
     }catch(error){status.textContent=error.message;}
     finally{button.disabled=false;}
   };
