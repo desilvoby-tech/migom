@@ -1611,6 +1611,38 @@ async function vAdmin(){
     const SN={pending:["Ждёт кода","w"],verified:["Подтвердил","w"],published:["Опубликована","g"],cancelled:["Отменил","r"],deleted:["Удалена","r"]};
     A.innerHTML=data.length?'<div class="card small">Всего попыток: '+data.length+' · опубликовано: '+data.filter(r=>r.status==="published").length+' · ждут кода: '+data.filter(r=>r.status==="pending").length+'</div>'+data.map(r=>{const [n,u]=src(r.slug),st=SN[r.status]||[r.status,""];return '<div class="card"><div class="top"><span><b>'+esc((r.data||{}).name||"—")+'</b> · <a href="'+esc(u)+'" target="_blank" rel="noopener">'+n+'</a></span><span class="chip '+st[1]+'">'+st[0]+'</span></div><div class="small muted">'+dt(r.created_at)+(r.consent_at?' · согласие '+dt(r.consent_at):'')+((r.data||{}).mapped?' · услуг: '+r.data.mapped.length:'')+'</div>'+(r.master_id?'<a class="small" href="#m-'+r.master_id+'">Анкета на desilvo</a>':'')+'</div>';}).join(""):'<div class="empty">Переносов пока не было. Ссылка для исполнителей: t.me/desilvo_bot?start=rs</div>';
     bindPublicProfileImport(A);
+    const originPanel=document.createElement("details");
+    originPanel.className="card";
+    originPanel.innerHTML='<summary>Источники действующих перенесённых анкет</summary><div data-import-origins class="small"></div>';
+    A.prepend(originPanel);
+    originPanel.addEventListener("toggle",async ()=>{
+      if(!originPanel.open||originPanel.dataset.loaded)return;
+      originPanel.dataset.loaded="true";
+      const result=originPanel.querySelector("[data-import-origins]");
+      result.textContent="Загрузка…";
+      const [cards,contacts]=await Promise.all([
+        sb.from("masters").select("id,name,cities,services,ext_source,ext_url").eq("imported",true).eq("approved",true).eq("blocked",false).eq("is_demo",false),
+        sb.rpc("admin_imported_masters")
+      ]);
+      if(!originPanel.isConnected)return;
+      if(cards.error||contacts.error){
+        result.textContent=(cards.error||contacts.error).message;
+        delete originPanel.dataset.loaded;
+        return;
+      }
+      const privateSources=new Map((contacts.data||[]).map(row=>[row.master_id||row.id,row]));
+      const entries=(cards.data||[]).map(card=>{
+        const contact=privateSources.get(card.id)||{};
+        let source;
+        try{source=new URL(contact.source_url||contact._source_url||card.ext_url||"");}catch{}
+        if(source?.protocol!=="https:")source=null;
+        const isKufar=source&&/^(www\.)?kufar\.by$/i.test(source.hostname)&&/^\/item\/\d+\/?$/.test(source.pathname);
+        return {card,source,isKufar};
+      });
+      const kufar=entries.filter(row=>row.isKufar);
+      result.innerHTML='<p>Действующих перенесённых: '+entries.length+' · со ссылкой: '+entries.filter(row=>row.source).length+' · с Куфара: '+kufar.length+'</p>'
+        +kufar.map(({card,source})=>'<div class="item"><a href="#m-'+esc(card.id)+'">'+esc(card.name)+'</a> · '+esc((card.cities||[]).join(", "))+' · '+esc((card.services||[]).join(", "))+' · <a href="'+esc(source.origin+source.pathname)+'" target="_blank" rel="noopener">Объявление на Куфаре</a></div>').join("");
+    });
   }
   if(aTab==="cmp"){
     const {data,error}=await sb.from("complaints").select("*").order("status",{ascending:false}).order("created_at",{ascending:false}).limit(200);if(error)return fail(error);
