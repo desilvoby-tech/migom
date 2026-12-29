@@ -12,11 +12,11 @@ if [ "${1:-on}" = "off" ]; then
   echo "ИТОГ: ГОТОВО — отправка выключена."; exit 0
 fi
 [ -f "$FN/index.ts" ] || die "функция mail-notify не установлена. Ничего не изменено."
-# на сервере должна быть известная версия функции (v3.1 из репозитория) или уже эта — чужие правки не затираем
-OLDSUM=410307880258e80f0a3ba3941ef8e380b191e0e5be9247d3c88718acba76c660
+# на сервере должна быть известная версия функции (v3, стоит с 04.12.2026) или уже эта — чужие правки не затираем
+OLDSUM=02727933f0e29ee4df710a44ee720af4469cbca02d806df535e612b0db889075
 [ "$(sha256sum "$FN/index.ts" | cut -d' ' -f1)" = "$OLDSUM" ] || grep -q 'desilvoWelcome' "$FN/index.ts" || die "функция на сервере отличается от репозитория. Ничего не изменено."
 T=$(mktemp -d); chmod 700 "$T"; trap 'rm -rf "$T"' EXIT
-curl -sfL "$RAW/mail-notify/index.ts" -o "$T/index.ts" && grep -q 'desilvoWelcome' "$T/index.ts" || die "не скачалась функция. Ничего не изменено."
+curl -sfL "$RAW/mail-notify-desilvo/index.ts" -o "$T/index.ts" && grep -q 'desilvoWelcome' "$T/index.ts" || die "не скачалась функция. Ничего не изменено."
 curl -sfL "$RAW/welcome-tasks.sql" -o "$T/w.sql" && grep -q 'master_welcome' "$T/w.sql" || die "не скачался SQL. Ничего не изменено."
 FC=$(docker ps --format '{{.Names}}' | grep -i desilvo | grep -i -E 'func|edge' | head -1)
 [ -n "$FC" ] || die "нет контейнера функций. Ничего не изменено."

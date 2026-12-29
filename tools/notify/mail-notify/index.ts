@@ -1,6 +1,4 @@
 // Edge Function "mail-notify" v3.1 (04.12.2026, ЗАМ) — уведомления desilvo.by и abisto.by на почту.
-// v3.2 (27.12.2026): masters:welcome — анкету одобрили или забрали по коду → исполнителю один раз приходит список
-//   открытых заявок (до 5) по его услугам и городам: в Telegram, а если он не подключён — на почту.
 // v3.1 (решение владельца 04.12.2026, 14:30): Telegram не подключён → уведомления на почту;
 //   Telegram подключён → на почту только важное (urgent): «Вас выбрали исполнителем» с контактами клиента.
 //   MAIL_ALWAYS="1" — вернуть v3 (писать на почту всем, и с Telegram тоже).
@@ -265,95 +263,6 @@ async function desilvoReview(id: number) {
   return "sent";
 }
 
-// ---------- desilvo: анкету одобрили / забрали по коду → уже открытые заявки одним сообщением (один раз) ----------
-const TG_TOKEN = env("TELEGRAM_BOT_TOKEN");
-const WELCOME_MAX = 5, WELCOME_DAYS = 30;
-
-// true — сейчас можно писать по расписанию исполнителя (master_settings.schedule; null — в любое время)
-// deno-lint-ignore no-explicit-any
-function inSchedule(sc: any, now = new Date()) {
-  if (!sc?.days) return true;
-  const t = new Date(now.getTime() + 3 * 3600e3); // Минск, UTC+3 без перехода на летнее время
-  const d = sc.days[(t.getUTCDay() + 6) % 7]; // 0 — понедельник
-  if (!d) return true;
-  const hm = t.toISOString().slice(11, 16);
-  return d.on !== false && hm >= (d.from || "00:00") && hm < (d.to || "24:00");
-}
-
-// услуга → группа каталога, как в боте (cats.js). Не загрузилось — сравниваем только точное название.
-async function serviceGroups(): Promise<Record<string, string>> {
-  const g: Record<string, string> = {};
-  try {
-    const t = await (await fetch(SITE_URL + "/cats.js", { signal: AbortSignal.timeout(10000) })).text();
-    for (const s of JSON.parse(t.slice(t.indexOf("=") + 1, t.lastIndexOf(";")))) for (const c of s.c) for (const x of c.s) g[x.t] = c.t;
-  } catch (e) { console.error("cats.js", String(e).slice(0, 200)); }
-  return g;
-}
-
-async function desilvoWelcome(mid: string) {
-  const { data: m } = await sb.from("masters").select("id,services,cities,approved,blocked,is_demo,imported").eq("id", mid).maybeSingle();
-  if (!m) return "no master";
-  if (!m.approved || m.blocked || m.is_demo || m.imported) return "not active";
-  const services: string[] = m.services || [], cities: string[] = m.cities || [];
-  if (!services.length || !cities.length) return "no services/cities";
-  const { data: st, error: stErr } = await sb.from("master_settings").select("*").eq("id", mid).maybeSingle();
-  if (stErr) return "settings error";
-  if (st?.paused) return "paused";
-
-  const g = await serviceGroups();
-  const { data: p } = await sb.from("profiles").select("tg_chat_id,phone").eq("id", mid).maybeSingle();
-  const own = tel(p?.phone); // заявку, которую исполнитель оставил сам без входа, ему не предлагаем
-  const { data: of } = await sb.from("offers").select("request_id").eq("master_id", mid);
-
-  // Заявки читаем последними, прямо перед отправкой: только те, где исполнителя ещё ищут (status = new, master_id пуст).
-  const now = Date.now();
-  const today = new Date(now + 3 * 3600e3).toISOString().slice(0, 10);
-  const { data: rq, error } = await sb.from("requests").select("id,client_id,service,city,when_text,budget,contact_phone")
-    .eq("status", "new").is("master_id", null).in("city", cities)
-    .gte("created_at", new Date(now - WELCOME_DAYS * 864e5).toISOString())
-    .or(`deadline.is.null,deadline.gte.${today}`)
-    .order("created_at", { ascending: false }).limit(200);
-  if (error) return "requests error: " + error.message;
-  const answered = new Set((of || []).map((o: { request_id: number }) => o.request_id));
-  const groups = new Set(services.map((x) => g[x]).filter(Boolean));
-  const fits = (rq || []).filter((r) => r.client_id !== mid && !(own && tel(r.contact_phone) === own) && !answered.has(r.id) && (services.includes(r.service) || groups.has(g[r.service])));
-  if (!fits.length) return "no open requests";
-  const list = fits.slice(0, WELCOME_MAX);
-  // адрес, имя и телефон клиента не отправляем — они открываются после выбора исполнителя
-  const line = (r: typeof list[number]) => `<b>№${r.id} · ${esc(cut(r.service, 80))}</b> — ${esc(r.city)}` +
-    [r.when_text ? esc(cut(r.when_text, 60)) : "", r.budget ? "до " + esc(r.budget) + " р." : ""].filter(Boolean).map((x) => " · " + x).join("");
-  const more = fits.length > list.length ? `И ещё ${fits.length - list.length} — в ленте заданий.` : "";
-  const head = "Ваша анкета на desilvo.by работает. Уже есть открытые заявки по вашим услугам и городам:";
-
-  if (p?.tg_chat_id) {
-    if (st?.notify_new === false) return "telegram off";
-    if (!inSchedule(st?.schedule)) return "outside schedule";
-    if (!TG_TOKEN) return "no bot token";
-    if (!(await claim(mid, "welcome", 60 * 24 * 3650))) return "already sent";
-    let ok = false, why = "";
-    try {
-      const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ chat_id: p.tg_chat_id, parse_mode: "HTML", disable_web_page_preview: true,
-          text: ["📋 " + head, "", ...list.map(line), ...(more ? ["", more] : [])].join("\n"),
-          reply_markup: { inline_keyboard: [[{ text: "✅ Посмотреть и откликнуться", url: SITE_URL + "/app.html#pro/feed" }]] } }),
-      });
-      const j = await r.json(); ok = !!j.ok; why = String(j.description || "").slice(0, 200);
-    } catch (_) { why = "network"; } // текст ошибки не пишем: в адресе запроса токен
-    if (!ok) { await unclaim(mid, "welcome"); return "telegram failed: " + why; }
-    return "sent";
-  }
-
-  if (!(await masterEmailOn(mid, "email_new"))) return "master email off";
-  const rc = await recipient(mid);
-  if (!rc) return "skip recipient";
-  if (!(await claim(mid, "welcome", 60 * 24 * 3650))) return "already sent";
-  const err = await send(rc.email, rc.token, "Для вас есть открытые заявки на desilvo.by",
-    [head, ...list.map(line), more, "Откликнуться можно на сайте."], "Посмотреть и откликнуться", `${SITE_URL}/app.html#pro/feed`);
-  if (err) { await unclaim(mid, "welcome"); return "send failed: " + err; }
-  return "sent";
-}
-
 Deno.serve(async (req) => {
   const url = new URL(req.url);
 
@@ -375,10 +284,10 @@ Deno.serve(async (req) => {
   }
 
   if (req.method !== "POST" || !SECRET || req.headers.get("x-notify-secret") !== SECRET) return new Response("forbidden", { status: 403 });
-  let p: { table?: string; op?: string; id?: number | string; ping?: unknown; test?: string };
+  let p: { table?: string; op?: string; id?: number; ping?: unknown; test?: string };
   try { p = await req.json(); } catch { return json({ result: "bad json" }, 400); }
 
-  if (p.ping) return json({ result: "pong", site: SITE, v: 3, welcome: SITE === "desilvo" && !!TG_TOKEN, tg: MAIL_ALWAYS ? "always" : "urgent" });
+  if (p.ping) return json({ result: "pong", site: SITE, v: 3, tg: MAIL_ALWAYS ? "always" : "urgent" });
   if (typeof p.test === "string") {
     if (!/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(p.test)) return json({ result: "bad address" }, 400);
     const err = await send(p.test, null, `Тест: уведомления ${SITE_NAME} на почту работают`,
@@ -391,9 +300,7 @@ Deno.serve(async (req) => {
   try {
     const id = Number(p.id);
     const op = String(p.op || "INSERT").toUpperCase();
-    if (SITE === "desilvo" && p.table === "masters" && op === "WELCOME") {
-      res = /^[0-9a-f-]{36}$/i.test(String(p.id)) ? await desilvoWelcome(String(p.id)) : "bad id";
-    } else if (!Number.isFinite(id)) res = "bad id";
+    if (!Number.isFinite(id)) res = "bad id";
     else if (SITE === "abisto" && p.table === "messages") res = await abistoMessage(id);
     else if (SITE === "desilvo" && p.table === "messages") res = await desilvoMessage(id);
     else if (SITE === "desilvo" && p.table === "requests") res = op === "UPDATE" ? await desilvoAssigned(id) : await desilvoRequest(id);

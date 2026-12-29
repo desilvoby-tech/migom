@@ -1,5 +1,5 @@
 -- desilvo (27.12.2026): анкету одобрили или забрали по коду → mail-notify один раз присылает исполнителю открытые заявки.
--- Нужны mailn.cfg и функция mail-notify v3.2. Ставится скриптом tools/welcome-tasks.sh.
+-- Нужны mailn.cfg и функция mail-notify (v3 + welcome). Ставится скриптом tools/welcome-tasks.sh.
 create or replace function public.master_welcome_hook() returns trigger
 language plpgsql security definer set search_path = public, extensions as $$
 declare c record; h jsonb;
