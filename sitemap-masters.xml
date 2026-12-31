@@ -160,6 +160,8 @@
   <url><loc>https://desilvo.by/master/a72153cf-f410-4029-8796-aa032e616c9f</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://desilvo.by/master/63f19679-427f-46dc-91ce-255184144aae</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://desilvo.by/master/33083b52-d81e-4ebd-bf28-7ebade027f08</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://desilvo.by/master/5238c577-7356-4e1a-aafb-c2905578ed19</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://desilvo.by/master/06fd6edb-22a2-431d-a2c4-f7f7ea7bb08c</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://desilvo.by/uslugi/avtoelektrik-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/chistka-kondicionera-gomel</loc></url>
   <url><loc>https://desilvo.by/uslugi/ciklevka-parketa-minsk</loc></url>
@@ -215,6 +217,7 @@
   <url><loc>https://desilvo.by/uslugi/himchistka-stulev-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/himchistka-stulev-molodechno</loc></url>
   <url><loc>https://desilvo.by/uslugi/himchistka-stulev-pinsk</loc></url>
+  <url><loc>https://desilvo.by/uslugi/izgotovlenie-stoleshnic-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/kompyuternaya-pomosch-udalenno-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/kompyuternyy-master-na-dom-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/kupit-i-dostavit-bobruisk</loc></url>
@@ -443,6 +446,7 @@
   <url><loc>https://desilvo.by/uslugi/remont-shveynyh-mashin-bobruisk</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-smesitelya-brest</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-smesitelya-minsk</loc></url>
+  <url><loc>https://desilvo.by/uslugi/remont-smesitelya-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-stiralnoy-mashiny-fanipol</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-stiralnoy-mashiny-kolodischi</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-stiralnoy-mashiny-logoysk</loc></url>
@@ -455,6 +459,7 @@
   <url><loc>https://desilvo.by/uslugi/remont-stiralnoy-mashiny-zhdanovichi</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-stiralnoy-mashiny-zhodino</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-televizora-minsk</loc></url>
+  <url><loc>https://desilvo.by/uslugi/remont-unitaza-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-vannoy-gomel</loc></url>
   <url><loc>https://desilvo.by/uslugi/remont-vodonagrevatelya-gomel</loc></url>
   <url><loc>https://desilvo.by/uslugi/repetitor-po-fizike-brest</loc></url>
@@ -592,6 +597,7 @@
   <url><loc>https://desilvo.by/uslugi/ukladka-linoleuma-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/ukladka-parketa-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-boylera-minsk</loc></url>
+  <url><loc>https://desilvo.by/uslugi/ustanovka-boylera-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-dverey-brest</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-elektroschetchika-fanipol</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-elektroschetchika-kolodischi</loc></url>
@@ -610,6 +616,7 @@
   <url><loc>https://desilvo.by/uslugi/ustanovka-filtra-dlya-vody-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-filtra-dlya-vody-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-filtra-dlya-vody-soligorsk</loc></url>
+  <url><loc>https://desilvo.by/uslugi/ustanovka-installyacii-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-karniza-brest</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-karniza-gomel</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-karniza-grodno</loc></url>
@@ -652,8 +659,10 @@
   <url><loc>https://desilvo.by/uslugi/ustanovka-rakoviny-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-rakoviny-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-rakoviny-soligorsk</loc></url>
+  <url><loc>https://desilvo.by/uslugi/ustanovka-schetchikov-vody-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-smesitelya-brest</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-smesitelya-minsk</loc></url>
+  <url><loc>https://desilvo.by/uslugi/ustanovka-smesitelya-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-stiralnoy-mashiny-brest</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-stiralnoy-mashiny-fanipol</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-stiralnoy-mashiny-gomel</loc></url>
@@ -684,6 +693,7 @@
   <url><loc>https://desilvo.by/uslugi/ustanovka-tochechnyh-svetilnikov-gomel</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-tochechnyh-svetilnikov-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-tochechnyh-svetilnikov-zhodino</loc></url>
+  <url><loc>https://desilvo.by/uslugi/ustanovka-unitaza-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-varochnoy-paneli-fanipol</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-varochnoy-paneli-gomel</loc></url>
   <url><loc>https://desilvo.by/uslugi/ustanovka-varochnoy-paneli-kolodischi</loc></url>
@@ -742,6 +752,7 @@
   <url><loc>https://desilvo.by/uslugi/zamena-sifona-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/zamena-sifona-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/zamena-sifona-soligorsk</loc></url>
+  <url><loc>https://desilvo.by/uslugi/zamena-unitaza-mogilev</loc></url>
   <url><loc>https://desilvo.by/uslugi/zamena-zamkov-minsk</loc></url>
   <url><loc>https://desilvo.by/uslugi/zapravka-kondicionera-gomel</loc></url>
   <url><loc>https://desilvo.by/uslugi/v-baranovichi</loc></url>
