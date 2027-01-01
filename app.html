@@ -1493,7 +1493,7 @@ async function adminCandidates(container){
   });
 }
 function bindPublicProfileImport(container){
-  container.insertAdjacentHTML("afterbegin",'<form class="card" id="public-profile-import"><h2>Дополнить действующую анкету с Яндекса</h2><p class="small muted">Вставьте данные исходных публичных анкет. Для массового обновления можно отправить до 40 анкет за раз.</p><label>Данные анкеты JSON<textarea name="record" rows="5" maxlength="400000" required></textarea></label><button class="btn sm">Перенести в действующую анкету</button><p class="small" role="status"></p></form>');
+  container.insertAdjacentHTML("afterbegin",'<form class="card" id="public-profile-import"><h2>Перенести анкету с Яндекса</h2><p class="small muted">Вставьте данные исходных публичных анкет. Если ID не указан, карточка создастся сама. Для массового обновления можно отправить до 40 анкет за раз.</p><label>Данные анкеты JSON<textarea name="record" rows="5" maxlength="400000" required></textarea></label><button class="btn sm">Перенести анкету</button><p class="small" role="status"></p></form>');
   const form=container.querySelector("#public-profile-import");
   form.onsubmit=async event=>{
     event.preventDefault();
@@ -1505,13 +1505,33 @@ function bindPublicProfileImport(container){
       const inputRows=Array.isArray(raw)?raw.flatMap(row=>Array.isArray(row.targets)
         ?row.targets.map(target=>({...row,id:target.id,name:target.name})): [row]):[raw];
       if(!inputRows.length||inputRows.length>40)throw Error("Добавьте от 1 до 40 анкет за раз.");
-      if(new Set(inputRows.map(row=>row.id)).size!==inputRows.length)throw Error("Уберите повторяющиеся ID анкет.");
+      if(new Set(inputRows.map(row=>row.id||row.source)).size!==inputRows.length)throw Error("Уберите повторяющиеся ID анкет.");
       let privateImports;
       const clean=(value,limit)=>typeof value==="string"?value.trim().slice(0,limit):"";
       const allowUrl=value=>{
         try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:"";}catch{return "";}
       };
+      async function ensureCard(input){
+        const source=candidateSource(input.source),name=clean(input.name,80);
+        const city=(input.areas||[]).find(value=>CITIES.includes(value)&&value!=="Другой город");
+        const services=(input.services||[]).filter(value=>SERVICES.includes(value));
+        if(!source||!name||!city||!services.length||!input.items?.length)throw Error("Для новой анкеты нужны имя, ссылка, город, услуги и цены.");
+        const {data:list,error:listError}=await sb.rpc("admin_imported_masters");
+        if(listError)throw Error(listError.message);
+        const known=(list||[]).find(row=>candidateSource(row.source_url||row._source_url)===source);
+        let id=known&&(known.master_id||known.id);
+        if(!id){
+          const {data,error}=await sb.rpc("admin_import_master",{p:{name:CANDIDATE_NAME,about:"",cities:[city],services,approved:true,blocked:false,is_demo:false,_source:"yandex",_source_url:source,_chat_url:source}});
+          if(error)throw Error(error.message);
+          id=typeof data==="string"?data:data?.id;
+          if(!id)throw Error("Сервер не подтвердил создание. Обновите список перед повторной попыткой.");
+        }
+        const {error}=await sb.from("masters").update({name,ext_source:CANDIDATE_RATING_SOURCE}).eq("id",id).eq("name",CANDIDATE_NAME).eq("imported",true).eq("approved",true).eq("blocked",false).select("id").maybeSingle();
+        if(error)throw Error(error.message);
+        return {...input,id,name};
+      }
       async function saveOne(input){
+      if(!input.id)input=await ensureCard(input);
       if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.id)||!candidateSource(input.source)||!input.name)throw Error("Проверьте ID, имя и адрес исходной анкеты.");
       const {data:current,error:readError}=await sb.from("masters").select("id,name,about,services,districts,work_address,works,education,prices,imported,ext_source").eq("id",input.id).eq("name",input.name).eq("approved",true).eq("blocked",false).eq("is_demo",false).maybeSingle();
       if(readError||!current)throw Error(readError?.message||"Действующая анкета с указанным именем не найдена.");
